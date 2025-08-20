@@ -3,7 +3,6 @@ package com.loja.virtual.service;
 import com.loja.virtual.dto.ClienteDTO;
 import com.loja.virtual.model.Cliente;
 import com.loja.virtual.repository.ClienteRepository;
-import com.loja.virtual.repository.EnderecoRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,7 +15,6 @@ import java.util.Optional;
 public class ClienteService {
 
     private final ClienteRepository clienteRepository;
-    private final EnderecoRepository enderecoRepository;
 
     public List<Cliente> buscarTodos() {
         return clienteRepository.findAll();
