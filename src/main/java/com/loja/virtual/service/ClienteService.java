@@ -3,6 +3,7 @@ package com.loja.virtual.service;
 import com.loja.virtual.dto.ClienteDTO;
 import com.loja.virtual.model.Cliente;
 import com.loja.virtual.repository.ClienteRepository;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,12 +17,18 @@ public class ClienteService {
 
     private final ClienteRepository clienteRepository;
 
-    public List<Cliente> buscarTodos() {
-        return clienteRepository.findAll();
+    public List<ClienteDTO> buscarTodos() {
+        List<Cliente> clientes = clienteRepository.findAll();
+        if (clientes.isEmpty()) {
+            throw new EntityNotFoundException("Nenhum cliente encontrado.");
+        }
+        return clientes.stream().map(this::toDTO).toList();
     }
 
-    public Optional<Cliente> buscarPorId(long id) {
-        return clienteRepository.findById(id);
+    public ClienteDTO buscarPorId(long id) {
+        Cliente cliente = clienteRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado com o ID: " + id));
+        return toDTO(cliente);
     }
 
     @Transactional
@@ -32,10 +39,10 @@ public class ClienteService {
     }
 
     @Transactional
-    public String excluirCliente(long id) {
-        Optional<Cliente> cliente = clienteRepository.findById(id);
+    public void excluirCliente(long id) {
+        Cliente cliente = clienteRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado com o ID: " + id));
         clienteRepository.deleteById(id);
-        return "Cliente excluído com sucesso!";
     }
 
     public ClienteDTO toDTO(Cliente cliente) {

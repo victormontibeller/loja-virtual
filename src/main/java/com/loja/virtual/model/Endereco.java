@@ -1,5 +1,6 @@
 package com.loja.virtual.model;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.loja.virtual.model.enums.TipoEndereco;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -51,8 +52,9 @@ public class Endereco {
     @Column(nullable = false)
     private TipoEndereco tipo; // ENTREGA ou COBRANCA
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cliente_id", nullable = false)
+    @JsonManagedReference
     private Cliente cliente;
 
     // Construtores

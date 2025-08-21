@@ -1,5 +1,6 @@
 package com.loja.virtual.model;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.loja.virtual.model.enums.StatusCliente;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -52,8 +53,7 @@ public class Cliente {
     private StatusCliente status = StatusCliente.Ativo; // ATIVO, INATIVO, BLOQUEADO
 
     @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, orphanRemoval = true)
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
+    @JsonManagedReference
     private List<Endereco> enderecos = new ArrayList<>();
 
     // Construtores

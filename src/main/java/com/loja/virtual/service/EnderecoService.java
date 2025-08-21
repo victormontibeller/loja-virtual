@@ -3,12 +3,12 @@ package com.loja.virtual.service;
 import com.loja.virtual.dto.EnderecoDTO;
 import com.loja.virtual.model.Endereco;
 import com.loja.virtual.repository.EnderecoRepository;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -16,12 +16,18 @@ public class EnderecoService {
 
     private final EnderecoRepository enderecoRepository;
 
-    public List<Endereco> buscarTodos() {
-        return enderecoRepository.findAll();
+    public List<EnderecoDTO> buscarTodos() {
+        List<Endereco> enderecos = enderecoRepository.findAll();
+        if (enderecos.isEmpty()) {
+            throw new EntityNotFoundException("Nenhum endereço encontrado.");
+        }
+        return enderecos.stream().map(this::toDTO).toList();
     }
 
-    public Optional<Endereco> buscarPorId(long id) {
-        return enderecoRepository.findById(id);
+    public EnderecoDTO buscarPorId(long id) {
+        Endereco endereco = enderecoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Endereço não encontrado com o ID: " + id));
+        return toDTO(endereco);
     }
 
     @Transactional
@@ -32,10 +38,10 @@ public class EnderecoService {
     }
 
     @Transactional
-    public String excluirEndereco(long id) {
-        Optional<Endereco> endereco = enderecoRepository.findById(id);
+    public void excluirEndereco(long id) {
+        Endereco endereco = enderecoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Endereço não encontrado com o ID: " + id));
         enderecoRepository.deleteById(id);
-        return "Endereço excluído com sucesso!";
     }
 
     public EnderecoDTO toDTO(Endereco endereco) {
@@ -48,8 +54,7 @@ public class EnderecoService {
                 endereco.getCidade(),
                 endereco.getEstado(),
                 endereco.getCep(),
-                endereco.getTipo(),
-                endereco.getCliente().getId());
+                endereco.getTipo());
     }
 
     public Endereco toEntity(EnderecoDTO enderecoDTO) {
@@ -62,6 +67,7 @@ public class EnderecoService {
         endereco.setCidade(enderecoDTO.cidade());
         endereco.setEstado(enderecoDTO.estado());
         endereco.setCep(enderecoDTO.cep());
+        endereco.setTipo(enderecoDTO.tipo());
         return endereco;
     }
 

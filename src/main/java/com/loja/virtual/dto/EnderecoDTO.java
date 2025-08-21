@@ -12,6 +12,5 @@ public record EnderecoDTO (
     String cidade,
     String estado,
     String cep,
-    TipoEndereco tipo, // "ENTREGA" ou "COBRANCA"
-    long clienteId // ID do cliente associado a este endereço
+    TipoEndereco tipo // "ENTREGA" ou "COBRANCA"
 )  {}

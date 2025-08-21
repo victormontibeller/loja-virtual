@@ -1,7 +1,6 @@
 package com.loja.virtual.controller;
 
 import com.loja.virtual.dto.ClienteDTO;
-import com.loja.virtual.model.Cliente;
 import com.loja.virtual.service.ClienteService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -9,7 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/clientes")
@@ -25,13 +23,20 @@ public class ClienteController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Cliente>> listarClientes(){
-        List<Cliente> clientes = clienteService.buscarTodos();
+    public ResponseEntity<List<ClienteDTO>> listarClientes(){
+        List<ClienteDTO> clientes = clienteService.buscarTodos();
         return ResponseEntity.ok(clientes);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Optional<Cliente>> buscarClientePorId(@PathVariable long id){
-        return ResponseEntity.ok().body(clienteService.buscarPorId(id));
+    public ResponseEntity<ClienteDTO> buscarClientePorId(@PathVariable long id){
+        ClienteDTO cliente = clienteService.buscarPorId(id);
+        return ResponseEntity.ok(cliente);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluirCliente(@PathVariable long id) {
+        clienteService.excluirCliente(id);
+        return ResponseEntity.noContent().build();
     }
 }
