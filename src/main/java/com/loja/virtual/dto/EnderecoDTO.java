@@ -4,7 +4,7 @@ import com.loja.virtual.model.enums.TipoEndereco;
 
 public record EnderecoDTO (
 
-    long id,
+    Long id,
     String logradouro,
     String numero,
     String complemento,
@@ -12,5 +12,6 @@ public record EnderecoDTO (
     String cidade,
     String estado,
     String cep,
-    TipoEndereco tipo // "ENTREGA" ou "COBRANCA"
+    TipoEndereco tipo, // "ENTREGA" ou "COBRANCA"
+    Long clienteId
 )  {}

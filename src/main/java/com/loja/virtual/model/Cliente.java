@@ -56,11 +56,11 @@ public class Cliente {
     @JsonManagedReference
     private List<Endereco> enderecos = new ArrayList<>();
 
-    // Construtores
-   public Cliente(String nome, String cpfcnpj, String email, String telefone) {
-        this.nome = nome;
-        this.cpfcnpj = cpfcnpj;
-        this.email = email;
-        this.telefone = telefone;
-    }
+//   Construtores
+//   public Cliente(String nome, String cpfcnpj, String email, String telefone) {
+//        this.nome = nome;
+//        this.cpfcnpj = cpfcnpj;
+//        this.email = email;
+//        this.telefone = telefone;
+//    }
 }

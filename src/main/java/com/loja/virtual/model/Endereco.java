@@ -57,16 +57,16 @@ public class Endereco {
     @JsonManagedReference
     private Cliente cliente;
 
-    // Construtores
-    public Endereco(String logradouro, String numero, String complemento, String bairro, String cidade, String estado, String cep, TipoEndereco tipo, Cliente cliente) {
-        this.logradouro = logradouro;
-        this.numero = numero;
-        this.complemento = complemento;
-        this.bairro = bairro;
-        this.cidade = cidade;
-        this.estado = estado;
-        this.cep = cep;
-        this.tipo = tipo;
-        this.cliente = cliente;
-    }
+//    Construtores
+//    public Endereco(String logradouro, String numero, String complemento, String bairro, String cidade, String estado, String cep, TipoEndereco tipo, Cliente cliente) {
+//        this.logradouro = logradouro;
+//        this.numero = numero;
+//        this.complemento = complemento;
+//        this.bairro = bairro;
+//        this.cidade = cidade;
+//        this.estado = estado;
+//        this.cep = cep;
+//        this.tipo = tipo;
+//        this.cliente = cliente;
+//    }
 }

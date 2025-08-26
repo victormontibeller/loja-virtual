@@ -1,13 +1,14 @@
 package com.loja.virtual.service;
 
 import com.loja.virtual.dto.EnderecoDTO;
+import com.loja.virtual.model.Cliente;
 import com.loja.virtual.model.Endereco;
+import com.loja.virtual.repository.ClienteRepository;
 import com.loja.virtual.repository.EnderecoRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
 
 @Service
@@ -15,6 +16,7 @@ import java.util.List;
 public class EnderecoService {
 
     private final EnderecoRepository enderecoRepository;
+    private final ClienteRepository clienteRepository;
 
     public List<EnderecoDTO> buscarTodos() {
         List<Endereco> enderecos = enderecoRepository.findAll();
@@ -54,12 +56,18 @@ public class EnderecoService {
                 endereco.getCidade(),
                 endereco.getEstado(),
                 endereco.getCep(),
-                endereco.getTipo());
+                endereco.getTipo(),
+                endereco.getCliente() != null ? endereco.getCliente().getId() : null);
     }
 
     public Endereco toEntity(EnderecoDTO enderecoDTO) {
-        Endereco endereco = new Endereco();
-        endereco.setId(enderecoDTO.id());
+        Endereco endereco;
+        if (enderecoDTO.id() != null) {
+            endereco = enderecoRepository.findById(enderecoDTO.id()).orElseThrow(
+                    () -> new EntityNotFoundException("Endereço não encontrado com o ID: " + enderecoDTO.id()));
+        } else {
+            endereco = new Endereco();
+        }
         endereco.setLogradouro(enderecoDTO.logradouro());
         endereco.setNumero(enderecoDTO.numero());
         endereco.setComplemento(enderecoDTO.complemento());
@@ -68,6 +76,13 @@ public class EnderecoService {
         endereco.setEstado(enderecoDTO.estado());
         endereco.setCep(enderecoDTO.cep());
         endereco.setTipo(enderecoDTO.tipo());
+        if (enderecoDTO.clienteId() != null) {
+            Cliente cliente = clienteRepository.findById(enderecoDTO.clienteId())
+                    .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado com o ID: " + enderecoDTO.clienteId()));
+            endereco.setCliente(cliente);
+        } else {
+            endereco.setCliente(null);
+        }
         return endereco;
     }
 
