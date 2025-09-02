@@ -2,6 +2,7 @@ package com.loja.virtual.service;
 
 import com.loja.virtual.dto.ClienteDTO;
 import com.loja.virtual.dto.EnderecoDTO;
+import com.loja.virtual.exception.EntityDuplicatedException;
 import com.loja.virtual.mapper.EnderecoMapper;
 import com.loja.virtual.model.Cliente;
 import com.loja.virtual.model.Endereco;
@@ -10,10 +11,6 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.List;
 
 @Service
@@ -21,8 +18,6 @@ import java.util.List;
 public class ClienteService {
 
     private final ClienteRepository clienteRepository;
-
-    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     public List<ClienteDTO> buscarTodos() {
         List<Cliente> clientes = clienteRepository.findAll();
@@ -40,6 +35,9 @@ public class ClienteService {
 
     @Transactional
     public ClienteDTO criarCliente(ClienteDTO clienteDTO) {
+        if (clienteRepository.findByCpfCnpj(clienteDTO.cpfCnpj()).isPresent()) {
+            throw new EntityDuplicatedException("CPF já cadastrado: " + clienteDTO.cpfCnpj());
+        }
         Cliente cliente = toEntity(clienteDTO);
         clienteRepository.save(cliente);
         return toDTO(cliente);
@@ -60,12 +58,12 @@ public class ClienteService {
         return new ClienteDTO(
                 cliente.getId(),
                 cliente.getNome(),
-                cliente.getCpfcnpj(),
+                cliente.getCpfCnpj(),
                 cliente.getEmail(),
                 cliente.getTelefone(),
-                cliente.getDataNascimento().toString(), // Formato: "dd/MM/yyyy"
+                cliente.getDataCadastro(), // Formato: "dd/MM/yyyy"
+                cliente.getDataNascimento(), // Formato: "dd/MM/yyyy"
                 cliente.getStatus(),
-                cliente.getDataCadastro().toString(), // Formato: "dd/MM/yyyy"
                 enderecos);
     }
 
@@ -78,10 +76,10 @@ public class ClienteService {
             cliente = new Cliente();
         }
         cliente.setNome(clienteDTO.nome());
-        cliente.setCpfcnpj(clienteDTO.cpfCnpj());
+        cliente.setCpfCnpj(clienteDTO.cpfCnpj());
         cliente.setEmail(clienteDTO.email());
         cliente.setTelefone(clienteDTO.telefone());
-        cliente.setDataNascimento(parseDate(clienteDTO.dataNascimento(), "dataNascimento"));
+        cliente.setDataNascimento(clienteDTO.dataNascimento());
         cliente.setStatus(clienteDTO.status());
 
         // Reconstrói endereços
@@ -95,12 +93,4 @@ public class ClienteService {
         return cliente;
     }
 
-    private LocalDate parseDate(String value, String field) {
-        if (value == null || value.isBlank()) return null;
-        try {
-            return LocalDate.parse(value, DATE_FMT);
-        } catch (DateTimeParseException ex) {
-            throw new IllegalArgumentException("Campo '" + field + "' inválido. Formato esperado: dd/MM/yyyy. Valor recebido: " + value);
-        }
-    }
 }
