@@ -1,9 +1,12 @@
 package com.loja.virtual.model;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.loja.virtual.model.enums.Status;
 import com.loja.virtual.model.enums.TipoEndereco;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -11,7 +14,7 @@ import lombok.*;
 @AllArgsConstructor
 @ToString
 @Entity
-@Table(name = "endereco")
+@Table(name = "enderecos")
 public class Endereco {
 
     @Id
@@ -37,6 +40,13 @@ public class Endereco {
 
     @Column(nullable = false)
     private String cep;
+
+    @Column(nullable = false)
+    private LocalDate dataCadastro = LocalDate.now();
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Status status = Status.Ativo; // ATIVO, INATIVO, BLOQUEADO
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

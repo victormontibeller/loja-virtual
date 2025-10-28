@@ -1,7 +1,7 @@
 package com.loja.virtual.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.loja.virtual.model.enums.StatusCliente;
+import com.loja.virtual.model.enums.Status;
 import jakarta.validation.constraints.*;
 import org.hibernate.validator.constraints.br.CPF;
 import java.time.LocalDate;
@@ -35,7 +35,7 @@ public record ClienteDTO (
         LocalDate dataNascimento, // Formato: "dd/MM/yyyy"
 
         @NotNull(message = "O status do cliente é obrigatório.")
-        StatusCliente status, // "ATIVO", "INATIVO", "BLOQUEADO"
+        Status status, // "ATIVO", "INATIVO", "BLOQUEADO"
 
         List<EnderecoDTO> enderecos // Lista de endereços do cliente
 ) {}

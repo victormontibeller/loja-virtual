@@ -19,6 +19,8 @@ public final class EnderecoMapper {
                 e.getCidade(),
                 e.getEstado(),
                 e.getCep(),
+                e.getDataCadastro(),
+                e.getStatus(),
                 e.getTipo(),
                 e.getCliente() != null ? e.getCliente().getId() : null
         );
@@ -36,6 +38,7 @@ public final class EnderecoMapper {
         e.setEstado(dto.estado());
         e.setCep(dto.cep());
         e.setTipo(dto.tipo());
+        e.setStatus(dto.status());
         e.setCliente(owner);
         return e;
     }

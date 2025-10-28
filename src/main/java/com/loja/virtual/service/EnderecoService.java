@@ -56,6 +56,8 @@ public class EnderecoService {
                 endereco.getCidade(),
                 endereco.getEstado(),
                 endereco.getCep(),
+                endereco.getDataCadastro(),
+                endereco.getStatus(),
                 endereco.getTipo(),
                 endereco.getCliente() != null ? endereco.getCliente().getId() : null);
     }
@@ -76,6 +78,8 @@ public class EnderecoService {
         endereco.setEstado(enderecoDTO.estado());
         endereco.setCep(enderecoDTO.cep());
         endereco.setTipo(enderecoDTO.tipo());
+        endereco.setStatus(enderecoDTO.status());
+
         if (enderecoDTO.clienteId() != null) {
             Cliente cliente = clienteRepository.findById(enderecoDTO.clienteId())
                     .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado com o ID: " + enderecoDTO.clienteId()));
