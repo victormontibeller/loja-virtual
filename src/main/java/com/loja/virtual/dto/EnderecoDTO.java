@@ -44,7 +44,7 @@ public record EnderecoDTO (
 
         LocalDate dataCadastro, // Formato: "dd/MM/yyyy"
 
-        @NotBlank(message = "O status do endereço é obrigatório.")
+        @NotNull(message = "O status do endereço é obrigatório.")
         Status status, // "ATIVO", "INATIVO", "BLOQUEADO"
 
         @NotNull(message = "O tipo de endereço é obrigatório.")

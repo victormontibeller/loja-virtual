@@ -46,7 +46,7 @@ public class Endereco {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Status status = Status.Ativo; // ATIVO, INATIVO, BLOQUEADO
+    private Status status = Status.ATIVO; // ATIVO, INATIVO, BLOQUEADO
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

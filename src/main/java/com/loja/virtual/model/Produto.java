@@ -34,7 +34,7 @@ public class Produto {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Status status = Status.Ativo; // ATIVO, INATIVO, BLOQUEADO
+    private Status status = Status.ATIVO; // ATIVO, INATIVO, BLOQUEADO
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "familia_id", nullable = false)

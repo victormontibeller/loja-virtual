@@ -41,7 +41,7 @@ public class Cliente {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Status status = Status.Ativo; // ATIVO, INATIVO, BLOQUEADO
+    private Status status = Status.ATIVO; // ATIVO, INATIVO, BLOQUEADO
 
     @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference

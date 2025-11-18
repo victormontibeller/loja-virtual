@@ -3,6 +3,7 @@ package com.loja.virtual.dto;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.loja.virtual.model.enums.Status;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
@@ -26,9 +27,9 @@ public record ProdutoDTO (
 
         LocalDate dataCadastro, // Formato: "dd/MM/yyyy"
 
-        @NotBlank(message = "O status do produto é obrigatório.")
+        @NotNull(message = "O status do produto é obrigatório.")
         Status status, // "ATIVO", "INATIVO", "BLOQUEADO"
 
-        @NotBlank(message = "O ID da família do produto é obrigatório.")
+        @NotNull(message = "O ID da família do produto é obrigatório.")
         Long familiaId // Família do produto
 ) {}
