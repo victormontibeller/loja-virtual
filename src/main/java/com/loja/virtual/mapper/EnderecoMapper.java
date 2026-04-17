@@ -26,6 +26,18 @@ public final class EnderecoMapper {
         );
     }
 
+    public static void updateEntity(Endereco e, EnderecoDTO dto) {
+        e.setLogradouro(dto.logradouro());
+        e.setNumero(dto.numero());
+        e.setComplemento(dto.complemento());
+        e.setBairro(dto.bairro());
+        e.setCidade(dto.cidade());
+        e.setEstado(dto.estado());
+        e.setCep(dto.cep());
+        e.setTipo(dto.tipo());
+        e.setStatus(dto.status());
+    }
+
     public static Endereco toEntity(EnderecoDTO dto, Cliente owner) {
         if (dto == null) return null;
         Endereco e = new Endereco();

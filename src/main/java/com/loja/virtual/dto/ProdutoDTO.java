@@ -2,10 +2,9 @@ package com.loja.virtual.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.loja.virtual.model.enums.Status;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @JsonIgnoreProperties(ignoreUnknown = false)
@@ -22,8 +21,10 @@ public record ProdutoDTO (
         @Size(min = 5, max = 255, message = "A descrição deve ter entre 5 e 255 caracteres.")
         String descricao,
 
-        @NotBlank(message = "O preço é obrigatório.")
-        double preco,
+        @NotNull(message = "O preço é obrigatório.")
+        @Positive(message = "O preço deve ser maior que zero.")
+        @Digits(integer = 10, fraction = 2, message = "O preço deve ter no máximo 10 dígitos inteiros e 2 decimais.")
+        BigDecimal preco,
 
         LocalDate dataCadastro, // Formato: "dd/MM/yyyy"
 
@@ -31,5 +32,6 @@ public record ProdutoDTO (
         Status status, // "ATIVO", "INATIVO", "BLOQUEADO"
 
         @NotNull(message = "O ID da família do produto é obrigatório.")
+        @Positive(message = "O ID da família deve ser um número positivo.")
         Long familiaId // Família do produto
 ) {}

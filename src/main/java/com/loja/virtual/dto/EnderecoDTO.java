@@ -3,10 +3,7 @@ package com.loja.virtual.dto;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.loja.virtual.model.enums.Status;
 import com.loja.virtual.model.enums.TipoEndereco;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;
 
@@ -36,6 +33,7 @@ public record EnderecoDTO (
 
         @NotBlank(message = "O estado é obrigatório.")
         @Size(min = 2, max = 2, message = "O estado deve ter 2 letras (UF).")
+        @Pattern(regexp = "[A-Z]{2}", message = "O estado deve conter apenas 2 letras maiúsculas (ex: SP, RJ).")
         String estado,
 
         @NotBlank(message = "O CEP é obrigatório.")
@@ -51,5 +49,6 @@ public record EnderecoDTO (
         TipoEndereco tipo, // "ENTREGA" ou "COBRANCA"
 
         @NotNull(message = "O ID do cliente é obrigatório.")
+        @Positive(message = "O ID do cliente deve ser um número positivo.")
         Long clienteId
 )  {}

@@ -1,6 +1,6 @@
 package com.loja.virtual.model;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.loja.virtual.model.enums.Status;
 import com.loja.virtual.model.enums.TipoEndereco;
 import jakarta.persistence.*;
@@ -12,14 +12,14 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
+@ToString(exclude = "cliente")
 @Entity
 @Table(name = "enderecos")
 public class Endereco {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
 
     @Column(nullable = false)
     private String logradouro;
@@ -54,6 +54,6 @@ public class Endereco {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cliente_id", nullable = false)
-    @JsonManagedReference
+    @JsonBackReference
     private Cliente cliente;
 }

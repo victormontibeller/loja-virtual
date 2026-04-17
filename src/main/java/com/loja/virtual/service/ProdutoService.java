@@ -1,6 +1,8 @@
 package com.loja.virtual.service;
 
 import com.loja.virtual.dto.ProdutoDTO;
+import com.loja.virtual.exception.EntityDuplicatedException;
+import com.loja.virtual.mapper.ProdutoMapper;
 import com.loja.virtual.model.Familia;
 import com.loja.virtual.model.Produto;
 import com.loja.virtual.repository.FamiliaRepository;
@@ -8,6 +10,8 @@ import com.loja.virtual.repository.ProdutoRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
@@ -18,68 +22,59 @@ public class ProdutoService {
     private final ProdutoRepository produtoRepository;
     private final FamiliaRepository familiaRepository;
 
-    public List<ProdutoDTO> buscarTodos() {
-        List<Produto> produtos = produtoRepository.findAll();
-        if (produtos.isEmpty()) {
+    public Page<ProdutoDTO> buscarTodos(Pageable pageable) {
+        Page<Produto> page = produtoRepository.findAll(pageable);
+        if (page.isEmpty()) {
             throw new EntityNotFoundException("Nenhum produto encontrado.");
         }
-        return produtos.stream().map(this::toDTO).toList();
+        return page.map(ProdutoMapper::toDTO);
     }
 
     public ProdutoDTO buscarPorId(long id) {
         Produto produto = produtoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Produto não encontrado com o ID: " + id));
-        return toDTO(produto);
+        return ProdutoMapper.toDTO(produto);
     }
 
     @Transactional
     public ProdutoDTO criarProduto(ProdutoDTO produtoDTO) {
-        if (produtoRepository.findByCodigo(produtoDTO.codigo()).isPresent() ) {
-            throw new EntityNotFoundException("Produto já cadastrado: " + produtoDTO.codigo());
+        if (produtoRepository.findByCodigo(produtoDTO.codigo()).isPresent()) {
+            throw new EntityDuplicatedException("Produto já cadastrado com o código: " + produtoDTO.codigo());
         }
-        Produto produto = toEntity(produtoDTO);
+        Familia familia = buscarFamilia(produtoDTO.familiaId());
+        Produto produto = ProdutoMapper.toEntity(produtoDTO, familia);
         produtoRepository.save(produto);
-        return toDTO(produto);
+        return ProdutoMapper.toDTO(produto);
+    }
+
+    @Transactional
+    public ProdutoDTO atualizarProduto(long id, ProdutoDTO produtoDTO) {
+        Produto produto = produtoRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Produto não encontrado com o ID: " + id));
+
+        produtoRepository.findByCodigo(produtoDTO.codigo())
+                .filter(p -> !p.getId().equals(id))
+                .ifPresent(p -> { throw new EntityDuplicatedException("Produto já cadastrado com o código: " + produtoDTO.codigo()); });
+
+        Familia familia = buscarFamilia(produtoDTO.familiaId());
+        ProdutoMapper.updateEntity(produto, produtoDTO, familia);
+        produtoRepository.save(produto);
+        return ProdutoMapper.toDTO(produto);
     }
 
     @Transactional
     public void excluirProduto(long id) {
-        Produto produto = produtoRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Produto não encontrado com o ID: " + id));
+        if (!produtoRepository.existsById(id)) {
+            throw new EntityNotFoundException("Produto não encontrado com o ID: " + id);
+        }
         produtoRepository.deleteById(id);
     }
 
-    public ProdutoDTO toDTO(Produto produto) {
-         return new ProdutoDTO(
-                produto.getId(),
-                produto.getCodigo(),
-                produto.getDescricao(),
-                produto.getPreco(),
-                produto.getDataCadastro(),
-                produto.getStatus(),
-                produto.getFamilia() != null ? produto.getFamilia().getId() : null);
-    }
-
-    public Produto toEntity(ProdutoDTO produtoDTO) {
-        Produto produto;
-        if (produtoDTO.id() != null) {
-            produto = produtoRepository.findById(produtoDTO.id()).orElseThrow(
-                    () -> new EntityNotFoundException("Produto não encontrado com o ID: " + produtoDTO.id()));
-        } else {
-            produto = new Produto();
+    private Familia buscarFamilia(Long familiaId) {
+        if (familiaId == null) {
+            throw new IllegalArgumentException("O ID da família é obrigatório.");
         }
-        produto.setCodigo(produtoDTO.codigo());
-        produto.setDescricao(produtoDTO.descricao());
-        produto.setPreco(produtoDTO.preco());
-        produto.setStatus(produtoDTO.status());
-
-        if (produtoDTO.familiaId() != null) {
-            Familia familia = familiaRepository.findById(produtoDTO.familiaId())
-                    .orElseThrow(() -> new EntityNotFoundException("Família de Produto não encontrada com o ID: " + produtoDTO.familiaId()));
-            produto.setFamilia(familia);
-        } else {
-            produto.setFamilia(null);
-        }
-        return produto;
+        return familiaRepository.findById(familiaId)
+                .orElseThrow(() -> new EntityNotFoundException("Família não encontrada com o ID: " + familiaId));
     }
 }

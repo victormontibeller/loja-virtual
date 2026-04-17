@@ -2,6 +2,7 @@ package com.loja.virtual.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.loja.virtual.model.enums.Status;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.hibernate.validator.constraints.br.CPF;
 import java.time.LocalDate;
@@ -22,6 +23,7 @@ public record ClienteDTO (
 
         @Email(message = "E-mail inválido")
         @NotBlank(message = "O e-mail é obrigatório.")
+        @Size(max = 150, message = "O e-mail deve ter no máximo 150 caracteres.")
         String email,
 
         @NotBlank(message = "O telefone é obrigatório.")
@@ -37,5 +39,6 @@ public record ClienteDTO (
         @NotNull(message = "O status do cliente é obrigatório.")
         Status status, // "ATIVO", "INATIVO", "BLOQUEADO"
 
+        @Valid
         List<EnderecoDTO> enderecos // Lista de endereços do cliente
 ) {}
