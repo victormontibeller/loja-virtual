@@ -9,12 +9,13 @@ import com.loja.virtual.model.enums.StatusPedido;
 import com.loja.virtual.repository.PagamentoRepository;
 import com.loja.virtual.repository.PedidoRepository;
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class PagamentoService {
 
     private final PagamentoRepository pagamentoRepository;

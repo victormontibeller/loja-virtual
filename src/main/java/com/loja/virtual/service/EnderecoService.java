@@ -7,7 +7,7 @@ import com.loja.virtual.model.Endereco;
 import com.loja.virtual.repository.ClienteRepository;
 import com.loja.virtual.repository.EnderecoRepository;
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class EnderecoService {
 
     private final EnderecoRepository enderecoRepository;

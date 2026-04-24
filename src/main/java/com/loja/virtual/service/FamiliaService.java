@@ -6,7 +6,7 @@ import com.loja.virtual.mapper.FamiliaMapper;
 import com.loja.virtual.model.Familia;
 import com.loja.virtual.repository.FamiliaRepository;
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +16,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class FamiliaService {
 
     private final FamiliaRepository familiaRepository;
