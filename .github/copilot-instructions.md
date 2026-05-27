@@ -7,6 +7,8 @@
 
 ## Project Context
 - Java 21, Spring Boot 3.3.x, Spring Web, Spring Data JPA, Jakarta Validation, Actuator.
+- Spring Security (active) + JJWT 0.12.6 — stateless JWT authentication.
+- Lombok — used throughout (`@RequiredArgsConstructor`, `@Builder`, `@Getter`/`@Setter`).
 - Database: H2 in-memory (default). PostgreSQL config present but commented.
 - API base path: `/api` → e.g. `@RequestMapping("/clientes")` resolves to `/api/clientes`.
 - OpenAPI 3 / Swagger UI at `/api/swagger-ui.html`.
@@ -91,10 +93,24 @@ Do not skip layers. Controllers do not access repositories. Mappers do not acces
 
 ---
 
+## Security and Auth
+- `SecurityConfig` is active (stateless JWT). Bearer token in `Authorization` header.
+- Public endpoints: `/auth/login`, `/auth/register`, `/swagger-ui/**`, `/v3/api-docs/**`, `/h2-console/**`. `DELETE /**` requires `ROLE_ADMIN`; all other endpoints require any authenticated user.
+- `POST /auth/register` creates a `ROLE_USER` account (optionally linked to a `Cliente` via `clienteId`). Returns `TokenDTO`.
+- `POST /auth/login` authenticates and returns `TokenDTO`.
+- `ROLE_ADMIN` must be seeded directly in the database — there is no admin register endpoint.
+- `JwtService` is a Spring `@Service` (reads `jwt.secret` and `jwt.expiration` from `application.properties`). Do not treat it as a static utility.
+- `JwtAuthenticationFilter` is a Spring `@Component` in `config/`, not `service/`.
+- `model/Usuario.java` implements `UserDetails`; `Role` enum has `ADMIN` and `USER`. Optional `@OneToOne` to `Cliente`.
+
+---
+
 ## What NOT to Do
 - Do not create `SwaggerConfig` — OpenAPI is configured in `OpenApiConfig` only.
 - Do not add repository calls inside mappers.
 - Do not set `precoUnitario` or `subtotal` from the request DTO.
 - Do not call `setStatusPedido` directly without going through `validarTransicaoStatus` (except in order creation and payment flows).
 - Do not reflect user-controlled data in error response messages.
+- Do not make `JwtService` a static utility — it is a Spring `@Service`.
+- Do not use `/auth/register` to create `ROLE_ADMIN` accounts — seed them directly in the database.
 

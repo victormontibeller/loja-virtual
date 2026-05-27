@@ -1,9 +1,11 @@
 package com.loja.virtual.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
+@JsonIgnoreProperties(ignoreUnknown = false)
 public record RegisterDTO(
 
         @NotBlank(message = "O username é obrigatório.")

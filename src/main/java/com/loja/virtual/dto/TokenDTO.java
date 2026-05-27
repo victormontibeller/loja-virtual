@@ -1,5 +1,8 @@
 package com.loja.virtual.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+@JsonIgnoreProperties(ignoreUnknown = false)
 public record TokenDTO(
         String accessToken,
         String tokenType,

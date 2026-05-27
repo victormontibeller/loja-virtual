@@ -9,18 +9,36 @@
 
 ## Stack and Runtime
 - Java 21, Spring Boot 3.3.x, Spring Web, Spring Data JPA, Validation, Actuator (`pom.xml`).
+- Spring Security (active) + JJWT 0.12.6 (`jjwt-api`, `jjwt-impl`, `jjwt-jackson`) — stateless JWT authentication.
+- Lombok (annotation processing via `maven-compiler-plugin`) — used throughout with `@RequiredArgsConstructor`, `@Builder`, `@Getter`/`@Setter`.
+- `spring-boot-devtools` present for development hot-reload.
 - In-memory H2 is active by default; PostgreSQL config is present but commented (`src/main/resources/application.properties`).
 - API base path is `/api` (`spring.mvc.servlet.path=/api`), so `@RequestMapping("/clientes")` serves under `/api/clientes`.
 - OpenAPI 3 via `springdoc-openapi-starter-webmvc-ui`; UI at `/api/swagger-ui.html`, spec at `/api/v3/api-docs`.
 
 ---
 
+## Spring Profiles
+
+| Profile | Banco | Uso |
+|---|---|---|
+| `dev` (padrão) | H2 in-memory | Desenvolvimento local — ativado via `spring.profiles.active=dev` em `application.properties` |
+| `prod` | PostgreSQL | Produção — ativar via `SPRING_PROFILES_ACTIVE=prod` |
+| `test` | H2 in-memory isolado | Testes automatizados — ativar com `@ActiveProfiles("test")` |
+
+**Variáveis de ambiente obrigatórias em `prod`:**
+- `DB_URL` — ex: `jdbc:postgresql://localhost:5432/loja_virtual`
+- `DB_USERNAME` / `DB_PASSWORD`
+- `JWT_SECRET` — string hex ≥ 256 bits
+- `JWT_EXPIRATION` — ms (opcional, padrão `86400000`)
+
 ## Developer Workflows
-- Run app: `./mvnw spring-boot:run`
+- Run app (dev): `./mvnw spring-boot:run`
+- Run app (prod): `SPRING_PROFILES_ACTIVE=prod DB_URL=... DB_USERNAME=... DB_PASSWORD=... JWT_SECRET=... ./mvnw spring-boot:run`
 - Run tests: `./mvnw test`
 - Build jar: `./mvnw clean package`
 - API docs UI: `/api/swagger-ui.html`; OpenAPI JSON: `/api/v3/api-docs`
-- H2 console: `/api/h2-console`
+- H2 console (dev only): `/api/h2-console`
 
 ---
 
@@ -40,8 +58,9 @@ controller  →  service  →  repository  →  model (entity/enum)
 | Model | `model/**` | JPA entities + enums |
 | Contract | `dto/*.java` | API input/output (Java records) |
 | Mapping | `mapper/*.java` | Static utility classes, no Spring beans |
-| Config | `config/*.java` | CORS, OpenAPI, Security (placeholder) |
+| Config | `config/*.java` | CORS, OpenAPI, `SecurityConfig` (active), `JwtAuthenticationFilter` |
 | Errors | `exception/` | `GlobalExceptionHandler`, `ErrorResponse`, custom exceptions |
+| Auth model | `model/Usuario.java` + `UsuarioRepository` | `UserDetails` entity with `Role` enum (`ADMIN`/`USER`); optional `@OneToOne` to `Cliente` |
 
 ---
 
@@ -100,6 +119,14 @@ controller  →  service  →  repository  →  model (entity/enum)
 ### Payment Refund (`PagamentoService.estornarPagamento`)
 - Set payment status to `ESTORNADO`; force order to `CANCELADO`.
 
+### Authentication Flow (`AuthService`)
+- `POST /auth/register` — creates a `ROLE_USER` account, optionally linked to an existing `Cliente` via `clienteId`. Throws `EntityDuplicatedException` if `username` already exists or if `Cliente` already has a linked account. Returns `TokenDTO` (JWT + role + `clienteId`).
+- `POST /auth/login` — authenticates via Spring `AuthenticationManager`, returns `TokenDTO`.
+- `ROLE_ADMIN` accounts have no register endpoint — they must be seeded directly in the database.
+- `AuthService` does **not** follow the class-level `@Transactional(readOnly=true)` pattern (no read path). `register` is `@Transactional`; `login` has no transaction annotation.
+- `JwtService` is a Spring `@Service` (not a static utility). It reads `jwt.secret` and `jwt.expiration` from `application.properties`.
+- `JwtAuthenticationFilter` lives in `config/` (not `service/`) — it is a Spring `@Component`.
+
 ### Order Status Transitions (`PedidoService.validarTransicaoStatus`)
 Allowed transitions only:
 - `PENDENTE` → `CONFIRMADO` or `CANCELADO`
@@ -148,7 +175,8 @@ Fields: `timestamp` (auto-set), `status` (HTTP code), `error` (HTTP reason phras
 ## Integration and Config Notes
 - CORS allows local front-end ports 3000, 4200, 5173 (`CorsConfig`).
 - OpenAPI metadata and server URL configured in `OpenApiConfig`. There is no `SwaggerConfig` — do not create one.
-- `SecurityConfig` is a placeholder; Spring Security starter is commented out in `pom.xml`.
+- **Spring Security is active** (`SecurityConfig`). Stateless JWT via `JwtAuthenticationFilter` (Bearer token in `Authorization` header). Public endpoints: `/auth/login`, `/auth/register`, `/swagger-ui/**`, `/v3/api-docs/**`, `/h2-console/**`. `DELETE /**` requires `ROLE_ADMIN`; all other endpoints require any authenticated user.
+- JWT config in `application.properties`: `jwt.secret` (≥256-bit hex string) and `jwt.expiration` (milliseconds, default `86400000` = 24 h). Both are required — the app will fail to start without them.
 
 ---
 
@@ -157,4 +185,5 @@ Fields: `timestamp` (auto-set), `status` (HTTP code), `error` (HTTP reason phras
 - **XSS sinks still open**: `GlobalExceptionHandler` currently reflects `ex.getMessage()` from `EntityNotFoundException`, `EntityDuplicatedException`, `IllegalArgumentException`, `DataIntegrityViolationException`, and `Exception`. Pending replacement with safe fixed messages (see XSS Safety Rule above).
 - **`EnderecoRepository.findByClienteId`**: unusual generic signature, not used by any service. Do not rely on it.
 - **`EnderecoService.atualizarEndereco`**: fetches `Cliente` but does not reassign it to `Endereco` in the mapper/update flow. Not a regression — address before enabling address reassignment.
+- **`AuthService.login` missing `@Transactional`**: unlike other services, `AuthService` has no class-level `@Transactional(readOnly = true)`. The `login` method has no transaction annotation. Intentional — the auth service is simple enough — but deviates from the project pattern.
 - **Test coverage**: minimal (`LojaVirtualApplicationTests.contextLoads` only). Add focused service and controller tests when implementing business logic changes.
