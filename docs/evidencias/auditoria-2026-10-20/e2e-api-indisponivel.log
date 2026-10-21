@@ -1,0 +1,496 @@
+
+> loja-virtual-web@0.0.0 e2e
+> playwright test
+
+
+Running 18 tests using 1 worker
+
+(node:53302) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   1 [desktop] › e2e/acessibilidade.spec.ts:12:5 › ações utilitárias mantêm nome acessível em desktop, tablet e celular (93ms)
+(node:53304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   2 [desktop] › e2e/acessibilidade.spec.ts:23:5 › Escape fecha Minha conta e devolve foco ao acionador (95ms)
+(node:53310) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   3 [desktop] › e2e/acessibilidade.spec.ts:37:5 › drawer mantém Tab dentro do painel e restaura foco ao selecionar a página atual (100ms)
+(node:53321) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   4 [desktop] › e2e/acessibilidade.spec.ts:58:5 › atalho de conteúdo preserva a navegação de catálogo com fragmento na URL (137ms)
+(node:53326) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   5 [desktop] › e2e/loja.spec.ts:16:5 › famílias, busca, URL, histórico e vazio (103ms)
+(node:53339) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   6 [desktop] › e2e/loja.spec.ts:41:5 › navegação acessível, drawer e restauração de foco (93ms)
+(node:53344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   7 [desktop] › e2e/loja.spec.ts:65:5 › produto, carrinho, acesso restrito e página inexistente (94ms)
+(node:53347) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   8 [desktop] › e2e/loja.spec.ts:82:5 › geometria em tablet, janela baixa e escala equivalente a 200% (94ms)
+(node:53353) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   9 [desktop] › e2e/loja.spec.ts:98:5 › conta, endereço e checkout controlado de pedido misto (93ms)
+(node:53359) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  10 [mobile] › e2e/acessibilidade.spec.ts:12:5 › ações utilitárias mantêm nome acessível em desktop, tablet e celular (61ms)
+(node:53360) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  11 [mobile] › e2e/acessibilidade.spec.ts:23:5 › Escape fecha Minha conta e devolve foco ao acionador (59ms)
+(node:53363) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  12 [mobile] › e2e/acessibilidade.spec.ts:37:5 › drawer mantém Tab dentro do painel e restaura foco ao selecionar a página atual (61ms)
+(node:53367) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  13 [mobile] › e2e/acessibilidade.spec.ts:58:5 › atalho de conteúdo preserva a navegação de catálogo com fragmento na URL (60ms)
+(node:53368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  14 [mobile] › e2e/loja.spec.ts:16:5 › famílias, busca, URL, histórico e vazio (61ms)
+(node:53369) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  15 [mobile] › e2e/loja.spec.ts:41:5 › navegação acessível, drawer e restauração de foco (61ms)
+(node:53370) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  16 [mobile] › e2e/loja.spec.ts:65:5 › produto, carrinho, acesso restrito e página inexistente (62ms)
+(node:53379) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  17 [mobile] › e2e/loja.spec.ts:82:5 › geometria em tablet, janela baixa e escala equivalente a 200% (61ms)
+(node:53381) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  18 [mobile] › e2e/loja.spec.ts:98:5 › conta, endereço e checkout controlado de pedido misto (61ms)
+
+
+  1) [desktop] › e2e/acessibilidade.spec.ts:12:5 › ações utilitárias mantêm nome acessível em desktop, tablet e celular 
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Playwright/1.64.1 (x64; macOS 26.6) node/24.21
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/acessibilidade.spec.ts:5:32
+
+    Error Context: test-results/acessibilidade-ações-utili-1d3db-em-desktop-tablet-e-celular-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/acessibilidade-ações-utili-1d3db-em-desktop-tablet-e-celular-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/acessibilidade-ações-utili-1d3db-em-desktop-tablet-e-celular-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [desktop] › e2e/acessibilidade.spec.ts:23:5 › Escape fecha Minha conta e devolve foco ao acionador 
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Playwright/1.64.1 (x64; macOS 26.6) node/24.21
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/acessibilidade.spec.ts:5:32
+
+    Error Context: test-results/acessibilidade-Escape-fech-e96cb-e-devolve-foco-ao-acionador-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/acessibilidade-Escape-fech-e96cb-e-devolve-foco-ao-acionador-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/acessibilidade-Escape-fech-e96cb-e-devolve-foco-ao-acionador-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [desktop] › e2e/acessibilidade.spec.ts:37:5 › drawer mantém Tab dentro do painel e restaura foco ao selecionar a página atual 
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Playwright/1.64.1 (x64; macOS 26.6) node/24.21
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/acessibilidade.spec.ts:5:32
+
+    Error Context: test-results/acessibilidade-drawer-mant-621a8-o-selecionar-a-página-atual-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/acessibilidade-drawer-mant-621a8-o-selecionar-a-página-atual-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/acessibilidade-drawer-mant-621a8-o-selecionar-a-página-atual-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [desktop] › e2e/acessibilidade.spec.ts:58:5 › atalho de conteúdo preserva a navegação de catálogo com fragmento na URL 
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Playwright/1.64.1 (x64; macOS 26.6) node/24.21
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/acessibilidade.spec.ts:5:32
+
+    Error Context: test-results/acessibilidade-atalho-de-c-47b81-tálogo-com-fragmento-na-URL-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/acessibilidade-atalho-de-c-47b81-tálogo-com-fragmento-na-URL-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/acessibilidade-atalho-de-c-47b81-tálogo-com-fragmento-na-URL-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [desktop] › e2e/loja.spec.ts:16:5 › famílias, busca, URL, histórico e vazio ───────────────────
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Playwright/1.64.1 (x64; macOS 26.6) node/24.21
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/loja.spec.ts:5:32
+
+    Error Context: test-results/loja-famílias-busca-URL-histórico-e-vazio-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/loja-famílias-busca-URL-histórico-e-vazio-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/loja-famílias-busca-URL-histórico-e-vazio-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [desktop] › e2e/loja.spec.ts:41:5 › navegação acessível, drawer e restauração de foco ─────────
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Playwright/1.64.1 (x64; macOS 26.6) node/24.21
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/loja.spec.ts:5:32
+
+    Error Context: test-results/loja-navegação-acessível-drawer-e-restauração-de-foco-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/loja-navegação-acessível-drawer-e-restauração-de-foco-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/loja-navegação-acessível-drawer-e-restauração-de-foco-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [desktop] › e2e/loja.spec.ts:65:5 › produto, carrinho, acesso restrito e página inexistente ───
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Playwright/1.64.1 (x64; macOS 26.6) node/24.21
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/loja.spec.ts:5:32
+
+    Error Context: test-results/loja-produto-carrinho-acesso-restrito-e-página-inexistente-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/loja-produto-carrinho-acesso-restrito-e-página-inexistente-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/loja-produto-carrinho-acesso-restrito-e-página-inexistente-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) [desktop] › e2e/loja.spec.ts:82:5 › geometria em tablet, janela baixa e escala equivalente a 200% 
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Playwright/1.64.1 (x64; macOS 26.6) node/24.21
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/loja.spec.ts:5:32
+
+    Error Context: test-results/loja-geometria-em-tablet-j-dee07-e-escala-equivalente-a-200--desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/loja-geometria-em-tablet-j-dee07-e-escala-equivalente-a-200--desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/loja-geometria-em-tablet-j-dee07-e-escala-equivalente-a-200--desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9) [desktop] › e2e/loja.spec.ts:98:5 › conta, endereço e checkout controlado de pedido misto ─────
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Playwright/1.64.1 (x64; macOS 26.6) node/24.21
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/loja.spec.ts:5:32
+
+    Error Context: test-results/loja-conta-endereço-e-checkout-controlado-de-pedido-misto-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/loja-conta-endereço-e-checkout-controlado-de-pedido-misto-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/loja-conta-endereço-e-checkout-controlado-de-pedido-misto-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  10) [mobile] › e2e/acessibilidade.spec.ts:12:5 › ações utilitárias mantêm nome acessível em desktop, tablet e celular 
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/acessibilidade.spec.ts:5:32
+
+    Error Context: test-results/acessibilidade-ações-utili-1d3db-em-desktop-tablet-e-celular-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/acessibilidade-ações-utili-1d3db-em-desktop-tablet-e-celular-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/acessibilidade-ações-utili-1d3db-em-desktop-tablet-e-celular-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  11) [mobile] › e2e/acessibilidade.spec.ts:23:5 › Escape fecha Minha conta e devolve foco ao acionador 
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/acessibilidade.spec.ts:5:32
+
+    Error Context: test-results/acessibilidade-Escape-fech-e96cb-e-devolve-foco-ao-acionador-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/acessibilidade-Escape-fech-e96cb-e-devolve-foco-ao-acionador-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/acessibilidade-Escape-fech-e96cb-e-devolve-foco-ao-acionador-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  12) [mobile] › e2e/acessibilidade.spec.ts:37:5 › drawer mantém Tab dentro do painel e restaura foco ao selecionar a página atual 
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/acessibilidade.spec.ts:5:32
+
+    Error Context: test-results/acessibilidade-drawer-mant-621a8-o-selecionar-a-página-atual-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/acessibilidade-drawer-mant-621a8-o-selecionar-a-página-atual-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/acessibilidade-drawer-mant-621a8-o-selecionar-a-página-atual-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  13) [mobile] › e2e/acessibilidade.spec.ts:58:5 › atalho de conteúdo preserva a navegação de catálogo com fragmento na URL 
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/acessibilidade.spec.ts:5:32
+
+    Error Context: test-results/acessibilidade-atalho-de-c-47b81-tálogo-com-fragmento-na-URL-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/acessibilidade-atalho-de-c-47b81-tálogo-com-fragmento-na-URL-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/acessibilidade-atalho-de-c-47b81-tálogo-com-fragmento-na-URL-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  14) [mobile] › e2e/loja.spec.ts:16:5 › famílias, busca, URL, histórico e vazio ───────────────────
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/loja.spec.ts:5:32
+
+    Error Context: test-results/loja-famílias-busca-URL-histórico-e-vazio-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/loja-famílias-busca-URL-histórico-e-vazio-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/loja-famílias-busca-URL-histórico-e-vazio-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  15) [mobile] › e2e/loja.spec.ts:41:5 › navegação acessível, drawer e restauração de foco ─────────
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/loja.spec.ts:5:32
+
+    Error Context: test-results/loja-navegação-acessível-drawer-e-restauração-de-foco-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/loja-navegação-acessível-drawer-e-restauração-de-foco-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/loja-navegação-acessível-drawer-e-restauração-de-foco-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  16) [mobile] › e2e/loja.spec.ts:65:5 › produto, carrinho, acesso restrito e página inexistente ───
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/loja.spec.ts:5:32
+
+    Error Context: test-results/loja-produto-carrinho-acesso-restrito-e-página-inexistente-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/loja-produto-carrinho-acesso-restrito-e-página-inexistente-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/loja-produto-carrinho-acesso-restrito-e-página-inexistente-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  17) [mobile] › e2e/loja.spec.ts:82:5 › geometria em tablet, janela baixa e escala equivalente a 200% 
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/loja.spec.ts:5:32
+
+    Error Context: test-results/loja-geometria-em-tablet-j-dee07-e-escala-equivalente-a-200--mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/loja-geometria-em-tablet-j-dee07-e-escala-equivalente-a-200--mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/loja-geometria-em-tablet-j-dee07-e-escala-equivalente-a-200--mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  18) [mobile] › e2e/loja.spec.ts:98:5 › conta, endereço e checkout controlado de pedido misto ─────
+
+    AggregateError: apiRequestContext.get: connect ECONNREFUSED ::1:8082
+    connect ECONNREFUSED 127.0.0.1:8082
+    Call log:
+      - → GET http://localhost:8082/api/integracoes/status
+        - user-agent: Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+
+        at apiRequestContext.get: connect ECONNREFUSED ::1:8082
+        at /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/e2e/loja.spec.ts:5:32
+
+    Error Context: test-results/loja-conta-endereço-e-checkout-controlado-de-pedido-misto-mobile/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/loja-conta-endereço-e-checkout-controlado-de-pedido-misto-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/loja-conta-endereço-e-checkout-controlado-de-pedido-misto-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  18 failed
+    [desktop] › e2e/acessibilidade.spec.ts:12:5 › ações utilitárias mantêm nome acessível em desktop, tablet e celular 
+    [desktop] › e2e/acessibilidade.spec.ts:23:5 › Escape fecha Minha conta e devolve foco ao acionador 
+    [desktop] › e2e/acessibilidade.spec.ts:37:5 › drawer mantém Tab dentro do painel e restaura foco ao selecionar a página atual 
+    [desktop] › e2e/acessibilidade.spec.ts:58:5 › atalho de conteúdo preserva a navegação de catálogo com fragmento na URL 
+    [desktop] › e2e/loja.spec.ts:16:5 › famílias, busca, URL, histórico e vazio ────────────────────
+    [desktop] › e2e/loja.spec.ts:41:5 › navegação acessível, drawer e restauração de foco ──────────
+    [desktop] › e2e/loja.spec.ts:65:5 › produto, carrinho, acesso restrito e página inexistente ────
+    [desktop] › e2e/loja.spec.ts:82:5 › geometria em tablet, janela baixa e escala equivalente a 200% 
+    [desktop] › e2e/loja.spec.ts:98:5 › conta, endereço e checkout controlado de pedido misto ──────
+    [mobile] › e2e/acessibilidade.spec.ts:12:5 › ações utilitárias mantêm nome acessível em desktop, tablet e celular 
+    [mobile] › e2e/acessibilidade.spec.ts:23:5 › Escape fecha Minha conta e devolve foco ao acionador 
+    [mobile] › e2e/acessibilidade.spec.ts:37:5 › drawer mantém Tab dentro do painel e restaura foco ao selecionar a página atual 
+    [mobile] › e2e/acessibilidade.spec.ts:58:5 › atalho de conteúdo preserva a navegação de catálogo com fragmento na URL 
+    [mobile] › e2e/loja.spec.ts:16:5 › famílias, busca, URL, histórico e vazio ─────────────────────
+    [mobile] › e2e/loja.spec.ts:41:5 › navegação acessível, drawer e restauração de foco ───────────
+    [mobile] › e2e/loja.spec.ts:65:5 › produto, carrinho, acesso restrito e página inexistente ─────
+    [mobile] › e2e/loja.spec.ts:82:5 › geometria em tablet, janela baixa e escala equivalente a 200% 
+    [mobile] › e2e/loja.spec.ts:98:5 › conta, endereço e checkout controlado de pedido misto ───────

@@ -1,0 +1,27 @@
+# Documentação da Loja 3D
+
+Esta é a documentação normativa da aplicação atual. O código, os contratos gerados e os comandos abaixo devem evoluir juntos. Um documento de auditoria comprova somente a versão e o ambiente que registra; não substitui estas regras nem comprova o estado atual.
+
+| Documento | Responsabilidade |
+| --- | --- |
+| [Produto](01_PRODUTO.md) | Público, jornadas, regras comerciais e limites da versão |
+| [Arquitetura](02_ARQUITETURA.md) | Camadas, componentes e fluxos críticos |
+| [Engenharia](03_ENGENHARIA.md) | Organização, contratos, manutenção e remoção de código |
+| [Segurança](04_SEGURANCA.md) | Autorização, dados pessoais, credenciais e pagamentos |
+| [Banco e concorrência](05_BANCO_E_CONCORRENCIA.md) | Flyway, invariantes, locks e idempotência |
+| [API](06_API.md) | Interfaces, erros, paginação e atualização dos consumidores |
+| [Design system](07_DESIGN_SYSTEM.md) | Identidade, navegação, componentes e acessibilidade |
+| [Testes](08_TESTES.md) | Comandos reproduzíveis e matriz de cenários |
+| [Operação](09_OPERACAO.md) | Ambientes, configuração, diagnóstico e preparação para Linux/Hermes |
+| [Critérios de conclusão](10_DEFINITION_OF_DONE.md) | Evidências exigidas para uma entrega |
+| [Homologação externa](homologacao.md) | Aceite Mercado Pago e Correios, ainda pendente |
+| [Decisões arquiteturais](adr/README.md) | Contexto, decisão e consequências |
+| [Histórico e evidências](historico/README.md) | Auditorias datadas e limitações das validações anteriores |
+
+A estrutura se inspira na separação entre regras, decisões e evidências do projeto schools. Regras de Django, multitenancy, reset de banco e ferramentas daquele projeto não se aplicam à Loja 3D.
+
+Ao alterar comportamento, atualizar o documento responsável e, quando necessário, um ADR. Não manter cópias conflitantes de comandos no README, em instruções para agentes ou em relatórios históricos. Arquivos históricos permanecem acessíveis nos caminhos originais.
+
+Última entrega: [correção dos oito achados e validação de 20/10/2026](historico/2026-10-20-correcao-auditoria.md).
+
+A [auditoria anterior](historico/2026-10-20-auditoria-projeto.md) registra as reproduções que motivaram as correções. O [design system](historico/2026-10-20-design-system.md) e seus resultados anteriores permanecem no histórico; regras atuais e evidências de cada versão são documentos distintos.

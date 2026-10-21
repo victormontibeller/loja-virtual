@@ -1,0 +1,99 @@
+# Testes e evidências
+
+## Preparação
+
+Usar Java 21, Node 24 e PostgreSQL 18. Bancos de teste são exclusivos, sem dados reais; definir `TEST_DB_URL`, `TEST_DB_USERNAME` e `TEST_DB_PASSWORD`. Não usar H2, reset automático ou banco de produção.
+
+Exemplo com o Compose local, executado na raiz do backend:
+
+```sh
+docker compose up -d postgres
+# Criar uma vez; se já existir, não remover nem recriar automaticamente.
+docker compose exec postgres createdb -U postgres loja_3d_test
+export TEST_DB_URL=jdbc:postgresql://127.0.0.1:5432/loja_3d_test
+export TEST_DB_USERNAME=postgres
+export TEST_DB_PASSWORD=postgres
+./mvnw test
+./mvnw clean package
+```
+
+`postgres` é apenas a senha padrão local; usar o valor configurado se diferente. O perfil test usa porta 5432, banco `loja_3d_test` e usuário `postgres`, mas exige senha em `TEST_DB_PASSWORD`.
+
+A instância local compartilhada com Schools usa a mesma conexão do Compose acima; não iniciar os dois servidores na mesma porta. Criar um banco de teste separado e exportar as mesmas variáveis. O script cria somente `loja_3d_dev`; não cria banco de testes.
+
+No frontend:
+
+```sh
+cd ../loja-virtual-web
+nvm use
+npm ci
+npm test -- --watch=false
+npm run build
+```
+
+O JAR fica em `target/` e o build Angular em `dist/loja-virtual-web/browser`. Verificar o conteúdo do JAR para confirmar ausência de `E2eApplication` e seus provedores; testes precisam permanecer em `src/test`.
+
+## Camadas de verificação
+
+| Camada | O que comprova | Limite |
+| --- | --- | --- |
+| `LojaFluxosTest` em PostgreSQL | Regras de compra, propriedade, estado e concorrência | Não comprova contas externas |
+| `CatalogoConcorrenciaTest`, `CheckoutRetomadaTest` | Edição obsoleta/concorrente e repetição do checkout com cotação expirada | Executar em PostgreSQL exclusivo |
+| `ListagensQueryTest` | Orçamento SQL constante entre páginas de 1 e 20 itens: catálogo até 4, pedidos até 5 | Não é ensaio de carga ou latência |
+| `IdentidadeRegressaoTest`, `CpfMigrationTest`, `SenhaBcryptTest` | CPF canônico/concorrente, rollback de migração, limites UTF-8 e logs sem CPF | Migrações removem somente schemas criados pelos próprios testes |
+| `MediaServiceTest` | Limites de saída, alpha/proporção, derivados antigos, concorrência, streaming e cache | Não mede CDN ou tráfego de produção |
+| `GatewaysTest` | Contratos dos adaptadores com HTTP controlado | Não comprova serviço contratado |
+| `OpenApiContratoTest` | Parâmetros de paginação e schema de erros do contrato gerado | Não substitui regressões de negócio ou homologação |
+| `ValidacaoContratoTest` | Mensagens PT-BR, ordem estável, coleções aninhadas, prioridade BCrypt e ausência de valores rejeitados nas respostas | Executar com PostgreSQL exclusivo; não substitui testes de negócio |
+| `ExcecoesContratoTest`, `ExcecoesInternasTest` | 404 para ausências e propriedade, 400 de negócio com estado preservado, duplicidade, corrida de autenticação e distinção de falha interna | Contrato usa PostgreSQL; testes internos isolam falhas com repositórios controlados |
+| Testes Angular | Estado da UI, serviços, sessão e filtros | Não comprovam layout real |
+| Playwright com respostas controladas | Navegação, interações, estados e apresentação | Não comprova transações reais |
+| Navegador com `E2eApplication` | Frontend + API + PostgreSQL com provedores fictícios | Não é homologação Mercado Pago/Correios |
+| Homologação externa | Compatibilidade com as contas e serviços configurados | Exige roteiro e registro próprios |
+
+Não afirmar aprovação atual com base em contagens de execução anterior. Evidências atuais devem conter data, base/diff, versões, banco/portas sem segredos, comando, resultado e limitações.
+
+## Regressões obrigatórias
+
+- Segurança: anônimo, USER A, USER B e ADMIN; propriedade de perfil/endereço/pedido; rota administrativa e service; token limitado à API.
+- Entrada: rejeição de `clienteId`, role, IDs de criação, preços, totais, campos desconhecidos e elementos nulos.
+- Integridade: atualização de perfil preserva endereços; snapshot não muda após edição de catálogo/perfil; produto inativo não fica público.
+- Concorrência PostgreSQL: última unidade, limite de encomendas, checkout repetido, cancelamento concorrente e liberação única.
+- Financeiro: assinatura, referência, valor, recebedor e ambiente; duplicatas e ordem dos eventos; pagamento tardio com/sem capacidade; estado terminal; timeout e recuperação; reembolso confirmado.
+- Frete: cada unidade como volume embalado, preço/prazo alterado, endereço/carrinho alterado e cotação expirada.
+- Catálogo: formulário anterior a uma venda não restaura estoque; dois editores não sobrescrevem versões; versão retornada após flush é utilizável na próxima edição.
+- Retomada: perda da resposta depois de criação real, recarga, retorno à rota, carrinho alterado e troca de conta preservam comando/chave e isolamento. Armazenamento indisponível deve impedir envio sem recuperação.
+- Interface: Cancelar/Escape/backdrop bloqueados durante gravação; erro libera o diálogo e sucesso atualiza a lista. Reserva exibe a data da API apenas quando pendente, ativa e vigente.
+
+## Playwright e inspeção visual
+
+Executar `npm run e2e` na pasta do frontend para a suíte em `e2e/*.spec.ts`, configurada por `playwright.config.ts`. Antes, iniciar `E2eApplication` na porta 8082 com banco exclusivo, conforme a próxima seção. A configuração Playwright inicializa o frontend em 4201; não iniciar um segundo servidor na mesma porta.
+
+Instalar Chromium quando a máquina ainda não o tiver (`npx playwright install chromium`). Como alternativa, `E2E_CHROME=1 npm run e2e` usa o Chrome já instalado. A suíte usa desktop 1440 × 1000 e celular 390 × 844. Também verifica reflow em 768 × 1024, 1280 × 600 e 640 × 450 (área útil equivalente a 200% em 1280 × 900). Essa emulação não deve ser descrita como aferição do controle de zoom nativo. Os testes da jornada criam compradores e produtos próprios identificados por `e2e-compra-`, preservam o histórico e desativam esses produtos ao concluir. Não truncam o banco nem consomem o estoque demonstrativo. Requisições eventualmente interceptadas são fixtures explícitas; não usar credenciais externas.
+
+Cobrir catálogo vazio e erro, família/busca/página na URL, retorno/avanço/recarregamento, respostas fora de ordem, imagem ausente, variantes sem disponibilidade, carrinho, cotação/checkout controlados, perfil/pedidos, acesso administrativo negado/permitido e página inexistente.
+
+No painel móvel, verificar abertura por teclado, foco contido, Escape, botão de fechar, seleção e retorno de foco. Inspecionar 390 × 844, tablet, desktop, zoom de 200%, contraste e ausência de overflow. Confirmar que botões ou diálogos não ficam cobertos por resumos fixos.
+
+## Integração de navegador com API real e provedores fictícios
+
+1. Criar banco exclusivo `loja_3d_e2e` e exportar `TEST_DB_URL/USERNAME/PASSWORD` correspondentes.
+2. Configurar `ADMIN_EMAIL=admin@example.test` e uma senha fictícia de 12–72 caracteres e no máximo 72 bytes UTF-8 em `ADMIN_PASSWORD`, fora do Git.
+3. Na raiz do backend, iniciar:
+
+```sh
+DEMO_SEED=true ./mvnw spring-boot:test-run \
+  -Dspring-boot.run.main-class=com.loja.virtual.E2eApplication \
+  '-Dspring-boot.run.arguments=--server.port=8082 --loja.cors-origins=http://localhost:4201,http://127.0.0.1:4201 --loja.conciliacao-ms=1000'
+```
+
+4. No terminal do frontend, definir `E2E_ADMIN_EMAIL` e `E2E_ADMIN_PASSWORD` com o mesmo administrador fictício configurado na API e executar `npm run e2e`. Para inspeção manual, executar `npm run e2e:serve` e abrir `http://localhost:4201`. Confirmar o aviso “AMBIENTE DE TESTES CONTROLADOS”. Não executar dois servidores em 4201 simultaneamente.
+5. Cadastrar comprador fictício, completar CPF/telefone e endereço. Comprar pronta entrega, encomenda e pedido misto; atualizar o pedido após conciliação.
+6. Com administrador, editar catálogo, iniciar/concluir produção, expedir e confirmar entrega. Usar outro pedido pago ainda não enviado para reembolso.
+7. Conferir que a aplicação normal sem credenciais exibe indisponibilidade, sem ofertas ou aprovação fictícias.
+
+O cronograma normal de conciliação é 30 segundos; a fixture usa intervalo de 1 segundo no comando acima. Não confundir o redirecionamento da fixture com checkout real do Mercado Pago.
+
+## Registro de resultados
+
+Os resultados de 09/10 estão no [relato histórico](testes-frontend.md). Novas entregas registram evidência datada em `docs/historico/`, sem sobrescrever resultados antigos ou afirmar que processos daquela sessão continuam ativos. Homologação externa, Docker/Compose e execução Linux/Hermes precisam de evidência própria.

@@ -1,0 +1,36 @@
+
+> loja-virtual-web@0.0.0 build
+> ng build
+
+❯ Building...
+✔ Building...
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+chunk-XWKVK6LS.js   | -             | 153.79 kB |                45.60 kB
+chunk-KNDOT372.js   | -             | 133.19 kB |                34.57 kB
+chunk-KCOLC4HJ.js   | -             |  52.57 kB |                10.18 kB
+main-CX2ZHZIV.js    | main          |  25.92 kB |                 7.41 kB
+chunk-RPK52ISG.js   | -             |  21.26 kB |                 5.92 kB
+styles-O5Z3ZIS3.css | styles        |  11.88 kB |                 2.45 kB
+chunk-OJR5XL6C.js   | -             |   3.37 kB |                 1.36 kB
+chunk-VN3FTYJX.js   | -             |   1.47 kB |               829 bytes
+chunk-SKZFOB3L.js   | -             | 736 bytes |               736 bytes
+
+                    | Initial total | 404.19 kB |               109.06 kB
+
+Lazy chunk files    | Names         |  Raw size | Estimated transfer size
+chunk-XTLZRPV5.js   | -             |  79.29 kB |                17.61 kB
+chunk-MMNEQOIA.js   | browser       |  67.75 kB |                17.79 kB
+chunk-ACKQ7MBJ.js   | -             |  43.52 kB |                 7.51 kB
+chunk-KBWOO6NY.js   | admin         |  25.31 kB |                 6.63 kB
+chunk-IUVOHUOV.js   | checkout      |  22.74 kB |                 6.54 kB
+chunk-6NJSTVZP.js   | pedidos       |  17.63 kB |                 5.07 kB
+chunk-MZBSCFYV.js   | conta         |  16.39 kB |                 4.60 kB
+chunk-CU7B4DAO.js   | produto       |  16.30 kB |                 4.79 kB
+chunk-7IPS6YH5.js   | catalogo      |  13.92 kB |                 4.29 kB
+chunk-4C3PVLB5.js   | ajuda         |   5.06 kB |                 1.90 kB
+chunk-JBDZKK7Q.js   | status-page   |   1.39 kB |               734 bytes
+
+Application bundle generation complete. [5.871 seconds] - 2026-10-20T20:55:12.988Z
+
+Output location: /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web/dist/loja-virtual-web
+

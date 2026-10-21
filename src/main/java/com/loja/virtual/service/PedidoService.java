@@ -1,132 +1,209 @@
 package com.loja.virtual.service;
 
-import com.loja.virtual.dto.ItemPedidoDTO;
-import com.loja.virtual.dto.PedidoDTO;
-import com.loja.virtual.mapper.ItemPedidoMapper;
-import com.loja.virtual.mapper.PedidoMapper;
+import com.loja.virtual.dto.*;
+import com.loja.virtual.exception.EntityNotFoundException;
+import com.loja.virtual.exception.OperacaoException;
+import com.loja.virtual.mapper.LojaMapper;
 import com.loja.virtual.model.*;
-import com.loja.virtual.model.enums.StatusPedido;
 import com.loja.virtual.repository.*;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.transaction.annotation.Transactional;
+import java.time.*;
+import java.util.*;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.UUID;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class PedidoService {
+  private final PedidoRepository pedidos;
+  private final TentativaPagamentoRepository tentativas;
+  private final HistoricoPedidoRepository historico;
+  private final SkuRepository skus;
+  private final AcessoService acesso;
 
-    private final PedidoRepository pedidoRepository;
-    private final ClienteRepository clienteRepository;
-    private final EnderecoRepository enderecoRepository;
-    private final ProdutoRepository produtoRepository;
+  public Pagina<PedidoView> fila(Pageable page) {
+    acesso.admin();
+    return pagina(
+        pedidos.filaProducao(
+            PageRequest.of(
+                page.getPageNumber(),
+                Math.min(page.getPageSize(), 100),
+                Sort.by("criadoEm", "id"))));
+  }
 
-    public Page<PedidoDTO> buscarTodos(Pageable pageable) {
-        Page<Pedido> page = pedidoRepository.findAll(pageable);
-        if (page.isEmpty()) {
-            throw new EntityNotFoundException("Nenhum pedido encontrado.");
-        }
-        return page.map(PedidoMapper::toDTO);
+  public PedidoView obter(Long id, boolean admin) {
+    if (admin) acesso.admin();
+    var p = pedidos.findById(id).orElseThrow(EntityNotFoundException::new);
+    if (!admin && !p.getClienteId().equals(acesso.clienteId())) throw new EntityNotFoundException();
+    return view(p);
+  }
+
+  public Pagina<PedidoView> listar(Pageable page, boolean admin) {
+    if (admin) acesso.admin();
+    var pag =
+        PageRequest.of(
+            page.getPageNumber(),
+            Math.min(page.getPageSize(), 100),
+            Sort.by(Sort.Direction.DESC, "id"));
+    return pagina(admin ? pedidos.findAll(pag) : pedidos.findByClienteId(acesso.clienteId(), pag));
+  }
+
+  private Pagina<PedidoView> pagina(Page<Pedido> pagina) {
+    if (pagina.isEmpty()) return Pagina.of(pagina.map(this::view));
+    var ids = pagina.getContent().stream().map(Pedido::getId).toList();
+    pedidos.carregarItens(ids);
+    var urls = new HashMap<Long, String>();
+    tentativas.findByPedidoIdIn(ids).forEach(t -> urls.put(t.getPedidoId(), t.getCheckoutUrl()));
+    var historias = new HashMap<Long, List<HistoricoPedido>>();
+    historico
+        .findByPedidoIdInOrderById(ids)
+        .forEach(h -> historias.computeIfAbsent(h.getPedidoId(), id -> new ArrayList<>()).add(h));
+    return Pagina.of(
+        pagina.map(
+            p ->
+                LojaMapper.pedido(
+                    p,
+                    podePagar(p) ? urls.get(p.getId()) : null,
+                    historias.getOrDefault(p.getId(), List.of()))));
+  }
+
+  private static boolean podePagar(Pedido p) {
+    return !p.isCancelado() && p.isReservaAtiva() && p.getPagamento().equals("PENDENTE");
+  }
+
+  public PedidoView view(Pedido p) {
+    String url =
+        podePagar(p)
+            ? tentativas
+                .findByPedidoId(p.getId())
+                .map(TentativaPagamento::getCheckoutUrl)
+                .orElse(null)
+            : null;
+    return LojaMapper.pedido(p, url, historico.findByPedidoIdOrderById(p.getId()));
+  }
+
+  public void registrar(Pedido p, String acao) {
+    var h = new HistoricoPedido();
+    h.setPedidoId(p.getId());
+    h.setAcao(acao);
+    var auth =
+        org.springframework.security.core.context.SecurityContextHolder.getContext()
+            .getAuthentication();
+    if (auth != null && auth.getPrincipal() instanceof Usuario u) h.setUsuarioId(u.getId());
+    h.setCriadoEm(Instant.now());
+    historico.save(h);
+  }
+
+  public List<Sku> bloquearSkus(Pedido p) {
+    return p.getItens().stream()
+        .map(ItemPedido::getSkuId)
+        .distinct()
+        .sorted()
+        .map(
+            id ->
+                skus.bloquear(id)
+                    .orElseThrow(
+                        () -> new IllegalStateException("SKU persistido do pedido ausente.")))
+        .toList();
+  }
+
+  public void liberar(Pedido p) {
+    if (!p.isReservaAtiva()) return;
+    var mapa = new HashMap<Long, Sku>();
+    bloquearSkus(p).forEach(s -> mapa.put(s.getId(), s));
+    for (var i : p.getItens()) {
+      var s = mapa.get(i.getSkuId());
+      if (i.getModalidade() == Modalidade.PRONTA_ENTREGA)
+        s.setReservado(s.getReservado() - i.getQuantidade());
+      else s.setPendentes(s.getPendentes() - i.getQuantidade());
     }
+    p.setReservaAtiva(false);
+  }
 
-    public PedidoDTO buscarPorId(long id) {
-        Pedido pedido = pedidoRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Pedido não encontrado com o ID: " + id));
-        return PedidoMapper.toDTO(pedido);
+  @Transactional
+  public void expirar(Long id) {
+    var p = pedidos.bloquear(id).orElseThrow(EntityNotFoundException::new);
+    if (p.getPagamento().equals("PENDENTE")
+        && p.getExpiraEm().isBefore(Instant.now())
+        && p.isReservaAtiva()) {
+      liberar(p);
+      registrar(p, "RESERVA_EXPIRADA");
     }
+  }
 
-    public List<PedidoDTO> buscarPorClienteId(long clienteId) {
-        if (!clienteRepository.existsById(clienteId)) {
-            throw new EntityNotFoundException("Cliente não encontrado com o ID: " + clienteId);
-        }
-        List<Pedido> pedidos = pedidoRepository.findByClienteId(clienteId);
-        if (pedidos.isEmpty()) {
-            throw new EntityNotFoundException("Nenhum pedido encontrado para o cliente com ID: " + clienteId);
-        }
-        return pedidos.stream().map(PedidoMapper::toDTO).toList();
-    }
+  @Transactional
+  public PedidoView cancelar(Long id) {
+    var p = pedidos.bloquear(id).orElseThrow(EntityNotFoundException::new);
+    if (!p.getClienteId().equals(acesso.clienteId())) throw new EntityNotFoundException();
+    if (!p.getEntrega().equals("AGUARDANDO"))
+      throw OperacaoException.invalida("O pedido não pode ser cancelado após o envio.");
+    if (p.isCancelado()) return view(p);
+    if (p.getPagamento().equals("PENDENTE")) {
+      liberar(p);
+      p.setCancelado(true);
+      registrar(p, "CANCELADO_PELO_COMPRADOR");
+    } else if (p.getPagamento().equals("APROVADO") || p.getPagamento().equals("REVISAO")) {
+      p.setCancelamentoSolicitado(true);
+      registrar(p, "CANCELAMENTO_SOLICITADO");
+    } else throw OperacaoException.invalida("O estado do pagamento não permite cancelar o pedido.");
+    return view(p);
+  }
 
-    @Transactional
-    public PedidoDTO criarPedido(PedidoDTO pedidoDTO) {
-        Cliente cliente = clienteRepository.findById(pedidoDTO.clienteId())
-                .orElseThrow(() -> new EntityNotFoundException("Cliente não encontrado com o ID: " + pedidoDTO.clienteId()));
-
-        Endereco enderecoEntrega = enderecoRepository.findById(pedidoDTO.enderecoEntregaId())
-                .orElseThrow(() -> new EntityNotFoundException("Endereço não encontrado com o ID: " + pedidoDTO.enderecoEntregaId()));
-
-        Pedido pedido = PedidoMapper.toEntity(pedidoDTO);
-        pedido.setCodigo(gerarCodigoPedido());
-        pedido.setCliente(cliente);
-        pedido.setEnderecoEntrega(enderecoEntrega);
-        pedido.setObservacao(pedidoDTO.observacao());
-        pedido.setStatusPedido(StatusPedido.PENDENTE);
-
-        for (ItemPedidoDTO itemDTO : pedidoDTO.itens()) {
-            Produto produto = produtoRepository.findById(itemDTO.produtoId())
-                    .orElseThrow(() -> new EntityNotFoundException("Produto não encontrado com o ID: " + itemDTO.produtoId()));
-
-            ItemPedido item = ItemPedidoMapper.toEntity(itemDTO, pedido, produto);
-            pedido.getItens().add(item);
-        }
-
-        pedido.calcularValorTotal();
-        pedidoRepository.save(pedido);
-        return PedidoMapper.toDTO(pedido);
-    }
-
-    @Transactional
-    public PedidoDTO atualizarStatus(long id, StatusPedido novoStatus) {
-        Pedido pedido = pedidoRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Pedido não encontrado com o ID: " + id));
-
-        validarTransicaoStatus(pedido.getStatusPedido(), novoStatus);
-        pedido.setStatusPedido(novoStatus);
-        pedidoRepository.save(pedido);
-        return PedidoMapper.toDTO(pedido);
-    }
-
-    @Transactional
-    public PedidoDTO cancelarPedido(long id) {
-        Pedido pedido = pedidoRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Pedido não encontrado com o ID: " + id));
-
-        if (pedido.getStatusPedido() == StatusPedido.ENTREGUE) {
-            throw new IllegalArgumentException("Não é possível cancelar um pedido já entregue.");
-        }
-        if (pedido.getStatusPedido() == StatusPedido.CANCELADO) {
-            throw new IllegalArgumentException("O pedido já está cancelado.");
-        }
-
-        pedido.setStatusPedido(StatusPedido.CANCELADO);
-        pedidoRepository.save(pedido);
-        return PedidoMapper.toDTO(pedido);
-    }
-
-    private void validarTransicaoStatus(StatusPedido atual, StatusPedido novo) {
-        if (atual == StatusPedido.CANCELADO) {
-            throw new IllegalArgumentException("Não é possível alterar o status de um pedido cancelado.");
-        }
-        if (atual == StatusPedido.ENTREGUE && novo != StatusPedido.ENTREGUE) {
-            throw new IllegalArgumentException("Não é possível alterar o status de um pedido já entregue.");
-        }
-        if (atual == StatusPedido.PENDENTE && novo != StatusPedido.CONFIRMADO && novo != StatusPedido.CANCELADO) {
-            throw new IllegalArgumentException("Pedido pendente só pode ser confirmado ou cancelado.");
-        }
-        if (atual == StatusPedido.CONFIRMADO && novo != StatusPedido.ENVIADO && novo != StatusPedido.CANCELADO) {
-            throw new IllegalArgumentException("Pedido confirmado só pode ser enviado ou cancelado.");
-        }
-        if (atual == StatusPedido.ENVIADO && novo != StatusPedido.ENTREGUE) {
-            throw new IllegalArgumentException("Pedido enviado só pode ser marcado como entregue.");
+  @Transactional
+  public PedidoView produzir(Long id, boolean concluir) {
+    acesso.admin();
+    var p = pedidos.bloquear(id).orElseThrow(EntityNotFoundException::new);
+    if (!p.getPagamento().equals("APROVADO")
+        || p.isCancelado()
+        || p.isCancelamentoSolicitado()
+        || !p.getEntrega().equals("AGUARDANDO"))
+      throw OperacaoException.invalida(
+          "A produção exige pagamento aprovado e pedido aguardando envio, sem cancelamento.");
+    String esperado = concluir ? "EM_PRODUCAO" : "AGUARDANDO";
+    if (!p.getProducao().equals(esperado))
+      throw OperacaoException.invalida("O estado da produção não permite esta alteração.");
+    if (concluir) {
+      var mapa = new HashMap<Long, Sku>();
+      bloquearSkus(p).forEach(s -> mapa.put(s.getId(), s));
+      for (var i : p.getItens())
+        if (i.getModalidade() == Modalidade.ENCOMENDA) {
+          var s = mapa.get(i.getSkuId());
+          s.setPendentes(s.getPendentes() - i.getQuantidade());
         }
     }
+    p.setProducao(concluir ? "CONCLUIDA" : "EM_PRODUCAO");
+    registrar(p, p.getProducao());
+    return view(p);
+  }
 
-    private String gerarCodigoPedido() {
-        return "PED-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-    }
+  @Transactional
+  public PedidoView expedir(Long id, ExpedicaoInput d) {
+    acesso.admin();
+    var p = pedidos.bloquear(id).orElseThrow(EntityNotFoundException::new);
+    if (!p.getPagamento().equals("APROVADO")
+        || p.isCancelado()
+        || p.isCancelamentoSolicitado()
+        || !List.of("NAO_NECESSARIA", "CONCLUIDA").contains(p.getProducao())
+        || !p.getEntrega().equals("AGUARDANDO"))
+      throw OperacaoException.invalida(
+          "A expedição exige pagamento aprovado, produção concluída ou dispensada e pedido"
+              + " aguardando envio, sem cancelamento.");
+    p.setRastreamento(d.rastreamento());
+    p.setEntrega("ENVIADO");
+    registrar(p, "ENVIADO");
+    return view(p);
+  }
+
+  @Transactional
+  public PedidoView entregar(Long id) {
+    acesso.admin();
+    var p = pedidos.bloquear(id).orElseThrow(EntityNotFoundException::new);
+    if (!p.getEntrega().equals("ENVIADO"))
+      throw OperacaoException.invalida("A entrega só pode ser confirmada após o envio.");
+    p.setEntrega("ENTREGUE");
+    registrar(p, "ENTREGUE");
+    return view(p);
+  }
 }

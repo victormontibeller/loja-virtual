@@ -1,7 +1,8 @@
 package com.loja.virtual.exception;
 
-public class EntityDuplicatedException extends RuntimeException {
-    public EntityDuplicatedException(String message) {
-        super(message);
-    }
+/** Duplicidade de negócio com o mesmo contrato seguro dos conflitos de persistência. */
+public class EntityDuplicatedException extends OperacaoException {
+  public EntityDuplicatedException() {
+    super(409, "CONFLITO", "Registro duplicado ou operação em conflito.");
+  }
 }

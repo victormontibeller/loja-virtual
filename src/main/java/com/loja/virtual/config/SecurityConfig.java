@@ -1,82 +1,113 @@
 package com.loja.virtual.config;
 
+import com.loja.virtual.exception.GlobalExceptionHandler;
 import com.loja.virtual.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.*;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.*;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.core.userdetails.*;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.cors.CorsConfigurationSource;
+import tools.jackson.databind.json.JsonMapper;
 
 @Configuration
-@EnableWebSecurity
 @EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
+  private final JwtAuthenticationFilter jwt;
+  private final UsuarioRepository users;
+  private final JsonMapper json;
 
-    private final JwtAuthenticationFilter jwtAuthFilter;
-    private final UsuarioRepository usuarioRepository;
-    private final CorsConfigurationSource corsConfigurationSource;
+  @Bean
+  SecurityFilterChain security(HttpSecurity http) throws Exception {
+    return http.cors(c -> {})
+        .csrf(c -> c.disable())
+        .sessionManagement(c -> c.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .authorizeHttpRequests(
+            a ->
+                a.requestMatchers(
+                        HttpMethod.POST, "/auth/login", "/auth/register", "/webhooks/mercadopago")
+                    .permitAll()
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/produtos",
+                        "/produtos/**",
+                        "/familias",
+                        "/media/**",
+                        "/integracoes/status",
+                        "/actuator/health",
+                        "/v3/api-docs/**",
+                        "/swagger-ui/**",
+                        "/swagger-ui.html")
+                    .permitAll()
+                    .requestMatchers("/admin/**")
+                    .hasRole("ADMIN")
+                    .requestMatchers("/me/**", "/me", "/checkouts/**", "/fretes/**")
+                    .authenticated()
+                    .anyRequest()
+                    .denyAll())
+        .exceptionHandling(
+            e ->
+                e.authenticationEntryPoint(
+                        (q, r, x) -> {
+                          r.setStatus(401);
+                          r.setCharacterEncoding("UTF-8");
+                          r.setContentType("application/json");
+                          r.getWriter()
+                              .write(
+                                  json.writeValueAsString(
+                                      GlobalExceptionHandler.body(
+                                          401,
+                                          "NAO_AUTENTICADO",
+                                          "Autenticação necessária.",
+                                          "uri=" + q.getRequestURI())));
+                        })
+                    .accessDeniedHandler(
+                        (q, r, x) -> {
+                          r.setStatus(403);
+                          r.setCharacterEncoding("UTF-8");
+                          r.setContentType("application/json");
+                          r.getWriter()
+                              .write(
+                                  json.writeValueAsString(
+                                      GlobalExceptionHandler.body(
+                                          403,
+                                          "ACESSO_NEGADO",
+                                          "Acesso negado.",
+                                          "uri=" + q.getRequestURI())));
+                        }))
+        .authenticationProvider(provider())
+        .addFilterBefore(jwt, UsernamePasswordAuthenticationFilter.class)
+        .build();
+  }
 
-    private static final String[] PUBLIC_ENDPOINTS = {
-            "/auth/login",
-            "/auth/register",
-            "/swagger-ui/**",
-            "/swagger-ui.html",
-            "/v3/api-docs/**",
-            "/h2-console/**"
-    };
+  @Bean
+  DaoAuthenticationProvider provider() {
+    UserDetailsService service =
+        n ->
+            users
+                .findByUsername(n)
+                .orElseThrow(() -> new UsernameNotFoundException("Credenciais inválidas."));
+    var p = new DaoAuthenticationProvider(service);
+    p.setPasswordEncoder(encoder());
+    return p;
+  }
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource))
-                .csrf(AbstractHttpConfigurer::disable)
-                .headers(headers -> headers
-                        .frameOptions(HeadersConfigurer.FrameOptionsConfig::disable)) // H2 console
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
-                        .requestMatchers(HttpMethod.DELETE, "/**").hasRole("ADMIN")
-                        .anyRequest().authenticated()
-                )
-                .authenticationProvider(authenticationProvider())
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+  @Bean
+  PasswordEncoder encoder() {
+    return new BCryptPasswordEncoder();
+  }
 
-        return http.build();
-    }
-
-    @Bean
-    public AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setUserDetailsService(username -> usuarioRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado: " + username)));
-        provider.setPasswordEncoder(passwordEncoder());
-        return provider;
-    }
-
-    @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-        return config.getAuthenticationManager();
-    }
-
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+  @Bean
+  AuthenticationManager authenticationManager(AuthenticationConfiguration c) throws Exception {
+    return c.getAuthenticationManager();
+  }
 }

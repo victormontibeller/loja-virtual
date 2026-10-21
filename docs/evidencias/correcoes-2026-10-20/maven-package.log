@@ -1,0 +1,381 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< com.loja.virtual:loja-virtual >--------------------
+[INFO] Building loja-virtual 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ loja-virtual ---
+[INFO] Deleting /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual/target
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ loja-virtual ---
+[INFO] Copying 4 resources from src/main/resources to target/classes
+[INFO] Copying 5 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ loja-virtual ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 96 source files with javac [debug parameters release 21] to target/classes
+[INFO] /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual/src/main/java/com/loja/virtual/config/JwtAuthenticationFilter.java: Some input files use or override a deprecated API.
+[INFO] /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual/src/main/java/com/loja/virtual/config/JwtAuthenticationFilter.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ loja-virtual ---
+[INFO] skip non existing resourceDirectory /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ loja-virtual ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 13 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual/src/test/java/com/loja/virtual/GatewaysTest.java: Some input files use or override a deprecated API.
+[INFO] /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual/src/test/java/com/loja/virtual/GatewaysTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ loja-virtual ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.loja.virtual.SenhaBcryptTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/mac/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.11/byte-buddy-agent-1.18.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.232 s -- in com.loja.virtual.SenhaBcryptTest
+[INFO] Running com.loja.virtual.CheckoutRetomadaTest
+17:54:47.689 [main] INFO org.springframework.boot.devtools.restart.RestartApplicationListener -- Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-10-20T17:54:48.187-03:00  INFO 60984 --- [loja-virtual] [           main] com.loja.virtual.CheckoutRetomadaTest    : Starting CheckoutRetomadaTest using Java 21.0.9 with PID 60984 (started by mac in /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual)
+2026-10-20T17:54:48.188-03:00  INFO 60984 --- [loja-virtual] [           main] com.loja.virtual.CheckoutRetomadaTest    : The following 1 profile is active: "test"
+2026-10-20T17:54:49.968-03:00  INFO 60984 --- [loja-virtual] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-20T17:54:50.108-03:00  INFO 60984 --- [loja-virtual] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 122 ms. Found 11 JPA repository interfaces.
+2026-10-20T17:54:51.861-03:00  INFO 60984 --- [loja-virtual] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-20T17:54:52.243-03:00  INFO 60984 --- [loja-virtual] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@182469d0
+2026-10-20T17:54:52.249-03:00  INFO 60984 --- [loja-virtual] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-20T17:54:52.289-03:00  INFO 60984 --- [loja-virtual] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:15435/loja_fixes_20261020 (PostgreSQL 18.4)
+2026-10-20T17:54:52.475-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.090s)
+2026-10-20T17:54:52.506-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 5
+2026-10-20T17:54:52.511-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-20T17:54:52.730-03:00  INFO 60984 --- [loja-virtual] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-10-20T17:54:52.857-03:00  INFO 60984 --- [loja-virtual] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-10-20T17:54:53.291-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-20T17:54:53.424-03:00  INFO 60984 --- [loja-virtual] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:15435/loja_fixes_20261020]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.4
+	Default catalog/schema: loja_fixes_20261020/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-10-20T17:54:55.382-03:00  INFO 60984 --- [loja-virtual] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-10-20T17:54:55.446-03:00  INFO 60984 --- [loja-virtual] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-20T17:54:55.567-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-10-20T17:54:59.371-03:00  INFO 60984 --- [loja-virtual] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name provider
+2026-10-20T17:55:04.433-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-10-20T17:55:04.433-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-20T17:55:04.467-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-10-20T17:55:04.486-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 51 ms
+2026-10-20T17:55:04.824-03:00  INFO 60984 --- [loja-virtual] [           main] com.loja.virtual.CheckoutRetomadaTest    : Started CheckoutRetomadaTest in 17.157 seconds (process running for 22.206)
+2026-10-20T17:55:04.979-03:00  WARN 60984 --- [loja-virtual] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-10-20T17:55:04.979-03:00  WARN 60984 --- [loja-virtual] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.35 s -- in com.loja.virtual.CheckoutRetomadaTest
+[INFO] Running com.loja.virtual.LojaFluxosTest
+2026-10-20T17:55:08.807-03:00  INFO 60984 --- [loja-virtual] [           main] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 1273 ms
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.509 s -- in com.loja.virtual.LojaFluxosTest
+[INFO] Running com.loja.virtual.CatalogoConcorrenciaTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.546 s -- in com.loja.virtual.CatalogoConcorrenciaTest
+[INFO] Running com.loja.virtual.IdentidadeRegressaoTest
+2026-10-20T17:55:10.604-03:00  INFO 60984 --- [loja-virtual] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.loja.virtual.IdentidadeRegressaoTest]: IdentidadeRegressaoTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-20T17:55:10.623-03:00  INFO 60984 --- [loja-virtual] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.loja.virtual.LojaVirtualApplication for test class com.loja.virtual.IdentidadeRegressaoTest
+2026-10-20T17:55:10.624-03:00  INFO 60984 --- [loja-virtual] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.loja.virtual.IdentidadeRegressaoTest]: IdentidadeRegressaoTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-20T17:55:10.628-03:00  INFO 60984 --- [loja-virtual] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.loja.virtual.LojaVirtualApplication for test class com.loja.virtual.IdentidadeRegressaoTest
+2026-10-20T17:55:10.721-03:00  WARN 60984 --- [loja-virtual] [           main] c.l.v.exception.GlobalExceptionHandler   : Conflito de persistência: DataIntegrityViolationException
+2026-10-20T17:55:12.126-03:00  WARN 60984 --- [loja-virtual] [pool-9-thread-1] c.l.v.exception.GlobalExceptionHandler   : Conflito de persistência: DataIntegrityViolationException
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.534 s -- in com.loja.virtual.IdentidadeRegressaoTest
+[INFO] Running com.loja.virtual.ListagensQueryTest
+REGRESSION pedidos SQL: 1=5, 20=5
+REGRESSION catalogo SQL: 1=4, 20=4
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.050 s -- in com.loja.virtual.ListagensQueryTest
+[INFO] Running com.loja.virtual.OpenApiContratoTest
+2026-10-20T17:55:13.192-03:00  INFO 60984 --- [loja-virtual] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.loja.virtual.OpenApiContratoTest]: OpenApiContratoTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-20T17:55:13.195-03:00  INFO 60984 --- [loja-virtual] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.loja.virtual.LojaVirtualApplication for test class com.loja.virtual.OpenApiContratoTest
+2026-10-20T17:55:13.196-03:00  INFO 60984 --- [loja-virtual] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.loja.virtual.OpenApiContratoTest]: OpenApiContratoTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-20T17:55:13.198-03:00  INFO 60984 --- [loja-virtual] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.loja.virtual.LojaVirtualApplication for test class com.loja.virtual.OpenApiContratoTest
+2026-10-20T17:55:13.207-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.b.d.r.RestartApplicationListener     : Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-10-20T17:55:13.246-03:00  INFO 60984 --- [loja-virtual] [           main] com.loja.virtual.OpenApiContratoTest     : Starting OpenApiContratoTest using Java 21.0.9 with PID 60984 (started by mac in /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual)
+2026-10-20T17:55:13.247-03:00  INFO 60984 --- [loja-virtual] [           main] com.loja.virtual.OpenApiContratoTest     : The following 1 profile is active: "test"
+2026-10-20T17:55:13.689-03:00  INFO 60984 --- [loja-virtual] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-20T17:55:13.723-03:00  INFO 60984 --- [loja-virtual] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 28 ms. Found 11 JPA repository interfaces.
+2026-10-20T17:55:13.906-03:00  INFO 60984 --- [loja-virtual] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-10-20T17:55:13.928-03:00  INFO 60984 --- [loja-virtual] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@2ec19b83
+2026-10-20T17:55:13.928-03:00  INFO 60984 --- [loja-virtual] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-10-20T17:55:13.930-03:00  INFO 60984 --- [loja-virtual] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:15435/loja_fixes_20261020 (PostgreSQL 18.4)
+2026-10-20T17:55:13.958-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.013s)
+2026-10-20T17:55:13.986-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 5
+2026-10-20T17:55:13.987-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-20T17:55:14.027-03:00  INFO 60984 --- [loja-virtual] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-10-20T17:55:14.092-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-20T17:55:14.119-03:00  INFO 60984 --- [loja-virtual] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:15435/loja_fixes_20261020]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.4
+	Default catalog/schema: loja_fixes_20261020/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-10-20T17:55:14.341-03:00  INFO 60984 --- [loja-virtual] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-10-20T17:55:14.360-03:00  INFO 60984 --- [loja-virtual] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-20T17:55:14.618-03:00  INFO 60984 --- [loja-virtual] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name provider
+2026-10-20T17:55:15.115-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-10-20T17:55:15.115-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-20T17:55:15.125-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-10-20T17:55:15.143-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 27 ms
+2026-10-20T17:55:15.221-03:00  INFO 60984 --- [loja-virtual] [           main] com.loja.virtual.OpenApiContratoTest     : Started OpenApiContratoTest in 2.015 seconds (process running for 32.603)
+2026-10-20T17:55:15.224-03:00  WARN 60984 --- [loja-virtual] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-10-20T17:55:15.225-03:00  WARN 60984 --- [loja-virtual] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+2026-10-20T17:55:15.788-03:00  INFO 60984 --- [loja-virtual] [           main] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 550 ms
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.672 s -- in com.loja.virtual.OpenApiContratoTest
+[INFO] Running com.loja.virtual.MediaServiceTest
+2026-10-20T17:55:16.013-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-20T17:55:16.014-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-20T17:55:16.015-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-10-20T17:55:16.354-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-20T17:55:16.354-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-20T17:55:16.354-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+REGRESSION media bytes: entrada=1761858, detalhe=3313862, miniatura=532613
+2026-10-20T17:55:18.635-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-20T17:55:18.635-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-20T17:55:18.635-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-10-20T17:55:18.661-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-20T17:55:18.661-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-20T17:55:18.661-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-10-20T17:55:18.684-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-20T17:55:18.684-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-20T17:55:18.684-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-10-20T17:55:18.728-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-20T17:55:18.728-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-20T17:55:18.728-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-10-20T17:55:18.740-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-20T17:55:18.740-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-20T17:55:18.740-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-10-20T17:55:20.299-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-20T17:55:20.299-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-20T17:55:20.299-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-10-20T17:55:20.717-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-20T17:55:20.718-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-20T17:55:20.718-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.864 s -- in com.loja.virtual.MediaServiceTest
+[INFO] Running com.loja.virtual.GatewaysTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.13 s -- in com.loja.virtual.GatewaysTest
+[INFO] Running com.loja.virtual.LojaVirtualApplicationTests
+2026-10-20T17:55:32.865-03:00  INFO 60984 --- [loja-virtual] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.loja.virtual.LojaVirtualApplicationTests]: LojaVirtualApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-20T17:55:32.867-03:00  INFO 60984 --- [loja-virtual] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.loja.virtual.LojaVirtualApplication for test class com.loja.virtual.LojaVirtualApplicationTests
+2026-10-20T17:55:32.868-03:00  INFO 60984 --- [loja-virtual] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.loja.virtual.LojaVirtualApplicationTests]: LojaVirtualApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-20T17:55:32.869-03:00  INFO 60984 --- [loja-virtual] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.loja.virtual.LojaVirtualApplication for test class com.loja.virtual.LojaVirtualApplicationTests
+2026-10-20T17:55:32.874-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.b.d.r.RestartApplicationListener     : Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-10-20T17:55:32.894-03:00  INFO 60984 --- [loja-virtual] [           main] c.l.virtual.LojaVirtualApplicationTests  : Starting LojaVirtualApplicationTests using Java 21.0.9 with PID 60984 (started by mac in /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual)
+2026-10-20T17:55:32.894-03:00  INFO 60984 --- [loja-virtual] [           main] c.l.virtual.LojaVirtualApplicationTests  : The following 1 profile is active: "test"
+2026-10-20T17:55:33.180-03:00  INFO 60984 --- [loja-virtual] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-20T17:55:33.207-03:00  INFO 60984 --- [loja-virtual] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 25 ms. Found 11 JPA repository interfaces.
+2026-10-20T17:55:33.356-03:00  INFO 60984 --- [loja-virtual] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-10-20T17:55:33.378-03:00  INFO 60984 --- [loja-virtual] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection org.postgresql.jdbc.PgConnection@64617ec9
+2026-10-20T17:55:33.378-03:00  INFO 60984 --- [loja-virtual] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-10-20T17:55:33.379-03:00  INFO 60984 --- [loja-virtual] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:15435/loja_fixes_20261020 (PostgreSQL 18.4)
+2026-10-20T17:55:33.398-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.006s)
+2026-10-20T17:55:33.425-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 5
+2026-10-20T17:55:33.426-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-20T17:55:33.452-03:00  INFO 60984 --- [loja-virtual] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-10-20T17:55:33.480-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-20T17:55:33.488-03:00  INFO 60984 --- [loja-virtual] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:15435/loja_fixes_20261020]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.4
+	Default catalog/schema: loja_fixes_20261020/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-10-20T17:55:33.669-03:00  INFO 60984 --- [loja-virtual] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-10-20T17:55:33.688-03:00  INFO 60984 --- [loja-virtual] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-20T17:55:33.939-03:00  INFO 60984 --- [loja-virtual] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name provider
+2026-10-20T17:55:34.455-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-10-20T17:55:34.476-03:00  INFO 60984 --- [loja-virtual] [           main] c.l.virtual.LojaVirtualApplicationTests  : Started LojaVirtualApplicationTests in 1.603 seconds (process running for 51.857)
+2026-10-20T17:55:34.478-03:00  WARN 60984 --- [loja-virtual] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-10-20T17:55:34.479-03:00  WARN 60984 --- [loja-virtual] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.621 s -- in com.loja.virtual.LojaVirtualApplicationTests
+[INFO] Running com.loja.virtual.CpfMigrationTest
+2026-10-20T17:55:34.488-03:00  INFO 60984 --- [loja-virtual] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.loja.virtual.CpfMigrationTest]: CpfMigrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-20T17:55:34.490-03:00  INFO 60984 --- [loja-virtual] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.loja.virtual.LojaVirtualApplication for test class com.loja.virtual.CpfMigrationTest
+2026-10-20T17:55:34.491-03:00  INFO 60984 --- [loja-virtual] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.loja.virtual.CpfMigrationTest]: CpfMigrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-20T17:55:34.492-03:00  INFO 60984 --- [loja-virtual] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.loja.virtual.LojaVirtualApplication for test class com.loja.virtual.CpfMigrationTest
+2026-10-20T17:55:34.501-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.b.d.r.RestartApplicationListener     : Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-10-20T17:55:34.526-03:00  INFO 60984 --- [loja-virtual] [           main] com.loja.virtual.CpfMigrationTest        : Starting CpfMigrationTest using Java 21.0.9 with PID 60984 (started by mac in /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual)
+2026-10-20T17:55:34.526-03:00  INFO 60984 --- [loja-virtual] [           main] com.loja.virtual.CpfMigrationTest        : The following 1 profile is active: "test"
+2026-10-20T17:55:34.818-03:00  INFO 60984 --- [loja-virtual] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-20T17:55:34.841-03:00  INFO 60984 --- [loja-virtual] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 20 ms. Found 11 JPA repository interfaces.
+2026-10-20T17:55:34.983-03:00  INFO 60984 --- [loja-virtual] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Starting...
+2026-10-20T17:55:34.997-03:00  INFO 60984 --- [loja-virtual] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-4 - Added connection org.postgresql.jdbc.PgConnection@6ad991b8
+2026-10-20T17:55:34.997-03:00  INFO 60984 --- [loja-virtual] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Start completed.
+2026-10-20T17:55:34.999-03:00  INFO 60984 --- [loja-virtual] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:15435/loja_fixes_20261020 (PostgreSQL 18.4)
+2026-10-20T17:55:35.018-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.008s)
+2026-10-20T17:55:35.039-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 5
+2026-10-20T17:55:35.039-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-20T17:55:35.054-03:00  INFO 60984 --- [loja-virtual] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-10-20T17:55:35.074-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-20T17:55:35.081-03:00  INFO 60984 --- [loja-virtual] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:15435/loja_fixes_20261020]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.4
+	Default catalog/schema: loja_fixes_20261020/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-10-20T17:55:35.201-03:00  INFO 60984 --- [loja-virtual] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-10-20T17:55:35.214-03:00  INFO 60984 --- [loja-virtual] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-20T17:55:35.418-03:00  INFO 60984 --- [loja-virtual] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name provider
+2026-10-20T17:55:35.826-03:00  INFO 60984 --- [loja-virtual] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-10-20T17:55:35.842-03:00  INFO 60984 --- [loja-virtual] [           main] com.loja.virtual.CpfMigrationTest        : Started CpfMigrationTest in 1.344 seconds (process running for 53.224)
+2026-10-20T17:55:35.845-03:00  WARN 60984 --- [loja-virtual] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-10-20T17:55:35.845-03:00  WARN 60984 --- [loja-virtual] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+2026-10-20T17:55:35.858-03:00  INFO 60984 --- [loja-virtual] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:15435/loja_fixes_20261020 (PostgreSQL 18.4)
+2026-10-20T17:55:35.872-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.database.base.Schema   : Creating schema "cpf_regressao_b7cee429c8ce4f7c842c70440c610bbd" ...
+2026-10-20T17:55:35.878-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "cpf_regressao_b7cee429c8ce4f7c842c70440c610bbd"."flyway_schema_history" ...
+2026-10-20T17:55:35.924-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "cpf_regressao_b7cee429c8ce4f7c842c70440c610bbd": null
+2026-10-20T17:55:35.953-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_b7cee429c8ce4f7c842c70440c610bbd" to version "1 - loja 3d"
+2026-10-20T17:55:36.059-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_b7cee429c8ce4f7c842c70440c610bbd" to version "2 - snapshot descricao"
+2026-10-20T17:55:36.069-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_b7cee429c8ce4f7c842c70440c610bbd" to version "3 - chave reembolso"
+2026-10-20T17:55:36.078-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "cpf_regressao_b7cee429c8ce4f7c842c70440c610bbd", now at version v3 (execution time 00:00.103s)
+2026-10-20T17:55:36.090-03:00  INFO 60984 --- [loja-virtual] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:15435/loja_fixes_20261020 (PostgreSQL 18.4)
+2026-10-20T17:55:36.103-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 6 migrations (execution time 00:00.005s)
+2026-10-20T17:55:36.106-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "cpf_regressao_b7cee429c8ce4f7c842c70440c610bbd": 3
+2026-10-20T17:55:36.109-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_b7cee429c8ce4f7c842c70440c610bbd" to version "4 - versao catalogo"
+2026-10-20T17:55:36.121-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_b7cee429c8ce4f7c842c70440c610bbd" to version "5 - cpf canonico"
+2026-10-20T17:55:36.134-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema "cpf_regressao_b7cee429c8ce4f7c842c70440c610bbd", now at version v5 (execution time 00:00.012s)
+2026-10-20T17:55:36.185-03:00  INFO 60984 --- [loja-virtual] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:15435/loja_fixes_20261020 (PostgreSQL 18.4)
+2026-10-20T17:55:36.193-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.database.base.Schema   : Creating schema "cpf_regressao_201bb9d3442147119dc9d697e2c13ded" ...
+2026-10-20T17:55:36.194-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "cpf_regressao_201bb9d3442147119dc9d697e2c13ded"."flyway_schema_history" ...
+2026-10-20T17:55:36.208-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "cpf_regressao_201bb9d3442147119dc9d697e2c13ded": null
+2026-10-20T17:55:36.221-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_201bb9d3442147119dc9d697e2c13ded" to version "1 - loja 3d"
+2026-10-20T17:55:36.313-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_201bb9d3442147119dc9d697e2c13ded" to version "2 - snapshot descricao"
+2026-10-20T17:55:36.321-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_201bb9d3442147119dc9d697e2c13ded" to version "3 - chave reembolso"
+2026-10-20T17:55:36.326-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "cpf_regressao_201bb9d3442147119dc9d697e2c13ded", now at version v3 (execution time 00:00.089s)
+2026-10-20T17:55:36.334-03:00  INFO 60984 --- [loja-virtual] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:15435/loja_fixes_20261020 (PostgreSQL 18.4)
+2026-10-20T17:55:36.343-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 6 migrations (execution time 00:00.004s)
+2026-10-20T17:55:36.346-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "cpf_regressao_201bb9d3442147119dc9d697e2c13ded": 3
+2026-10-20T17:55:36.349-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_201bb9d3442147119dc9d697e2c13ded" to version "4 - versao catalogo"
+2026-10-20T17:55:36.359-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_201bb9d3442147119dc9d697e2c13ded" to version "5 - cpf canonico"
+2026-10-20T17:55:36.379-03:00 ERROR 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migration of schema "cpf_regressao_201bb9d3442147119dc9d697e2c13ded" to version "5 - cpf canonico" failed! Changes successfully rolled back.
+2026-10-20T17:55:36.432-03:00  INFO 60984 --- [loja-virtual] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:15435/loja_fixes_20261020 (PostgreSQL 18.4)
+2026-10-20T17:55:36.440-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.database.base.Schema   : Creating schema "cpf_regressao_94657fd9de6041c7a1206c18afed9bf9" ...
+2026-10-20T17:55:36.441-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "cpf_regressao_94657fd9de6041c7a1206c18afed9bf9"."flyway_schema_history" ...
+2026-10-20T17:55:36.455-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "cpf_regressao_94657fd9de6041c7a1206c18afed9bf9": null
+2026-10-20T17:55:36.464-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_94657fd9de6041c7a1206c18afed9bf9" to version "1 - loja 3d"
+2026-10-20T17:55:36.548-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_94657fd9de6041c7a1206c18afed9bf9" to version "2 - snapshot descricao"
+2026-10-20T17:55:36.556-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_94657fd9de6041c7a1206c18afed9bf9" to version "3 - chave reembolso"
+2026-10-20T17:55:36.561-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "cpf_regressao_94657fd9de6041c7a1206c18afed9bf9", now at version v3 (execution time 00:00.081s)
+2026-10-20T17:55:36.577-03:00  INFO 60984 --- [loja-virtual] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:15435/loja_fixes_20261020 (PostgreSQL 18.4)
+2026-10-20T17:55:36.587-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 6 migrations (execution time 00:00.004s)
+2026-10-20T17:55:36.590-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "cpf_regressao_94657fd9de6041c7a1206c18afed9bf9": 3
+2026-10-20T17:55:36.592-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_94657fd9de6041c7a1206c18afed9bf9" to version "4 - versao catalogo"
+2026-10-20T17:55:36.600-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_94657fd9de6041c7a1206c18afed9bf9" to version "5 - cpf canonico"
+2026-10-20T17:55:36.608-03:00 ERROR 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migration of schema "cpf_regressao_94657fd9de6041c7a1206c18afed9bf9" to version "5 - cpf canonico" failed! Changes successfully rolled back.
+2026-10-20T17:55:36.664-03:00  INFO 60984 --- [loja-virtual] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:15435/loja_fixes_20261020 (PostgreSQL 18.4)
+2026-10-20T17:55:36.675-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.database.base.Schema   : Creating schema "cpf_regressao_109e2731a5084d51924c098c0ce40fc5" ...
+2026-10-20T17:55:36.676-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "cpf_regressao_109e2731a5084d51924c098c0ce40fc5"."flyway_schema_history" ...
+2026-10-20T17:55:36.691-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "cpf_regressao_109e2731a5084d51924c098c0ce40fc5": null
+2026-10-20T17:55:36.699-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_109e2731a5084d51924c098c0ce40fc5" to version "1 - loja 3d"
+2026-10-20T17:55:36.786-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_109e2731a5084d51924c098c0ce40fc5" to version "2 - snapshot descricao"
+2026-10-20T17:55:36.790-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_109e2731a5084d51924c098c0ce40fc5" to version "3 - chave reembolso"
+2026-10-20T17:55:36.794-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "cpf_regressao_109e2731a5084d51924c098c0ce40fc5", now at version v3 (execution time 00:00.084s)
+2026-10-20T17:55:36.805-03:00  INFO 60984 --- [loja-virtual] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:15435/loja_fixes_20261020 (PostgreSQL 18.4)
+2026-10-20T17:55:36.815-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 6 migrations (execution time 00:00.004s)
+2026-10-20T17:55:36.819-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "cpf_regressao_109e2731a5084d51924c098c0ce40fc5": 3
+2026-10-20T17:55:36.821-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_109e2731a5084d51924c098c0ce40fc5" to version "4 - versao catalogo"
+2026-10-20T17:55:36.829-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_109e2731a5084d51924c098c0ce40fc5" to version "5 - cpf canonico"
+2026-10-20T17:55:36.835-03:00 ERROR 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migration of schema "cpf_regressao_109e2731a5084d51924c098c0ce40fc5" to version "5 - cpf canonico" failed! Changes successfully rolled back.
+2026-10-20T17:55:36.871-03:00  INFO 60984 --- [loja-virtual] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:15435/loja_fixes_20261020 (PostgreSQL 18.4)
+2026-10-20T17:55:36.880-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.database.base.Schema   : Creating schema "cpf_regressao_bce4bb50f39441bd954b64cf0cebcaf5" ...
+2026-10-20T17:55:36.882-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "cpf_regressao_bce4bb50f39441bd954b64cf0cebcaf5"."flyway_schema_history" ...
+2026-10-20T17:55:36.895-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "cpf_regressao_bce4bb50f39441bd954b64cf0cebcaf5": null
+2026-10-20T17:55:36.901-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_bce4bb50f39441bd954b64cf0cebcaf5" to version "1 - loja 3d"
+2026-10-20T17:55:36.977-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_bce4bb50f39441bd954b64cf0cebcaf5" to version "2 - snapshot descricao"
+2026-10-20T17:55:36.982-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_bce4bb50f39441bd954b64cf0cebcaf5" to version "3 - chave reembolso"
+2026-10-20T17:55:36.986-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "cpf_regressao_bce4bb50f39441bd954b64cf0cebcaf5", now at version v3 (execution time 00:00.070s)
+2026-10-20T17:55:36.995-03:00  INFO 60984 --- [loja-virtual] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:15435/loja_fixes_20261020 (PostgreSQL 18.4)
+2026-10-20T17:55:37.004-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 6 migrations (execution time 00:00.003s)
+2026-10-20T17:55:37.007-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "cpf_regressao_bce4bb50f39441bd954b64cf0cebcaf5": 3
+2026-10-20T17:55:37.009-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_bce4bb50f39441bd954b64cf0cebcaf5" to version "4 - versao catalogo"
+2026-10-20T17:55:37.016-03:00  INFO 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "cpf_regressao_bce4bb50f39441bd954b64cf0cebcaf5" to version "5 - cpf canonico"
+2026-10-20T17:55:37.024-03:00 ERROR 60984 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migration of schema "cpf_regressao_bce4bb50f39441bd954b64cf0cebcaf5" to version "5 - cpf canonico" failed! Changes successfully rolled back.
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.571 s -- in com.loja.virtual.CpfMigrationTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 60, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ loja-virtual ---
+[INFO] Building jar: /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual/target/loja-virtual-0.0.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:4.1.1:repackage (repackage) @ loja-virtual ---
+[INFO] Replacing main artifact /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual/target/loja-virtual-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual/target/loja-virtual-0.0.1-SNAPSHOT.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:09 min
+[INFO] Finished at: 2026-10-20T17:55:39-03:00
+[INFO] ------------------------------------------------------------------------

@@ -1,0 +1,117 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< com.loja.virtual:loja-virtual >--------------------
+[INFO] Building loja-virtual 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ loja-virtual ---
+[INFO] Copying 4 resources from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ loja-virtual ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ loja-virtual ---
+[INFO] skip non existing resourceDirectory /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ loja-virtual ---
+[INFO] Recompiling the module because of added or removed source files.
+[INFO] Compiling 6 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual/src/test/java/com/loja/virtual/LojaFluxosTest.java: Some input files use or override a deprecated API.
+[INFO] /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual/src/test/java/com/loja/virtual/LojaFluxosTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ loja-virtual ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.loja.virtual.AuditoriaSegurancaTest
+16:25:16.260 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.loja.virtual.AuditoriaSegurancaTest]: AuditoriaSegurancaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+16:25:16.510 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.loja.virtual.LojaVirtualApplication for test class com.loja.virtual.AuditoriaSegurancaTest
+16:25:16.667 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.loja.virtual.AuditoriaSegurancaTest]: AuditoriaSegurancaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+16:25:16.674 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.loja.virtual.LojaVirtualApplication for test class com.loja.virtual.AuditoriaSegurancaTest
+16:25:16.852 [main] INFO org.springframework.boot.devtools.restart.RestartApplicationListener -- Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-10-20T16:25:17.446-03:00  INFO 51836 --- [loja-virtual] [           main] c.loja.virtual.AuditoriaSegurancaTest    : Starting AuditoriaSegurancaTest using Java 21.0.9 with PID 51836 (started by mac in /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual)
+2026-10-20T16:25:17.448-03:00  INFO 51836 --- [loja-virtual] [           main] c.loja.virtual.AuditoriaSegurancaTest    : The following 1 profile is active: "test"
+2026-10-20T16:25:19.416-03:00  INFO 51836 --- [loja-virtual] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-20T16:25:19.545-03:00  INFO 51836 --- [loja-virtual] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 113 ms. Found 11 JPA repository interfaces.
+2026-10-20T16:25:21.147-03:00  INFO 51836 --- [loja-virtual] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-20T16:25:21.473-03:00  INFO 51836 --- [loja-virtual] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@3580134d
+2026-10-20T16:25:21.475-03:00  INFO 51836 --- [loja-virtual] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-20T16:25:21.515-03:00  INFO 51836 --- [loja-virtual] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:15435/loja_audit_20261020 (PostgreSQL 18.4)
+2026-10-20T16:25:21.617-03:00  INFO 51836 --- [loja-virtual] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-10-20T16:25:21.623-03:00  INFO 51836 --- [loja-virtual] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.031s)
+2026-10-20T16:25:21.646-03:00  INFO 51836 --- [loja-virtual] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-10-20T16:25:21.722-03:00  INFO 51836 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-10-20T16:25:21.765-03:00  INFO 51836 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - loja 3d"
+2026-10-20T16:25:21.928-03:00  INFO 51836 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - snapshot descricao"
+2026-10-20T16:25:21.943-03:00  INFO 51836 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - chave reembolso"
+2026-10-20T16:25:21.958-03:00  INFO 51836 --- [loja-virtual] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "public", now at version v3 (execution time 00:00.146s)
+2026-10-20T16:25:22.150-03:00  INFO 51836 --- [loja-virtual] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-10-20T16:25:22.418-03:00  INFO 51836 --- [loja-virtual] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-10-20T16:25:24.976-03:00  INFO 51836 --- [loja-virtual] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-20T16:25:25.190-03:00  INFO 51836 --- [loja-virtual] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://127.0.0.1:15435/loja_audit_20261020]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.4
+	Default catalog/schema: loja_audit_20261020/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-10-20T16:25:27.383-03:00  INFO 51836 --- [loja-virtual] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-10-20T16:25:27.463-03:00  INFO 51836 --- [loja-virtual] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-20T16:25:27.634-03:00  INFO 51836 --- [loja-virtual] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-10-20T16:25:29.653-03:00  INFO 51836 --- [loja-virtual] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name provider
+2026-10-20T16:25:32.573-03:00  INFO 51836 --- [loja-virtual] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-10-20T16:25:32.573-03:00  INFO 51836 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-20T16:25:32.640-03:00  INFO 51836 --- [loja-virtual] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-10-20T16:25:32.699-03:00  INFO 51836 --- [loja-virtual] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 126 ms
+2026-10-20T16:25:33.293-03:00  INFO 51836 --- [loja-virtual] [           main] c.loja.virtual.AuditoriaSegurancaTest    : Started AuditoriaSegurancaTest in 16.458 seconds (process running for 18.977)
+2026-10-20T16:25:33.497-03:00  WARN 51836 --- [loja-virtual] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-10-20T16:25:33.497-03:00  WARN 51836 --- [loja-virtual] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/Users/mac/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.11/byte-buddy-agent-1.18.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+AUDIT CPF: two accounts accepted the same synthetic CPF, with and without punctuation
+AUDIT PASSWORD: 40 characters / 80 UTF-8 bytes pass DTO but API returns 400 INVALIDO
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.64 s -- in com.loja.virtual.AuditoriaSegurancaTest
+[INFO] Running com.loja.virtual.AuditoriaIntegridadeTest
+2026-10-20T16:25:35.576-03:00  INFO 51836 --- [loja-virtual] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.loja.virtual.AuditoriaIntegridadeTest]: AuditoriaIntegridadeTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-20T16:25:35.583-03:00  INFO 51836 --- [loja-virtual] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.loja.virtual.LojaVirtualApplication for test class com.loja.virtual.AuditoriaIntegridadeTest
+2026-10-20T16:25:35.585-03:00  INFO 51836 --- [loja-virtual] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.loja.virtual.AuditoriaIntegridadeTest]: AuditoriaIntegridadeTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-20T16:25:35.590-03:00  INFO 51836 --- [loja-virtual] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.loja.virtual.LojaVirtualApplication for test class com.loja.virtual.AuditoriaIntegridadeTest
+2026-10-20T16:25:35.593-03:00  WARN 51836 --- [loja-virtual] [           main] .b.t.c.SpringBootTestContextBootstrapper : For test class [com.loja.virtual.AuditoriaIntegridadeTest], the following 'default' context configuration classes were detected but are currently ignored: com.loja.virtual.LojaFluxosTest$Fakes. In Spring Framework 7.1, these classes will no longer be ignored. Please update your test configuration accordingly. For details, see: https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/default-config.html
+AUDIT catalogo SQL: 1 produto=5, 20 produtos=43
+AUDIT estoque: capturado=1, apos_venda=0, apos_editar_nome=1
+AUDIT pedidos SQL: 1 pedido=5, 20 pedidos=62
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.941 s -- in com.loja.virtual.AuditoriaIntegridadeTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  29.468 s
+[INFO] Finished at: 2026-10-20T16:25:37-03:00
+[INFO] ------------------------------------------------------------------------

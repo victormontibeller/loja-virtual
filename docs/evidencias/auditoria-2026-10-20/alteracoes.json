@@ -1,0 +1,234 @@
+{
+  "base": "05a31b4 + alteracoes preexistentes",
+  "observacao": "Hashes de src/docs/scripts/e2e antes/depois. HELP.md ignorado no Git foi removido por conter documentacao gerada obsoleta; nao estava no inventario de hashes. Manifesto e resultados excluidos para evitar autorreferencia.",
+  "arquivos": [
+    {
+      "arquivo": "frontend/src/environments/environment.prod.ts",
+      "status": "removido",
+      "sha256_antes": "45e40368375c3eecac3231a677bd5614f9dba9b22638b0490ab0f516c2a900a0",
+      "sha256_depois": null
+    },
+    {
+      "arquivo": "backend/docs/06_API.md",
+      "status": "alterado",
+      "sha256_antes": "4e441d207cfe434d02c10a9429c61207549d12f5b3d52f1af7dfaa34f23a103b",
+      "sha256_depois": "6130dc95512d0309593f1576c3822db4418349886112695eae0dd6aaf62488e7"
+    },
+    {
+      "arquivo": "backend/docs/08_TESTES.md",
+      "status": "alterado",
+      "sha256_antes": "c11157452025a45ae96b035c6021b4e1ce83e19dd0709e96abd839b1c17a8c93",
+      "sha256_depois": "de836ab298593fff92fe6d14efd2cbcefe7497e226ea4a355fa1655cf41f6818"
+    },
+    {
+      "arquivo": "backend/docs/README.md",
+      "status": "alterado",
+      "sha256_antes": "97ef65de16a819e7e1a3de3aed306e533dbd4124d1a39f5a7359067f8472a18c",
+      "sha256_depois": "76834f51ae77491001d9f00596763ad108446a653c4a5d53334e1f68fccf245b"
+    },
+    {
+      "arquivo": "backend/docs/evidencias/auditoria-2026-10-20/README.md",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "e08bdbd008aed02ec19c50798960519fe913a7540530006cd7c1e10c218f3064"
+    },
+    {
+      "arquivo": "backend/docs/evidencias/auditoria-2026-10-20/backend-final.log",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "15e1af1305ffb4256a5e43fa94825bf0a1f646ea808d309c8a869c5f943d0a22"
+    },
+    {
+      "arquivo": "backend/docs/evidencias/auditoria-2026-10-20/build-final.log",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "4d134efd3d3cccf8c8b67b86fb8000552974c34742b29ea1c206ab8acba55324"
+    },
+    {
+      "arquivo": "backend/docs/evidencias/auditoria-2026-10-20/e2e-api-indisponivel.log",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "3497eadec8a4e9ddcbc656d3b1eb64b96767bb8d90a133dfd7a1380b9cd4f04d"
+    },
+    {
+      "arquivo": "backend/docs/evidencias/auditoria-2026-10-20/e2e-final.log",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "ff6b2a982666ba708a18273e9bdce26753230ee91b43e70416ed0ba41663393a"
+    },
+    {
+      "arquivo": "backend/docs/evidencias/auditoria-2026-10-20/frontend-final.log",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "94ba6fd32e4602b7bab2bc3227a64eaa84cdca13ed59d786a1fe13c0b338d4b4"
+    },
+    {
+      "arquivo": "backend/docs/evidencias/auditoria-2026-10-20/media.log",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "8b8f4dadbe7bc0d980b0155349675ce6b318d5dccfc4643818d6c92d8fa0731b"
+    },
+    {
+      "arquivo": "backend/docs/evidencias/auditoria-2026-10-20/reproducoes-backend.log",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "8a1a0a8d7fd1423e302d0aa0b14b0722bfe12b6bba3365371ac55a431a665190"
+    },
+    {
+      "arquivo": "backend/docs/evidencias/auditoria-2026-10-20/reproducoes/AuditoriaIntegridadeTest.java",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "8086a1c22fe0709c5d7227d2643c1676d6ad6f5fc95fec81963edbc86ce10466"
+    },
+    {
+      "arquivo": "backend/docs/evidencias/auditoria-2026-10-20/reproducoes/AuditoriaSegurancaTest.java",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "6ef672c46b0ff488c89585915ab35bb884ee06532e6d5f63a70b56664bb76282"
+    },
+    {
+      "arquivo": "backend/docs/evidencias/auditoria-2026-10-20/reproducoes/MediaAuditProbe.java",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "dbb8a79cc181eb91c9720856f694e1632d38e7360d8b607c73d80fa85fbe4b88"
+    },
+    {
+      "arquivo": "backend/docs/evidencias/auditoria-2026-10-20/reproducoes/frontend/README.md",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "9e92387876258a6342937c017c5c7cd1f69c157bb54c87d6c13680fc0bef5214"
+    },
+    {
+      "arquivo": "backend/docs/evidencias/auditoria-2026-10-20/reproducoes/frontend/achados.md",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "6a7fdb558afa18084734f13202049f6cfb51ed40edb512bb2430e2d4386929c5"
+    },
+    {
+      "arquivo": "backend/docs/evidencias/auditoria-2026-10-20/reproducoes/frontend/admin.audit.spec.ts",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "4c733d6c5cd7a5bc90926ed484d503dc5100b01c38fae344e887701ce877e273"
+    },
+    {
+      "arquivo": "backend/docs/evidencias/auditoria-2026-10-20/reproducoes/frontend/admin.log",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "c84c16c64909d9c32dbf6c898976ae4e3b6494fc89e74990e1d630ff7c6c120f"
+    },
+    {
+      "arquivo": "backend/docs/evidencias/auditoria-2026-10-20/reproducoes/frontend/checkout-probe.patch",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "3dc7d2340330101d3e8adeac702dd331a582a8661c2256c7eba4beaed2a03679"
+    },
+    {
+      "arquivo": "backend/docs/evidencias/auditoria-2026-10-20/reproducoes/frontend/checkout.log",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "ab131a9cac3e9063dcc67f3fbaca850bcb2e96cb6f5bb1ebdcd104dae328bc95"
+    },
+    {
+      "arquivo": "backend/docs/historico/2026-10-20-auditoria-projeto.md",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "45e07afccb05be736a6213f5a3b8393ca425818f504a4c66cad87f3af6ccaa66"
+    },
+    {
+      "arquivo": "backend/docs/historico/README.md",
+      "status": "alterado",
+      "sha256_antes": "ea3a6c0055a609a02a055c546fd98ffab9699ab16727fd7f7fe7f2f3b53d63ab",
+      "sha256_depois": "c608388cbb19f75816f2a4525d4ae0334a651e9c802922efed6e3a6cc3bff1ed"
+    },
+    {
+      "arquivo": "backend/docs/openapi.json",
+      "status": "alterado",
+      "sha256_antes": "507e7b374f54203b413b6980097b34d91f4f55dffb5893dc57974ee3e9d4a557",
+      "sha256_depois": "5dd617f49b3ce610fa7541d5119b62153bdd159b1c00e273974c577d4a5c8ff0"
+    },
+    {
+      "arquivo": "backend/src/main/java/com/loja/virtual/config/OpenApiConfig.java",
+      "status": "alterado",
+      "sha256_antes": "87f6bde94a8866bc856426c5135e9cfb419a44c4843ba34ab3ee9911a590da30",
+      "sha256_depois": "cbf4923314c94f11fd01ee383e8dbe6db8c4011d638ceb4f3173f2141c031f4b"
+    },
+    {
+      "arquivo": "backend/src/main/java/com/loja/virtual/controller/AdminCatalogoController.java",
+      "status": "alterado",
+      "sha256_antes": "f9010a89e0d66e3daa713c4ac1bc64ede131687c2efb2c542f3c1ce79f4e0136",
+      "sha256_depois": "2cdb1688a29bfb9cbe270635d18ec52e9b3cafc3736debc97f30e3bd7499488f"
+    },
+    {
+      "arquivo": "backend/src/main/java/com/loja/virtual/controller/AdminPedidoController.java",
+      "status": "alterado",
+      "sha256_antes": "74959429dc68e9d99efadef23f82939e0c4ddfcd649f46e398d70785c95a6574",
+      "sha256_depois": "b98f9f83f15bd011dc80d5c752ec83b846a4a53befa65b588ecb7e256e40c6a7"
+    },
+    {
+      "arquivo": "backend/src/main/java/com/loja/virtual/controller/AuthController.java",
+      "status": "alterado",
+      "sha256_antes": "d36ceb6a00e9af74739f9e08b7545cb8c126dc72ca8052f124df4582c4e0d989",
+      "sha256_depois": "2e01b1b6e7c2a629f313d52a0ae8b1a25a4b6818607144addaaf3d13360ebdad"
+    },
+    {
+      "arquivo": "backend/src/main/java/com/loja/virtual/controller/CatalogoController.java",
+      "status": "alterado",
+      "sha256_antes": "d1ff04051b66e27535a105394f210104b7a0d1017716222b8f9ef6091742b1fc",
+      "sha256_depois": "4e2debb11371a986cbe5031f2d9551deadeb6e7e3b77efae11b6faacdfb7b759"
+    },
+    {
+      "arquivo": "backend/src/main/java/com/loja/virtual/controller/CompraController.java",
+      "status": "alterado",
+      "sha256_antes": "b46dfbacc62eaef7f5e6d1b0ffd45c359612920e5bb3de9d9ad841b5e9aa2c9e",
+      "sha256_depois": "879d9f31414f6182ba618bbb55a2d4086bdc19165fcc32b95e1a7ce1c4617b31"
+    },
+    {
+      "arquivo": "backend/src/main/java/com/loja/virtual/controller/ContaController.java",
+      "status": "alterado",
+      "sha256_antes": "54750827a32313e9b392413da7b0fea8c276a7cb5e2ff2f8b23ab7523a1cb9e0",
+      "sha256_depois": "3ff2c132910271428af6f44fa2e215aa7ea302104b54a4c368c04d2c5c3d8f11"
+    },
+    {
+      "arquivo": "backend/src/main/java/com/loja/virtual/controller/MediaController.java",
+      "status": "alterado",
+      "sha256_antes": "ee98c48bb1f05984cf2916fb415b7773f8b55b73dea3e65bfe1ed89fa4ae1e05",
+      "sha256_depois": "c6ca73323c7ba0f44c1ec79ff99c068c6896b92203698032c34516ee5a386a5d"
+    },
+    {
+      "arquivo": "backend/src/main/java/com/loja/virtual/controller/WebhookController.java",
+      "status": "alterado",
+      "sha256_antes": "9c738fff518f356ec6bf1cd91944d34111c7b6daa360f9d38dd6d6f645be33f9",
+      "sha256_depois": "1836eb9d37f391548d8750943904451573d31ba8b9ed06c91c1a2545ec70d020"
+    },
+    {
+      "arquivo": "backend/src/main/java/com/loja/virtual/repository/ClienteRepository.java",
+      "status": "alterado",
+      "sha256_antes": "f7d99f2a889ba8f8ec2d0fb0a1fd8b29b30ad4ad872792f53e349657f3063c1b",
+      "sha256_depois": "9ab6dcbb83cdb557350f8c9c2e2c6fd35e0ac5212506648d6345896953612aa9"
+    },
+    {
+      "arquivo": "backend/src/main/java/com/loja/virtual/repository/FamiliaRepository.java",
+      "status": "alterado",
+      "sha256_antes": "2edfe0ca11c0dd1dad83eca717ae54fff1d0c4728be465b1c26e603db793655a",
+      "sha256_depois": "0221b8bc6cc949d29e770e3662d67617717b8cd61fae87da9c738196ab1715b0"
+    },
+    {
+      "arquivo": "backend/src/main/java/com/loja/virtual/repository/UsuarioRepository.java",
+      "status": "alterado",
+      "sha256_antes": "6be9f72bdc718ce50121b5f041eed2a9f9b96aff27718f2ff540d8a338d7fdfa",
+      "sha256_depois": "7394c7bb6de20457c7c373986a3d5094d185d9c25db117abbafffd90b067115f"
+    },
+    {
+      "arquivo": "backend/src/main/java/com/loja/virtual/service/JwtService.java",
+      "status": "alterado",
+      "sha256_antes": "8c71b67dc1a77f25a8268befb390160194dbe22f6c870ccaf6d531902595e19b",
+      "sha256_depois": "a372702697231d685310e5f567db82b81069a46f0ec6a41fb6d0a32a5a4c2cdd"
+    },
+    {
+      "arquivo": "backend/src/test/java/com/loja/virtual/OpenApiContratoTest.java",
+      "status": "adicionado",
+      "sha256_antes": null,
+      "sha256_depois": "b9e7586149a61a56777b973699d1f5daba5326b70f981a05ef580bb231456ca4"
+    }
+  ]
+}

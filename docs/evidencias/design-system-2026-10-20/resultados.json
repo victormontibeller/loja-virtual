@@ -1,0 +1,36 @@
+{
+  "data": "2026-10-20",
+  "base_backend": "05a31b4 + alterações locais preexistentes",
+  "java": "21.0.9",
+  "postgresql": "18.4",
+  "node": "24.21.0",
+  "angular": "21.2.25",
+  "playwright": "1.64.1",
+  "backend_tests": 26,
+  "frontend_tests": 26,
+  "browser_tests": 18,
+  "build_initial_kb": 404.2,
+  "build_transfer_estimate_kb": 109.01,
+  "style_budget_warnings": 0,
+  "postgres_exclusivo": {
+    "porta": 15435,
+    "bancos": [
+      "loja_design_test",
+      "loja_design_e2e"
+    ]
+  },
+  "contraste_tokens": {
+    "primary on white": 6.37,
+    "muted on paper": 5.06,
+    "ink on white": 15.01,
+    "badge": 7.72,
+    "error": 7.57
+  },
+  "jar_sha256": "0482875099f8d90a27676af5afa18f3813be4b3494533d8a4a491d230cdabbce",
+  "limites": [
+    "Integrações somente com respostas controladas; sem homologação externa.",
+    "Docker/Compose e Linux/Hermes não executados.",
+    "Reflow equivalente a 200% testado por viewport; controle nativo de zoom não aferido separadamente.",
+    "Inspeção de contraste dos tokens, sem auditoria WCAG completa."
+  ]
+}

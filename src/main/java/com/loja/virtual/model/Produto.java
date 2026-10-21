@@ -1,44 +1,49 @@
 package com.loja.virtual.model;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.loja.virtual.model.enums.Status;
 import jakarta.persistence.*;
+import java.time.*;
+import java.util.*;
 import lombok.*;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-
+@Entity
+@Table(name = "produtos")
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
-@ToString(exclude = "familia")
-@Entity
-@Table(name = "produtos")
 public class Produto {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @Column(nullable = false, unique = true)
+  private String codigo;
 
-    @Column(unique = true, nullable = false)
-    private String codigo;
+  @Column(nullable = false, unique = true)
+  private String slug;
 
-    @Column(nullable = false)
-    private String descricao;
+  @Column(nullable = false)
+  private String nome;
 
-    @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal preco;
+  @Column(nullable = false, length = 4000)
+  private String descricao;
 
-    @Column(nullable = false)
-    private LocalDate dataCadastro = LocalDate.now();
+  private String cuidados;
+  private String acabamento;
+  private boolean ativo = true;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Status status = Status.ATIVO;
+  @Version private long versao;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "familia_id", nullable = false)
-    @JsonBackReference
-    private Familia familia;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "familia_id", nullable = false)
+  private Familia familia;
+
+  @ElementCollection
+  @CollectionTable(name = "produto_imagens", joinColumns = @JoinColumn(name = "produto_id"))
+  @Column(name = "caminho")
+  @OrderColumn(name = "posicao")
+  private List<String> imagens = new ArrayList<>();
+
+  @OneToMany(mappedBy = "produto", cascade = CascadeType.ALL)
+  @OrderBy("id")
+  private List<Sku> skus = new ArrayList<>();
 }

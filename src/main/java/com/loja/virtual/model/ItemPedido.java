@@ -1,47 +1,37 @@
 package com.loja.virtual.model;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.*;
+import java.util.*;
 import lombok.*;
 
-import java.math.BigDecimal;
-
+@Entity
+@Table(name = "itens_pedido")
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
-@ToString(exclude = "pedido")
-@Entity
-@Table(name = "itens_pedido")
 public class ItemPedido {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "pedido_id", nullable = false)
+  private Pedido pedido;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "pedido_id", nullable = false)
-    @JsonBackReference
-    private Pedido pedido;
+  @Column(nullable = false)
+  private Long skuId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "produto_id", nullable = false)
-    private Produto produto;
+  @Column(nullable = false, length = 600)
+  private String descricao;
 
-    @Column(nullable = false)
-    private Integer quantidade;
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false)
+  private Modalidade modalidade;
 
-    @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal precoUnitario;
+  private int quantidade;
 
-    @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal subtotal;
-
-    @PrePersist
-    @PreUpdate
-    public void calcularSubtotal() {
-        if (precoUnitario != null && quantidade != null) {
-            this.subtotal = precoUnitario.multiply(BigDecimal.valueOf(quantidade));
-        }
-    }
+  @Column(nullable = false, precision = 12, scale = 2)
+  private BigDecimal precoUnitario;
 }

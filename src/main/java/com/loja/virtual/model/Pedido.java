@@ -1,62 +1,71 @@
 package com.loja.virtual.model;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
-import com.loja.virtual.model.enums.StatusPedido;
 import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.*;
+import java.util.*;
 import lombok.*;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-
+@Entity
+@Table(name = "pedidos")
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
-@ToString(exclude = {"itens", "pagamento"})
-@Entity
-@Table(name = "pedidos")
 public class Pedido {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @Column(nullable = false, unique = true)
+  private String codigo;
 
-    @Column(unique = true, nullable = false)
-    private String codigo;
+  @Column(nullable = false)
+  private Long clienteId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cliente_id", nullable = false)
-    private Cliente cliente;
+  @Column(nullable = false, length = 4000)
+  private String enderecoSnapshot;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "endereco_entrega_id", nullable = false)
-    private Endereco enderecoEntrega;
+  @Column(nullable = false)
+  private String email;
 
-    @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonManagedReference
-    private List<ItemPedido> itens = new ArrayList<>();
+  @Column(nullable = false, precision = 12, scale = 2)
+  private BigDecimal subtotal;
 
-    @OneToOne(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonManagedReference
-    private Pagamento pagamento;
+  @Column(nullable = false, precision = 12, scale = 2)
+  private BigDecimal frete;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private StatusPedido statusPedido = StatusPedido.PENDENTE;
+  @Column(nullable = false, precision = 12, scale = 2)
+  private BigDecimal total;
 
-    @Column(nullable = false)
-    private LocalDateTime dataPedido = LocalDateTime.now();
+  private String servicoFrete;
+  private int prazoPreparacao;
+  private int prazoTransito;
+  private LocalDate entregaEstimada;
 
-    @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal valorTotal = BigDecimal.ZERO;
+  @Column(nullable = false)
+  private Instant criadoEm;
 
-    private String observacao;
+  @Column(nullable = false)
+  private Instant expiraEm;
 
-    public void calcularValorTotal() {
-        this.valorTotal = itens.stream()
-                .map(ItemPedido::getSubtotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
+  @Column(nullable = false)
+  private String pagamento = "PENDENTE";
+
+  @Column(nullable = false)
+  private String producao = "NAO_NECESSARIA";
+
+  @Column(nullable = false)
+  private String entrega = "AGUARDANDO";
+
+  private boolean reservaAtiva = true;
+  private boolean estoqueBaixado = false;
+  private boolean cancelado = false;
+  private boolean cancelamentoSolicitado = false;
+  private String rastreamento;
+
+  @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL)
+  @OrderBy("id")
+  private List<ItemPedido> itens = new ArrayList<>();
+
+  @Version private long versao;
 }

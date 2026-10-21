@@ -1,189 +1,49 @@
-# AGENTS.md - Loja Virtual
+# AGENTS.md — Loja 3D
 
-## Purpose
-- Help coding agents ship safe, minimal changes in this Spring Boot REST API.
-- Preserve the existing layered style: `controller -> service -> repository -> model` with explicit DTO/mapper boundaries.
-- All agent responses to the developer must be in **PT-BR**.
+Responda sempre em PT-BR. Preserve alterações preexistentes e não publique automaticamente.
 
----
+## Execução e arquitetura
 
-## Stack and Runtime
-- Java 21, Spring Boot 3.3.x, Spring Web, Spring Data JPA, Validation, Actuator (`pom.xml`).
-- Spring Security (active) + JJWT 0.12.6 (`jjwt-api`, `jjwt-impl`, `jjwt-jackson`) — stateless JWT authentication.
-- Lombok (annotation processing via `maven-compiler-plugin`) — used throughout with `@RequiredArgsConstructor`, `@Builder`, `@Getter`/`@Setter`.
-- `spring-boot-devtools` present for development hot-reload.
-- In-memory H2 is active by default; PostgreSQL config is present but commented (`src/main/resources/application.properties`).
-- API base path is `/api` (`spring.mvc.servlet.path=/api`), so `@RequestMapping("/clientes")` serves under `/api/clientes`.
-- OpenAPI 3 via `springdoc-openapi-starter-webmvc-ui`; UI at `/api/swagger-ui.html`, spec at `/api/v3/api-docs`.
+- Java 21, Spring Boot 4.1.1, Spring Security 7, Jackson 3 (`tools.jackson`), JJWT 0.12.6, springdoc 3.1.1.
+- PostgreSQL 18 em todos os perfis; Flyway versiona o esquema e Hibernate usa `validate`. Não use H2 para aceite, `ddl-auto=update/create`, `baseline-on-migrate` ou reset automático.
+- API sob `/api`; Angular 21.2/Node 24 na pasta irmã `../loja-virtual-web`.
+- Controller → service → repository → entity. Records de entrada e saída separados; mapper estático sem acesso a repositórios.
+- Serviços transacionais com leituras `readOnly=true`; chamadas HTTP aos provedores ficam fora das transações. Orquestradores usam serviços de transação separados.
+- `./mvnw test` precisa de PostgreSQL exclusivo, configurado com `TEST_DB_URL/USERNAME/PASSWORD`. `./mvnw clean package` gera o JAR.
 
----
+## Contratos e acesso
 
-## Spring Profiles
+- Entrada: `@Valid`, rejeição de campos desconhecidos, validação de elementos nulos. Saída: campos calculados somente leitura. Não aceitar preço, saldo reservado, total, role ou status vindos do comprador.
+- Cadastro cria usuário e cliente próprio com email normalizado. Nunca reintroduzir associação pública por `clienteId`.
+- Catálogo público somente ativo; `/me/**` aplica propriedade no serviço. `/admin/**` exige ADMIN no filtro e no serviço.
+- Bearer JWT; frontend guarda token em sessionStorage e só o envia à origem e caminho da API. Admin somente por bootstrap de ambiente.
+- Listas vazias retornam 200. Paginação `{content, number, size, totalElements, totalPages}`. Erros `{timestamp,status,error,code,message,path}`, incluindo 401/403. Nunca refletir mensagens externas, SQL ou entrada arbitrária.
+- CPF e telefone exigidos antes da reserva do checkout. Atualizar perfil não substitui/apaga endereços. IDs de criação e campos de pagamento não são editáveis.
+- Persistir CPF validado como 11 dígitos; não contornar colisões/invalidade detectadas pela V5. Senhas têm limite de 72 bytes UTF-8 antes do BCrypt, sem truncamento.
+- Edição administrativa exige versões do produto/SKUs recebidas na leitura. Conflito exige recarga; nunca reenviar saldo antigo com uma versão substituída automaticamente.
 
-| Profile | Banco | Uso |
-|---|---|---|
-| `dev` (padrão) | H2 in-memory | Desenvolvimento local — ativado via `spring.profiles.active=dev` em `application.properties` |
-| `prod` | PostgreSQL | Produção — ativar via `SPRING_PROFILES_ACTIVE=prod` |
-| `test` | H2 in-memory isolado | Testes automatizados — ativar com `@ActiveProfiles("test")` |
+## Estoque e atendimento
 
-**Variáveis de ambiente obrigatórias em `prod`:**
-- `DB_URL` — ex: `jdbc:postgresql://localhost:5432/loja_virtual`
-- `DB_USERNAME` / `DB_PASSWORD`
-- `JWT_SECRET` — string hex ≥ 256 bits
-- `JWT_EXPIRATION` — ms (opcional, padrão `86400000`)
+- SKU tem modalidade imutável `PRONTA_ENTREGA` ou `ENCOMENDA`; indisponibilidade não converte uma na outra.
+- Travar cliente para idempotência e alterações de endereço; travar pedido antes dos SKUs no atendimento. Travar SKUs em ordem crescente. Transações financeiras travam tentativa → pedido → SKUs.
+- Pronta entrega: saldo físico, reservado e baixa na confirmação. Encomenda: unidades pendentes limitadas; reserva no checkout, produção após pagamento; liberação ao concluir/cancelar.
+- Pedido armazena snapshots. Pagamento, produção e entrega são estados separados. Não expedir sem pagamento aprovado e produção concluída/dispensada.
+- Reserva inicial configurável por `RESERVA_MINUTOS` (padrão 30, intervalo 1–60) e cotação de 15 minutos. UI usa `reservaAtiva`/`expiraEm`. Liberação idempotente. Pagamento tardio recupera todos os itens atomicamente ou entra em REVISAO para reembolso administrativo.
+- Checkout no navegador persiste comprador, comando e chave antes do envio; resultado incerto exige retomar a mesma tentativa, sem apagar ao recalcular/sair. Ver [ADR 0005](docs/adr/0005-edicao-e-retomada-seguras.md).
+- Não confirmar pagamentos pelo retorno do navegador nem pelos dados crus do webhook. Validar assinatura e consultar Orders, conferindo referência, recebedor, moeda, valor e ambiente.
+- Provedores `PagamentoGateway` e `FreteGateway` são substituíveis. Sem configuração: 503 explícito; nunca inventar preço/prazo/aprovação na aplicação normal.
+- Jobs usam tentativas/eventos persistidos. Reembolso integral antes de envio, confirmado consultando o provedor. Não reintroduzir aprovação/estorno exclusivamente locais.
 
-## Developer Workflows
-- Run app (dev): `./mvnw spring-boot:run`
-- Run app (prod): `SPRING_PROFILES_ACTIVE=prod DB_URL=... DB_USERNAME=... DB_PASSWORD=... JWT_SECRET=... ./mvnw spring-boot:run`
-- Run tests: `./mvnw test`
-- Build jar: `./mvnw clean package`
-- API docs UI: `/api/swagger-ui.html`; OpenAPI JSON: `/api/v3/api-docs`
-- H2 console (dev only): `/api/h2-console`
+## Testes e evidências
 
----
+- Manter regressões de propriedade, preço, endereço, nulidade, estado terminal e concorrência PostgreSQL.
+- `E2eApplication` fica exclusivamente em `src/test`; provedores fictícios nunca entram no JAR. Frontend E2E exibe aviso de simulação.
+- Alterar DTOs, OpenAPI, Insomnia e tipos Angular juntos. Documentar limitação/homologação externa pendente sem afirmar validação que não ocorreu.
+- Frontend antigo foi preservado em `legacy/` e backup; não reativar consumidores dos contratos anteriores.
 
-## Architecture Map
-```
-controller  →  service  →  repository  →  model (entity/enum)
-                 ↕
-              dto / mapper
-                 ↕
-            exception (GlobalExceptionHandler + ErrorResponse)
-```
-| Layer | Path | Role |
-|---|---|---|
-| HTTP | `controller/*Controller.java` | Input validation, HTTP semantics |
-| Business | `service/*Service.java` | Rules, transactions, orchestration |
-| Persistence | `repository/*Repository.java` | Spring Data JPA |
-| Model | `model/**` | JPA entities + enums |
-| Contract | `dto/*.java` | API input/output (Java records) |
-| Mapping | `mapper/*.java` | Static utility classes, no Spring beans |
-| Config | `config/*.java` | CORS, OpenAPI, `SecurityConfig` (active), `JwtAuthenticationFilter` |
-| Errors | `exception/` | `GlobalExceptionHandler`, `ErrorResponse`, custom exceptions |
-| Auth model | `model/Usuario.java` + `UsuarioRepository` | `UserDetails` entity with `Role` enum (`ADMIN`/`USER`); optional `@OneToOne` to `Cliente` |
+## Documentação canônica
 
----
-
-## Project-Specific Conventions — **Follow These**
-
-### DTOs
-- All DTOs are Java `record`s.
-- Always annotate with `@JsonIgnoreProperties(ignoreUnknown = false)` — reject unknown fields from client.
-- Backend-computed fields (calculated or set by service logic) **must** be annotated with:
-  ```java
-  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-  @Schema(accessMode = Schema.AccessMode.READ_ONLY)
-  ```
-  Examples: `id`, `codigo`, `nomeCliente`, `statusPedido`, `dataPedido`, `valorTotal`, `descricaoProduto`, `precoUnitario`, `subtotal`.
-- Input fields receive Jakarta Bean Validation annotations (`@NotNull`, `@Positive`, `@Size`, etc.).
-- **Price integrity rule**: `precoUnitario` in `ItemPedidoDTO` is READ_ONLY — it is always sourced from `Produto.preco` inside the mapper (`ItemPedidoMapper.toEntity`). The client can never override a product's price.
-
-### Controllers
-- Use `ResponseEntity<T>` for all return types.
-- Apply `@Valid` on all `@RequestBody` parameters.
-- POST endpoints return `201 Created` with a `Location` header pointing to the new resource.
-- Paginated list endpoints use `Pageable` with `@PageableDefault`; global pagination defaults are also set in `application.properties`.
-- Annotate controllers with `@Tag`, methods with `@Operation` and `@ApiResponses` (springdoc).
-
-### Services
-- Class-level `@Transactional(readOnly = true)`; write methods override with `@Transactional`.
-- Throw `EntityNotFoundException` for: entity not found by ID, empty page/list results.
-- Throw `EntityDuplicatedException` for: duplicate business keys (CPF, family code, product code).
-- Throw `IllegalArgumentException` for: invalid state transitions or business rule violations.
-- Business fields (status, total, order code, dates) are set **exclusively in the service**, never in controllers or mappers.
-
-### Mappers
-- Static utility classes (`final` class, private constructor). They are **not** Spring beans.
-- `toDTO(entity)` — converts entity to DTO for the API response.
-- `toEntity(dto)` — creates a new entity and delegates to `updateEntity`.
-- `updateEntity(entity, dto)` — updates **only editable business fields** on an existing entity. Fields governed by business rules (status, computed totals, codes, dates) are **never** set here.
-- Mappers do **not** access repositories. Any association resolution (e.g., loading a `Produto` by ID) is done in the service before calling the mapper.
-
----
-
-## Cross-Component Flows You Must Respect
-
-### Order Creation (`PedidoService.criarPedido`)
-1. Resolve `Cliente` and `Endereco` via repositories (throw `EntityNotFoundException` if missing).
-2. Call `PedidoMapper.toEntity(dto)` — sets only `observacao`.
-3. Set `codigo` (format `PED-XXXXXXXX`), `cliente`, `enderecoEntrega`, `statusPedido = PENDENTE` in the service.
-4. For each `ItemPedidoDTO`: resolve `Produto` → call `ItemPedidoMapper.toEntity(itemDTO, pedido, produto)` → `produto.getPreco()` is used as `precoUnitario`.
-5. Call `pedido.calcularValorTotal()` after all items are added.
-6. **Note**: calling `pedido.setObservacao()` after `PedidoMapper.toEntity(dto)` is redundant — `updateEntity` already sets it. This is a known quirk.
-
-### Payment Registration (`PagamentoService.registrarPagamento`)
-- One payment per order — reject if payment already exists.
-- Reject if order is `CANCELADO`.
-- Set payment status to `APROVADO`; move order to `CONFIRMADO`.
-
-### Payment Refund (`PagamentoService.estornarPagamento`)
-- Set payment status to `ESTORNADO`; force order to `CANCELADO`.
-
-### Authentication Flow (`AuthService`)
-- `POST /auth/register` — creates a `ROLE_USER` account, optionally linked to an existing `Cliente` via `clienteId`. Throws `EntityDuplicatedException` if `username` already exists or if `Cliente` already has a linked account. Returns `TokenDTO` (JWT + role + `clienteId`).
-- `POST /auth/login` — authenticates via Spring `AuthenticationManager`, returns `TokenDTO`.
-- `ROLE_ADMIN` accounts have no register endpoint — they must be seeded directly in the database.
-- `AuthService` does **not** follow the class-level `@Transactional(readOnly=true)` pattern (no read path). `register` is `@Transactional`; `login` has no transaction annotation.
-- `JwtService` is a Spring `@Service` (not a static utility). It reads `jwt.secret` and `jwt.expiration` from `application.properties`.
-- `JwtAuthenticationFilter` lives in `config/` (not `service/`) — it is a Spring `@Component`.
-
-### Order Status Transitions (`PedidoService.validarTransicaoStatus`)
-Allowed transitions only:
-- `PENDENTE` → `CONFIRMADO` or `CANCELADO`
-- `CONFIRMADO` → `ENVIADO` or `CANCELADO`
-- `ENVIADO` → `ENTREGUE`
-- `CANCELADO` → *(terminal, no transitions)*
-- `ENTREGUE` → *(terminal, no transitions)*
-
-**Do not bypass `validarTransicaoStatus`.** Direct `setStatusPedido` calls without validation are forbidden outside of controlled service paths (order creation, payment flows).
-
----
-
-## Error and API Behavior
-
-### ErrorResponse Contract
-```json
-{
-  "timestamp": "2026-04-24T10:00:00",
-  "status": 404,
-  "error": "Not Found",
-  "message": "Recurso não encontrado.",
-  "path": "uri=/api/clientes/99"
-}
-```
-Fields: `timestamp` (auto-set), `status` (HTTP code), `error` (HTTP reason phrase), `message` (safe PT-BR message), `path` (from `request.getDescription(false)`).
-
-### XSS Safety Rule — **Critical**
-`GlobalExceptionHandler` **must never reflect raw `ex.getMessage()` into the response** for exceptions whose message may contain user-controlled input.
-
-| Exception | Risk | Required behavior |
-|---|---|---|
-| `EntityNotFoundException` | ID value from user in message | Use fixed PT-BR message e.g. *"Recurso não encontrado."* |
-| `EntityDuplicatedException` | Business key (CPF, code) echoed | Use fixed PT-BR message e.g. *"Registro duplicado."* |
-| `IllegalArgumentException` | Developer message may leak internals | Use fixed PT-BR message e.g. *"Operação inválida."* |
-| `DataIntegrityViolationException` | SQL detail in `getRootCause()` | Use fixed PT-BR message e.g. *"Violação de integridade de dados."* |
-| `Exception` (generic) | Stack trace / internal details | Always use *"Erro interno. Tente novamente mais tarde."* |
-| `MethodArgumentNotValidException` | Field name + constraint message (framework-generated) | **Safe** — may be included as-is |
-| `ConstraintViolationException` | Constraint message (framework-generated) | **Safe** — may be included as-is |
-| `HttpMessageNotReadableException` | Raw Jackson message | Use fixed PT-BR message e.g. *"JSON mal formatado ou campo inválido."* |
-
-### Enums
-- Invalid enum values are normalized via `@JsonCreator` (uppercase-tolerant, custom PT-BR error message).
-
----
-
-## Integration and Config Notes
-- CORS allows local front-end ports 3000, 4200, 5173 (`CorsConfig`).
-- OpenAPI metadata and server URL configured in `OpenApiConfig`. There is no `SwaggerConfig` — do not create one.
-- **Spring Security is active** (`SecurityConfig`). Stateless JWT via `JwtAuthenticationFilter` (Bearer token in `Authorization` header). Public endpoints: `/auth/login`, `/auth/register`, `/swagger-ui/**`, `/v3/api-docs/**`, `/h2-console/**`. `DELETE /**` requires `ROLE_ADMIN`; all other endpoints require any authenticated user.
-- JWT config in `application.properties`: `jwt.secret` (≥256-bit hex string) and `jwt.expiration` (milliseconds, default `86400000` = 24 h). Both are required — the app will fail to start without them.
-
----
-
-## Known Quirks (Current Code)
-- **`pedido.setObservacao()` redundancy**: `PedidoService.criarPedido` calls `PedidoMapper.toEntity(dto)` (which already sets `observacao` via `updateEntity`) and then redundantly calls `pedido.setObservacao(pedidoDTO.observacao())` again. Safe but should be cleaned up.
-- **XSS sinks still open**: `GlobalExceptionHandler` currently reflects `ex.getMessage()` from `EntityNotFoundException`, `EntityDuplicatedException`, `IllegalArgumentException`, `DataIntegrityViolationException`, and `Exception`. Pending replacement with safe fixed messages (see XSS Safety Rule above).
-- **`EnderecoRepository.findByClienteId`**: unusual generic signature, not used by any service. Do not rely on it.
-- **`EnderecoService.atualizarEndereco`**: fetches `Cliente` but does not reassign it to `Endereco` in the mapper/update flow. Not a regression — address before enabling address reassignment.
-- **`AuthService.login` missing `@Transactional`**: unlike other services, `AuthService` has no class-level `@Transactional(readOnly = true)`. The `login` method has no transaction annotation. Intentional — the auth service is simple enough — but deviates from the project pattern.
-- **Test coverage**: minimal (`LojaVirtualApplicationTests.contextLoads` only). Add focused service and controller tests when implementing business logic changes.
+- [Índice normativo](docs/README.md): produto, arquitetura, engenharia, segurança, banco/concorrência e API.
+- Interface: [design system](docs/07_DESIGN_SYSTEM.md) e [decisões arquiteturais](docs/adr/README.md).
+- Entrega: [testes](docs/08_TESTES.md), [operação e configuração](docs/09_OPERACAO.md) e [critérios de conclusão](docs/10_DEFINITION_OF_DONE.md).
+- Relatos de auditoria e validação são [históricos](docs/historico/README.md), não comprovação do estado atual. Homologação externa segue [roteiro próprio](docs/homologacao.md).
