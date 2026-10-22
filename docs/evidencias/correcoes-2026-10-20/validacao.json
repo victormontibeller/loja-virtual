@@ -1,0 +1,511 @@
+{
+  "data": "2026-10-20",
+  "base_git": "05a31b4",
+  "alteracoes_preexistentes": true,
+  "publicado": false,
+  "ambiente": {
+    "so": "macOS",
+    "java": "21.0.9",
+    "node": "24.21.0",
+    "postgresql": "18.4",
+    "bancos_exclusivos": [
+      "loja_fixes_20261020",
+      "loja_e2e_fixes_20261020"
+    ],
+    "porta_postgresql": 15435
+  },
+  "achados_resolvidos": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08"
+  ],
+  "java": {
+    "comando": "./mvnw clean package -Dloja.openapi-export=<arquivo-temporario>",
+    "tests": 60,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "classe": "com.loja.virtual.CatalogoConcorrenciaTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "classe": "com.loja.virtual.CheckoutRetomadaTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "classe": "com.loja.virtual.CpfMigrationTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "classe": "com.loja.virtual.GatewaysTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "classe": "com.loja.virtual.IdentidadeRegressaoTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "classe": "com.loja.virtual.ListagensQueryTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "classe": "com.loja.virtual.LojaFluxosTest",
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "classe": "com.loja.virtual.LojaVirtualApplicationTests",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "classe": "com.loja.virtual.MediaServiceTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "classe": "com.loja.virtual.OpenApiContratoTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "classe": "com.loja.virtual.SenhaBcryptTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "jar_sem_fixtures": true
+  },
+  "angular": {
+    "comando": "npm test -- --watch=false",
+    "tests": 49,
+    "files": 9,
+    "build": "npm run build: aprovado"
+  },
+  "playwright": {
+    "comando": "E2E_CHROME=1 npm run e2e",
+    "tests": 18,
+    "failures": 0,
+    "projetos": [
+      "desktop",
+      "mobile"
+    ],
+    "segundos": 46.2,
+    "provedores": "ficticios",
+    "aviso_simulacao": true
+  },
+  "sql": {
+    "catalogo_1": 4,
+    "catalogo_20": 4,
+    "pedidos_1": 5,
+    "pedidos_20": 5
+  },
+  "imagem_amostra_bytes": {
+    "entrada_jpeg": 1761858,
+    "detalhe_png": 3313862,
+    "miniatura_png": 532613
+  },
+  "legacy": {
+    "arquivos": 38,
+    "sha256_preservados": true
+  },
+  "modificados": [
+    {
+      "arquivo": "src/main/resources/application.properties",
+      "antes_sha256": "8d7b63fcac114d265f88a01587968c908eacd513e334849cca324ec0e222b156",
+      "depois_sha256": "a40bee83af3301f6fc47242a0655b21c49a31ebaed3bc22f271d24772c43af86"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/dto/SkuView.java",
+      "antes_sha256": "3714265dd60e990923ec6409391afec27322946c95a8dd8cd8c8c3073c31f2c2",
+      "depois_sha256": "1bc8086f8e757c02db2d26bf78d6a186be500172650d6fd578c9e8f5483e78a1"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/dto/ProdutoView.java",
+      "antes_sha256": "a27e3892da710533dd0438276c673a2cf1b767e1fa00b7536994cca759f91de6",
+      "depois_sha256": "f26d93872934e2f5be863a7b946cdd3b8fe589ffe0e9c4bce4db8695ec55187f"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/dto/PerfilInput.java",
+      "antes_sha256": "584778a1b45dc5a9f40c3bdf86a7179b19d2e22f9e580dc26807d2a57c018db8",
+      "depois_sha256": "a7bee7804dcc05ee8dba6cd7d56a6b6866d583f3d0a28078cbff30c365f7d9c0"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/dto/PedidoView.java",
+      "antes_sha256": "047dc91ed2bdf932f4b3231f7d754e3b1466f23fe37576b3678c5be43f3d82dd",
+      "depois_sha256": "13f22ca0eddce2341c4333716e5375ed3604be2247ed10aa28a11f01c76e07c2"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/dto/LoginDTO.java",
+      "antes_sha256": "e05540a60c2bda12a7422611967ce9c7baacb2e94f63b16b78c1817a0e9422f5",
+      "depois_sha256": "707fce1ac5c65112139ac2cbb64693267b4d8d95f9e2661ff57ffd4bc43806a6"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/dto/RegisterDTO.java",
+      "antes_sha256": "ef733c53632054d5db410f8fba73b54688d1be8aee7be527cea7b2eadc0b17a1",
+      "depois_sha256": "89c0cca0a191d4f1010cb9b80d2bc347da9678acbbef043752c0594c93a9f3c0"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/dto/ProdutoInput.java",
+      "antes_sha256": "ae0482ff6065e17bc9c560a4657590772adcfa41b3f59d0d542438eae1070319",
+      "depois_sha256": "1c1db2e5d32231103acd2b5df7906d2820e68f91f7aec66e22eab9ba2a2e3f6c"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/dto/SkuInput.java",
+      "antes_sha256": "481a0634c24586e95fc748ae885f9a0e21cf589b1740960a168cba482f7e2eff",
+      "depois_sha256": "b0c074f5c8ac079927dcec28dd38ea9900dd69da75f5f611c3e8f01569c3a393"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/dto/EstoqueInput.java",
+      "antes_sha256": "ada3e3ee4b7d8e1513fe03cf308868e0281bad469c703c23ee8b80778fbd2fbb",
+      "depois_sha256": "5338e1f7402a74e78c581d441fa8ab6dbf647ad35575966a2fa7bbb03dfe3e89"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/repository/ProdutoRepository.java",
+      "antes_sha256": "e7a4a4a47a0dd4d988bf0fb996048e48662036ff1c8c8adf4cd740759c5081a5",
+      "depois_sha256": "1245e390e2e902f5960f7fe2bf33ead32b11c0167ecc254d460baeb8ae6a5ec4"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/repository/HistoricoPedidoRepository.java",
+      "antes_sha256": "357dd59e56e0d1aeabd8389d35a075845e95b4a7197a30c1859d6be3c2b145d0",
+      "depois_sha256": "b43f65e4e85e0c8c6cca39e101dec5cc2be86edc2dea9d05328fdb17f0466ab4"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/repository/TentativaPagamentoRepository.java",
+      "antes_sha256": "dc29ad3164cb50afb1709ac9c6720f74e302c1859526506ba3663c945b011cd2",
+      "depois_sha256": "d96bd83c5124784150138ccc514cae4f2c1d39ea562355e480093bb0f66f1470"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/repository/PedidoRepository.java",
+      "antes_sha256": "4e43a979b87c8b17b48f82acc7e47e1709e59ad6aa312a174d5f02a82cb0e73a",
+      "depois_sha256": "c31c842d829ae4bcf946b6f8ab22f94628efeda26c279d0f5a49c0f4fe4ffe02"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/config/BootstrapConfig.java",
+      "antes_sha256": "aabf85b74b81bc9c0943e8efcb68fc41db1d3be7e14cb0c5b76a1c78e719a248",
+      "depois_sha256": "e11265ede4c6a4bb26c9d6ae4bf56f9761b39b0df7da4a2479ad7e133117b61f"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/mapper/LojaMapper.java",
+      "antes_sha256": "c291b18ef7750d2f1592e2d3917217b6f3cfa311fa46d38ec08c09a5fc46e8b2",
+      "depois_sha256": "ce12103f03f6c1ac9b933754c345a5500428c9088a1e3101a6b8a9d9da42ef48"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/controller/MediaController.java",
+      "antes_sha256": "c6ca73323c7ba0f44c1ec79ff99c068c6896b92203698032c34516ee5a386a5d",
+      "depois_sha256": "0ef637fae9090835d90babd1ca4b9b82dd70370ccbbfe336d13f87d13940073d"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/controller/AdminCatalogoController.java",
+      "antes_sha256": "2cdb1688a29bfb9cbe270635d18ec52e9b3cafc3736debc97f30e3bd7499488f",
+      "depois_sha256": "621dd006bf78cb88f107388f35f7372d7ed4ce5e8883eb217d21fc58068001fb"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/model/Produto.java",
+      "antes_sha256": "2713e7ba4dab1ec1171e57e1c2f974536d1a66e5d789dfa0f686cabb4deb15fa",
+      "depois_sha256": "5ee060274171b110d048e0782206790466479bf71f0415ea644e6ff063c30a15"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/service/ContaService.java",
+      "antes_sha256": "de3a51642b19fd273d14402f06e5c95b38aa172f937f869747a582be0ee49916",
+      "depois_sha256": "23c6301c2cfb44755a8af51164fad7fac65ec49dd9ca2f2b8a6658c9b45d6e1a"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/service/CatalogoService.java",
+      "antes_sha256": "ebce3159d7bf86ed9517de10198c9c0e57d3fe53898f53fb4b67b77f02adf42c",
+      "depois_sha256": "987ba369c732e44de4f4b3775291d3ddb75d355f9a1a6956f5d992d8f4055228"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/service/MediaService.java",
+      "antes_sha256": "764deac3e1eea867a7f9b84ecf145ad3939345f22beb4829a60d1b80ac207adf",
+      "depois_sha256": "7b23de2e2fc78490fbebe4c01023bceaf434a20df5a109b9ebdab706d125db85"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/service/AuthService.java",
+      "antes_sha256": "aef511595690dda0ebefbcb8581225c5a4d0231aa22022ba0a40916dc751315e",
+      "depois_sha256": "2f8cce94095210b2c00f2c4e9ddbe9c5331afab084183721a6c65aaafbfeee33"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/service/PedidoService.java",
+      "antes_sha256": "9316d031ef25bd6afab16a3b62a02a5621ea7678bd0771528366fadee37bc6ce",
+      "depois_sha256": "3cdd0e2ceb441dd6967a7b3f9a7b8eeaaf6c675d8b42c95c61036a2dac622323"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/exception/GlobalExceptionHandler.java",
+      "antes_sha256": "3d0f7594cb513518bfa39bea2338ef28a048a05aae47f585b3e44d6f7a0d14ae",
+      "depois_sha256": "50a197e68dc8aa05ad8793ac88044f17eefa4cde0bbd61d1f514f9d16dd01288"
+    },
+    {
+      "arquivo": "src/test/java/com/loja/virtual/LojaFluxosTest.java",
+      "antes_sha256": "a9663bd751ac6c67f0c9ce6c80be59642da7a2f085d6d919bff8dd9f79f487c8",
+      "depois_sha256": "405d8b89c5b1dbbd79006d364e2d65c6b94b8da2b1c16e5ddac81a0b812db69b"
+    },
+    {
+      "arquivo": "src/test/java/com/loja/virtual/OpenApiContratoTest.java",
+      "antes_sha256": "b9e7586149a61a56777b973699d1f5daba5326b70f981a05ef580bb231456ca4",
+      "depois_sha256": "75c29cc2201b79eacdd014d04eae4da1d0b49556977cfbf3310e3c11c7c7570b"
+    },
+    {
+      "arquivo": "docs/06_API.md",
+      "antes_sha256": "6130dc95512d0309593f1576c3822db4418349886112695eae0dd6aaf62488e7",
+      "depois_sha256": "ed0c74469b8fe5af95688108921cc96de9660a249367639c8c43e8edc3a0b28a"
+    },
+    {
+      "arquivo": "docs/09_OPERACAO.md",
+      "antes_sha256": "162d99b552bf39a528049b1d0a06efd8f57a2e71fc6e8377b41492e9017b7731",
+      "depois_sha256": "14589fea9b02d49bc437cf00e6ad39e313f9ba976e4bb55d89ca923d68922dcd"
+    },
+    {
+      "arquivo": "docs/03_ENGENHARIA.md",
+      "antes_sha256": "29586f60a76dc7269cd629aaabb2581b867b4c7e97d7603e3354bfe3e6bc8112",
+      "depois_sha256": "3745ed004e0e1523a29b9ffa665f9712b81bcb91768b8cb9799cb047c4c4551d"
+    },
+    {
+      "arquivo": "docs/08_TESTES.md",
+      "antes_sha256": "de836ab298593fff92fe6d14efd2cbcefe7497e226ea4a355fa1655cf41f6818",
+      "depois_sha256": "10b08055c6adf26ffe58115dfba3807802a3485a4c0412c37516a79e897c69f5"
+    },
+    {
+      "arquivo": "docs/04_SEGURANCA.md",
+      "antes_sha256": "9572a01cf40d0bf54e70e71b09676bd21a56d2b8990364d05c56130949ec9fd3",
+      "depois_sha256": "4bb70903a4a328782cb0b0d8c18b47009ff886d73e4efc308645a2b0fa09a547"
+    },
+    {
+      "arquivo": "docs/README.md",
+      "antes_sha256": "76834f51ae77491001d9f00596763ad108446a653c4a5d53334e1f68fccf245b",
+      "depois_sha256": "ba17d066a420c6218a9173da1273c6ef8b7586ca425d0cfe610870a3a5fe6383"
+    },
+    {
+      "arquivo": "docs/05_BANCO_E_CONCORRENCIA.md",
+      "antes_sha256": "2aa0f82665ebd4533ae555df9cbffc4f128021f1064f9c7cd434bc03048889fc",
+      "depois_sha256": "297d53420f6af05b1bbcc4eed88e858488888f1031184eefd29fe76d06c41991"
+    },
+    {
+      "arquivo": "docs/openapi.json",
+      "antes_sha256": "5dd617f49b3ce610fa7541d5119b62153bdd159b1c00e273974c577d4a5c8ff0",
+      "depois_sha256": "c9f2992247e3464a838ca9d3ab6d2c874547d407107f5318c9b985f8d1b4a40f"
+    },
+    {
+      "arquivo": "docs/07_DESIGN_SYSTEM.md",
+      "antes_sha256": "bba001d15d30f41f49c8f88075d0e94aa90731868a541c60554b9c43d4d90c93",
+      "depois_sha256": "464856e958dabf92a1194278c0fe789674a655a0e009f1ffa0b16b038b1407cc"
+    },
+    {
+      "arquivo": "docs/adr/README.md",
+      "antes_sha256": "0844fa6f8edfc92ae643855897da780af8858dbf90567991a85f84febb94d091",
+      "depois_sha256": "8c0bcb2a944440516fc789ddb3be9b3286b8383186015ddf6425accdbe6ea621"
+    },
+    {
+      "arquivo": "docs/historico/2026-10-20-auditoria-projeto.md",
+      "antes_sha256": "45e07afccb05be736a6213f5a3b8393ca425818f504a4c66cad87f3af6ccaa66",
+      "depois_sha256": "1b5d87028bfb7b05f20a882b4ec7275c05201d9967ce8724188cafa3ab6f8d39"
+    },
+    {
+      "arquivo": "docs/historico/README.md",
+      "antes_sha256": "c608388cbb19f75816f2a4525d4ae0334a651e9c802922efed6e3a6cc3bff1ed",
+      "depois_sha256": "0087b97b87da44ae3639a08bec857fb2abb0006699d71205fe416999b955eb09"
+    },
+    {
+      "arquivo": "insomnia/README.md",
+      "antes_sha256": "0fd63aa29daee423d24d9ab7f644f0b97ca18378304d8d369721cae19e9d70f4",
+      "depois_sha256": "1b27059d01e7e1fc207a4231c07539c56a4733b4dfff5595e228958d83e14d08"
+    },
+    {
+      "arquivo": "insomnia/loja-virtual-insomnia.json",
+      "antes_sha256": "b44a808d4bc9294a35f2cf214c3fba2aae074fdde199a92492b88e7a43c5990c",
+      "depois_sha256": "d32ceeb8b09a1650909228cf3a244692256e146ab947c12bfd34c1dc3f875a5b"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/store/api.ts",
+      "antes_sha256": "5ebff0e63b9bc8d2ff491b9df05536ec06b3bc1a1aa5ecc9b9cb06af0d73819c",
+      "depois_sha256": "8850e98b718b77a205b9cec6155152ef257137e5e8e160b7169855dadd21a7cf"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/store/models.ts",
+      "antes_sha256": "4e6e304fbc47de80e8242bcc1c87b2200e87711b231ab04cfc6c5c281c3e1f0e",
+      "depois_sha256": "c5355b0036647a49259d01a773436b6b82a6c23f5b7c6d0f6782bf1c47b10fd9"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/shared/components/product-card.ts",
+      "antes_sha256": "a80f60bdaa599fe014248c23ad4f16edcdce2732d41e69fa85c088edbbfe4a98",
+      "depois_sha256": "9a0b4b2667a842a51af4bea030291bc61d93195ff755413cfd1f54e8d28c439c"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/features/pedidos/pedidos.ts",
+      "antes_sha256": "99cf2d199b53b2f39dfdfb9a3fe5bbf20ef873f0e8626c98301a8dda68b224a6",
+      "depois_sha256": "0ca78fd6b1132aacd7e3c063eb780db9c091f04bea2c82747d579eb9dd91a91a"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/features/pedidos/pedidos.spec.ts",
+      "antes_sha256": "daaa7fcd16cf7f8807379fab4e95bbbc1daebd9c9f430f43f723afaea4dc4d0c",
+      "depois_sha256": "8d071f42767821238c6a9d872877c1595c60214e5bc97fbfd2be45a96920ca6c"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/features/admin/admin.ts",
+      "antes_sha256": "4210b7ccbaa9f4a15b13492703a8dc185177041ae5f2afb64cf96a3129abfe54",
+      "depois_sha256": "81b6335d174ea57366b354e08b22a49b27b2ebeb9aef461cc92bd0c488317421"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/features/ajuda/ajuda.ts",
+      "antes_sha256": "fe9374cc1d16257586cfba2004a7ef09f9d642b0501932421fcfbb5357281348",
+      "depois_sha256": "504252b1720dc948826d29c0ac58995fab6a2c065fa4f89f5d5511aefb43a47c"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/features/checkout/checkout.spec.ts",
+      "antes_sha256": "9e3f251d4b79a8a9bbce997f3bf5bcef794170298dda18a52bcd58b779cd335e",
+      "depois_sha256": "d5f853d662d5ee666e1130d28b0d9b33978511b4262b91519f030b49fdb6c7db"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/features/checkout/checkout.ts",
+      "antes_sha256": "91e997863867c00e91107a1017370a58920ae78b7505ea373eefe31405433129",
+      "depois_sha256": "4f983c4b48f1a90686fb76d69a5b0ebb5fff6b1425355847c70ccc82f29e3baf"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/features/catalogo/produto.html",
+      "antes_sha256": "86048a5f903a49a9576cfa51ced4e4ef09abb0d53bd63d1d5471d5fe99814059",
+      "depois_sha256": "800f85f32cf715fbefffbdef7427c65da3d9b117fd328b8bb8c3a9de79ec6817"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/features/catalogo/produto.spec.ts",
+      "antes_sha256": "6888a1195a3c12a656dd77ebd1daccdd5040b78cdc28645792653be20991f23e",
+      "depois_sha256": "36a0df0d7262311f85e11a4a788782773ed05acc38de4f2e93432f455fc68561"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/features/conta/conta.spec.ts",
+      "antes_sha256": "68e75bef33fde2964c5d98b42d09a45230608202fc6bace037b8785c85871add",
+      "depois_sha256": "b524a42726091a53b905745ec8938c82426bb8e6e491c6c5b18712b922933499"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/features/conta/conta.ts",
+      "antes_sha256": "15acd3e3aa307093db3fc5a2c1f9d7a596e7c18777157d047e6eed00ce91bfef",
+      "depois_sha256": "5009d67c445dc5a2209d0135ceeac93ca9302c8c313c317237e5b23bbbdab493"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/features/catalogo/produtos/produto-form-dialog.component.ts",
+      "antes_sha256": "60640aaf54af3bcc816424e72409e9fbc1b94f402d0e2a5d2282db313e03a3c6",
+      "depois_sha256": "1df8582082fc580fc7a34901e329033c0ad175b16877dee28b0aa44ca293fa38"
+    },
+    {
+      "arquivo": "../loja-virtual-web/e2e/loja.spec.ts",
+      "antes_sha256": "c37593c3d637ddb6089672680260e384302e0d93c9a3fbe13a9677df80465fcf",
+      "depois_sha256": "af2568414dfc61f6927af7ed8e028ce0508285a6c3f7face286513d0e3a5e48f"
+    }
+  ],
+  "adicionados_fontes": [
+    {
+      "arquivo": "src/main/java/com/loja/virtual/validation/SenhaBcryptValidator.java",
+      "sha256": "57538a79759d390265005eeb48d1e245066bdd62aa21e3ecba0a54c599f2dc49"
+    },
+    {
+      "arquivo": "src/main/java/com/loja/virtual/validation/SenhaBcrypt.java",
+      "sha256": "ebf2a0a6ad0db899ee1c33cc5b61eec117fe04c5aeeae0df564a0043162f248c"
+    },
+    {
+      "arquivo": "src/main/resources/db/migration/V5__cpf_canonico.sql",
+      "sha256": "68352bc4255ab5805e905afa51d192e26e39cd3b46e89eee8a3ae878b1b2e6b7"
+    },
+    {
+      "arquivo": "src/main/resources/db/migration/V4__versao_catalogo.sql",
+      "sha256": "6113974c5831c0d8c4f636fe6363ddb99414223b8213a0aaef454cd9171865a9"
+    },
+    {
+      "arquivo": "src/test/java/com/loja/virtual/ListagensQueryTest.java",
+      "sha256": "6f6bbdaf77edbea7b0ea632ac351e379eef650589807e7939d415f5bea06ac89"
+    },
+    {
+      "arquivo": "src/test/java/com/loja/virtual/LojaTestBase.java",
+      "sha256": "14cc6c8e6a7b87d6e12f36f152e0402987a3bb8ffcf4eec5966d59478b9d989e"
+    },
+    {
+      "arquivo": "src/test/java/com/loja/virtual/IdentidadeRegressaoTest.java",
+      "sha256": "f72751b7623ac8e2da0a6ff61bbd1162eaaeb09801c597ea1d8e8d93deaf0677"
+    },
+    {
+      "arquivo": "src/test/java/com/loja/virtual/CheckoutRetomadaTest.java",
+      "sha256": "bd2aacc51eccb77494c752284d64a5143756381d676932980037dd58c902f045"
+    },
+    {
+      "arquivo": "src/test/java/com/loja/virtual/SenhaBcryptTest.java",
+      "sha256": "0ad1c63d3944872844338f7b7bf8475c785093caf5221f5cb3d8e22ff766b2e8"
+    },
+    {
+      "arquivo": "src/test/java/com/loja/virtual/MediaServiceTest.java",
+      "sha256": "3b6cd57b32e03b117f545cfcbf54b82064bb40c487413eb0c12a521f2b4bee00"
+    },
+    {
+      "arquivo": "src/test/java/com/loja/virtual/CpfMigrationTest.java",
+      "sha256": "c645dc8606f379b7b7fb7c3285b5064063e4cf4a0a2bf939500ed6e47688a4ea"
+    },
+    {
+      "arquivo": "src/test/java/com/loja/virtual/CatalogoConcorrenciaTest.java",
+      "sha256": "163a1276e5faaf360ad1f381ce3b1ed354018ebd92e9d2818f511e9b6d704bf1"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/store/checkout-tentativa.ts",
+      "sha256": "ab96c240603c54cebf3ae7afd1aa7a10b8fa4092b133151f77cb50d58b6dbdd7"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/store/api-image.spec.ts",
+      "sha256": "48e69a333abfeeed3a146fb31f2eac97b7f6d66dc180e42c76dba47891b50642"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/shared/ui/senha.ts",
+      "sha256": "1bee18ec53041dc32840700b4273f9bb7c6c9130f650bd196de63a3e4ccc82a9"
+    },
+    {
+      "arquivo": "../loja-virtual-web/src/app/features/admin/admin.spec.ts",
+      "sha256": "eca3f52e8eaae33337243688ee9b7c932a7e9e54ae6e6fd7c59402b332e65c5a"
+    }
+  ],
+  "removidos_nesta_rodada": [],
+  "documentos_novos": [
+    "docs/adr/0005-edicao-e-retomada-seguras.md",
+    "docs/historico/2026-10-20-correcao-auditoria.md"
+  ],
+  "instrucoes_atualizadas": [
+    "AGENTS.md"
+  ],
+  "pendentes_externas": [
+    "Mercado Pago/Correios reais",
+    "Linux/Hermes",
+    "Docker/Compose",
+    "carga de producao",
+    "restauracao de backup",
+    "zoom nativo de 200% (verificado reflow equivalente)"
+  ]
+}

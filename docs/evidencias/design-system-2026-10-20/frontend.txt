@@ -1,0 +1,36 @@
+
+> loja-virtual-web@0.0.0 test
+> ng test --watch=false
+
+❯ Building...
+✔ Building...
+Initial chunk files                    | Names                               |  Raw size
+spec-app-features-checkout-checkout.js | spec-app-features-checkout-checkout |  58.93 kB | 
+spec-app-app.js                        | spec-app-app                        |  54.75 kB | 
+spec-app-features-pedidos-pedidos.js   | spec-app-features-pedidos-pedidos   |  51.57 kB | 
+spec-app-features-catalogo-produto.js  | spec-app-features-catalogo-produto  |  51.38 kB | 
+spec-app-features-conta-conta.js       | spec-app-features-conta-conta       |  50.05 kB | 
+spec-app-features-catalogo-catalogo.js | spec-app-features-catalogo-catalogo |  31.44 kB | 
+styles.css                             | styles                              |  13.13 kB | 
+chunk-LGX4MZKY.js                      | -                                   |  12.83 kB | 
+chunk-TQIZTRGW.js                      | -                                   |   8.58 kB | 
+chunk-U5WDM3K7.js                      | -                                   |   5.90 kB | 
+chunk-JBWBLPNK.js                      | -                                   |   5.19 kB | 
+chunk-DHNTOG46.js                      | -                                   |   5.12 kB | 
+spec-app-store-api.js                  | spec-app-store-api                  |   2.40 kB | 
+init-testbed.js                        | init-testbed                        |   1.21 kB | 
+vitest-mock-patch.js                   | vitest-mock-patch                   | 974 bytes | 
+
+                                       | Initial total                       | 353.44 kB
+
+Application bundle generation complete. [4.208 seconds] - 2026-10-20T19:11:53.543Z
+
+
+ RUN  v4.1.11 /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web
+
+
+ Test Files  7 passed (7)
+      Tests  26 passed (26)
+   Start at  16:11:54
+   Duration  4.97s (transform 906ms, setup 7.70s, import 4.03s, tests 4.13s, environment 13.33s)
+

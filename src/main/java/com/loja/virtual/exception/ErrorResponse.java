@@ -1,14 +1,18 @@
 package com.loja.virtual.exception;
 
-import lombok.Data;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.Instant;
 
-import java.time.LocalDateTime;
-
-@Data
-public class ErrorResponse {
-    private final LocalDateTime timestamp = LocalDateTime.now();
-    private final int status;
-    private final String error;
-    private final String message;
-    private final String path;
-}
+@JsonIgnoreProperties(ignoreUnknown = false)
+public record ErrorResponse(
+    Instant timestamp,
+    int status,
+    String error,
+    String code,
+    @Schema(
+            description =
+                "Mensagem segura em PT-BR. Em VALIDACAO, reúne até oito mensagens literais dos"
+                    + " DTOs, sem duplicatas e em ordem alfabética, sem expor valores rejeitados.")
+        String message,
+    String path) {}

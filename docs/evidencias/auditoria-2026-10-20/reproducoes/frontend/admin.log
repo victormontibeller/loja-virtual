@@ -1,0 +1,26 @@
+
+> loja-virtual-web@0.0.0 test
+> ng test --watch=false --include=src/app/features/admin/admin.audit.spec.ts
+
+❯ Building...
+✔ Building...
+Initial chunk files                    | Names                               |  Raw size
+spec-app-features-admin-admin.audit.js | spec-app-features-admin-admin.audit |  38.57 kB | 
+styles.css                             | styles                              |  13.52 kB | 
+chunk-RSTWSNOR.js                      | -                                   |   4.75 kB | 
+init-testbed.js                        | init-testbed                        |   1.21 kB | 
+vitest-mock-patch.js                   | vitest-mock-patch                   | 974 bytes | 
+
+                                       | Initial total                       |  59.03 kB
+
+Application bundle generation complete. [9.083 seconds] - 2026-10-20T19:25:25.735Z
+
+
+ RUN  v4.1.11 /private/tmp/loja3d-audit-frontend
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:25:26
+   Duration  3.95s (transform 160ms, setup 589ms, import 492ms, tests 670ms, environment 1.77s)
+

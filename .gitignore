@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Runtime persistent media and local environment
+var/
+.env
+.env.local

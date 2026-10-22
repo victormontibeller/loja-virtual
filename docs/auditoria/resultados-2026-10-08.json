@@ -1,0 +1,411 @@
+[
+  {
+    "cenario": "Cadastro público sem cliente",
+    "http": 200,
+    "resultado": {
+      "role": "USER",
+      "clienteId": null
+    }
+  },
+  {
+    "cenario": "POST sem token",
+    "http": 403,
+    "resultado": ""
+  },
+  {
+    "cenario": "POST com token inválido",
+    "http": 403,
+    "resultado": ""
+  },
+  {
+    "cenario": "Catálogo vazio",
+    "http": 404,
+    "resultado": {
+      "timestamp": "2026-10-08T17:24:55.635198",
+      "status": 404,
+      "error": "Not Found",
+      "message": "Recurso não encontrado.",
+      "path": "uri=/api/produtos"
+    }
+  },
+  {
+    "cenario": "USER cria família",
+    "http": 201,
+    "resultado": {
+      "id": 1,
+      "codigo": "6732a5c7",
+      "descricao": "Pecas de teste",
+      "dataCadastro": "2026-10-08",
+      "status": "ATIVO",
+      "paiId": null,
+      "filhos": []
+    }
+  },
+  {
+    "cenario": "USER cria produto inativo",
+    "http": 201,
+    "resultado": {
+      "id": 1,
+      "codigo": "6732a5c7",
+      "descricao": "Peca de teste",
+      "preco": 50,
+      "dataCadastro": "2026-10-08",
+      "status": "INATIVO",
+      "familiaId": 1
+    }
+  },
+  {
+    "cenario": "GET clientes anônimo",
+    "http": 200,
+    "resultado": {
+      "totalElements": 2,
+      "camposCliente": [
+        "id",
+        "nome",
+        "cpfCnpj",
+        "email",
+        "telefone",
+        "dataCadastro",
+        "dataNascimento",
+        "status",
+        "enderecos"
+      ]
+    }
+  },
+  {
+    "cenario": "GET endereços anônimo",
+    "http": 200,
+    "resultado": {
+      "totalElements": 2
+    }
+  },
+  {
+    "cenario": "GET produto inativo anônimo",
+    "http": 200,
+    "resultado": {
+      "id": 1,
+      "codigo": "6732a5c7",
+      "descricao": "Peca de teste",
+      "preco": 50.0,
+      "dataCadastro": "2026-10-08",
+      "status": "INATIVO",
+      "familiaId": 1
+    }
+  },
+  {
+    "cenario": "Registro anônimo vincula cliente existente",
+    "http": 200,
+    "resultado": {
+      "role": "USER",
+      "clienteId": 1
+    }
+  },
+  {
+    "cenario": "Pedido usa endereço de outro cliente e produto inativo; preço enviado 0.01",
+    "http": 201,
+    "resultado": {
+      "id": 1,
+      "codigo": "PED-A6E21DC0",
+      "clienteId": 1,
+      "nomeCliente": "Cliente Ficticio A",
+      "enderecoEntregaId": 2,
+      "itens": [
+        {
+          "id": 1,
+          "produtoId": 1,
+          "descricaoProduto": "Peca de teste",
+          "quantidade": 2,
+          "precoUnitario": 50.0,
+          "subtotal": 100.0
+        }
+      ],
+      "statusPedido": "PENDENTE",
+      "dataPedido": "2026-10-08T17:24:56.050771",
+      "valorTotal": 100.0,
+      "observacao": null
+    }
+  },
+  {
+    "cenario": "GET pedido anônimo",
+    "http": 200,
+    "resultado": {
+      "id": 1,
+      "codigo": "PED-A6E21DC0",
+      "clienteId": 1,
+      "nomeCliente": "Cliente Ficticio A",
+      "enderecoEntregaId": 2,
+      "itens": [
+        {
+          "id": 1,
+          "produtoId": 1,
+          "descricaoProduto": "Peca de teste",
+          "quantidade": 2,
+          "precoUnitario": 50.0,
+          "subtotal": 100.0
+        }
+      ],
+      "statusPedido": "PENDENTE",
+      "dataPedido": "2026-10-08T17:24:56.050771",
+      "valorTotal": 100.0,
+      "observacao": null
+    }
+  },
+  {
+    "cenario": "USER aprova PIX sem operadora",
+    "http": 201,
+    "resultado": {
+      "id": 1,
+      "pedidoId": 1,
+      "formaPagamento": "PIX",
+      "statusPagamento": "APROVADO",
+      "valor": 100.0,
+      "dataPagamento": "2026-10-08T17:24:56.082373"
+    }
+  },
+  {
+    "cenario": "GET Location de pagamento",
+    "http": 404,
+    "resultado": {
+      "type": "about:blank",
+      "title": "Not Found",
+      "status": 404,
+      "detail": "No static resource pagamentos/1.",
+      "instance": "/api/pagamentos/1"
+    }
+  },
+  {
+    "cenario": "USER estorna sem operadora",
+    "http": 200,
+    "resultado": {
+      "id": 1,
+      "pedidoId": 1,
+      "formaPagamento": "PIX",
+      "statusPagamento": "ESTORNADO",
+      "valor": 100.0,
+      "dataPagamento": "2026-10-08T17:24:56.082373"
+    }
+  },
+  {
+    "cenario": "USER confirma pedido sem pagamento",
+    "http": 200,
+    "resultado": {
+      "id": 2,
+      "codigo": "PED-FE99B0A0",
+      "clienteId": 1,
+      "nomeCliente": "Cliente Ficticio A",
+      "enderecoEntregaId": 2,
+      "itens": [
+        {
+          "id": 2,
+          "produtoId": 1,
+          "descricaoProduto": "Peca de teste",
+          "quantidade": 2,
+          "precoUnitario": 50.0,
+          "subtotal": 100.0
+        }
+      ],
+      "statusPedido": "CONFIRMADO",
+      "dataPedido": "2026-10-08T17:24:56.129268",
+      "valorTotal": 100.0,
+      "observacao": null
+    }
+  },
+  {
+    "cenario": "USER envia pedido",
+    "http": 200,
+    "resultado": {
+      "id": 2,
+      "codigo": "PED-FE99B0A0",
+      "clienteId": 1,
+      "nomeCliente": "Cliente Ficticio A",
+      "enderecoEntregaId": 2,
+      "itens": [
+        {
+          "id": 2,
+          "produtoId": 1,
+          "descricaoProduto": "Peca de teste",
+          "quantidade": 2,
+          "precoUnitario": 50.0,
+          "subtotal": 100.0
+        }
+      ],
+      "statusPedido": "ENVIADO",
+      "dataPedido": "2026-10-08T17:24:56.129268",
+      "valorTotal": 100.0,
+      "observacao": null
+    }
+  },
+  {
+    "cenario": "Cancelamento ignora regra ENVIADO",
+    "http": 200,
+    "resultado": {
+      "id": 2,
+      "codigo": "PED-FE99B0A0",
+      "clienteId": 1,
+      "nomeCliente": "Cliente Ficticio A",
+      "enderecoEntregaId": 2,
+      "itens": [
+        {
+          "id": 2,
+          "produtoId": 1,
+          "descricaoProduto": "Peca de teste",
+          "quantidade": 2,
+          "precoUnitario": 50.0,
+          "subtotal": 100.0
+        }
+      ],
+      "statusPedido": "CANCELADO",
+      "dataPedido": "2026-10-08T17:24:56.129268",
+      "valorTotal": 100.0,
+      "observacao": null
+    }
+  },
+  {
+    "cenario": "Pagamento tardio em pedido entregue",
+    "http": 201,
+    "resultado": {
+      "id": 2,
+      "pedidoId": 3,
+      "formaPagamento": "PIX",
+      "statusPagamento": "APROVADO",
+      "valor": 100.0,
+      "dataPagamento": "2026-10-08T17:24:56.296762"
+    }
+  },
+  {
+    "cenario": "Estado após pagamento tardio",
+    "http": 200,
+    "resultado": {
+      "statusPedido": "CONFIRMADO"
+    }
+  },
+  {
+    "cenario": "Atualiza cliente sem endereços",
+    "http": 200,
+    "resultado": {
+      "enderecos": []
+    }
+  },
+  {
+    "cenario": "Endereço anterior após atualizar cliente",
+    "http": 404,
+    "resultado": {
+      "timestamp": "2026-10-08T17:24:56.326694",
+      "status": 404,
+      "error": "Not Found",
+      "message": "Recurso não encontrado.",
+      "path": "uri=/api/enderecos/1"
+    }
+  },
+  {
+    "cenario": "POST com ID de endereço existente",
+    "http": 201,
+    "resultado": {
+      "id": 2,
+      "logradouro": "Rua Substituida",
+      "numero": "10",
+      "complemento": null,
+      "bairro": "Centro",
+      "cidade": "Sao Paulo",
+      "estado": "SP",
+      "cep": "01001-000",
+      "dataCadastro": "2026-10-08",
+      "status": "ATIVO",
+      "tipo": "ENTREGA",
+      "clienteId": 2
+    }
+  },
+  {
+    "cenario": "Endereço após POST com ID existente",
+    "http": 200,
+    "resultado": {
+      "id": 2,
+      "logradouro": "Rua Substituida",
+      "numero": "10",
+      "complemento": null,
+      "bairro": "Centro",
+      "cidade": "Sao Paulo",
+      "estado": "SP",
+      "cep": "01001-000",
+      "dataCadastro": "2026-10-08",
+      "status": "ATIVO",
+      "tipo": "ENTREGA",
+      "clienteId": 2
+    }
+  },
+  {
+    "cenario": "Itens com null",
+    "http": 500,
+    "resultado": {
+      "timestamp": "2026-10-08T17:24:56.350617",
+      "status": 500,
+      "error": "Internal Server Error",
+      "message": "Erro interno. Tente novamente mais tarde.",
+      "path": "uri=/api/pedidos"
+    }
+  },
+  {
+    "cenario": "GET pagamento anônimo",
+    "http": 200,
+    "resultado": {
+      "id": 2,
+      "pedidoId": 3,
+      "formaPagamento": "PIX",
+      "statusPagamento": "APROVADO",
+      "valor": 100.0,
+      "dataPagamento": "2026-10-08T17:24:56.296762"
+    }
+  },
+  {
+    "cenario": "DELETE USER",
+    "http": 403,
+    "resultado": ""
+  },
+  {
+    "cenario": "CPF duplicado mantém erro seguro",
+    "http": 409,
+    "resultado": {
+      "timestamp": "2026-10-08T17:24:56.373554",
+      "status": 409,
+      "error": "Conflict",
+      "message": "Registro duplicado.",
+      "path": "uri=/api/clientes"
+    }
+  },
+  {
+    "cenario": "OpenAPI ItemPedidoDTO",
+    "http": 200,
+    "resultado": {
+      "required": [
+        "produtoId",
+        "quantidade"
+      ],
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "produtoId": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "descricaoProduto": {
+          "type": "string"
+        },
+        "quantidade": {
+          "maximum": 9999,
+          "minimum": 1,
+          "type": "integer",
+          "format": "int32"
+        },
+        "precoUnitario": {
+          "type": "number"
+        },
+        "subtotal": {
+          "type": "number"
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,54 @@
+{
+  "data": "2026-10-20",
+  "base_backend": "05a31b4 + alteracoes locais preexistentes",
+  "java": "Microsoft OpenJDK 21.0.9",
+  "postgresql": "18.4",
+  "node": "24.21.0",
+  "banco_java": "loja_audit_20261020",
+  "banco_e2e": "loja_design_e2e",
+  "porta_postgres": 15435,
+  "aceite": {
+    "backend": 27,
+    "angular": 26,
+    "playwright": 18,
+    "build_java": "aprovado",
+    "build_angular": "aprovado sem avisos de tamanho"
+  },
+  "reproducoes": {
+    "backend_probes": 5,
+    "frontend_probes": 2,
+    "media_probes": 1,
+    "catalogo_sql_1_produto": 5,
+    "catalogo_sql_20_produtos": 43,
+    "pedidos_sql_1_pedido": 5,
+    "pedidos_sql_20_pedidos": 62,
+    "estoque_apos_venda": 0,
+    "estoque_apos_edicao_antiga": 1,
+    "imagem_entrada_bytes": 1763283,
+    "imagem_saida_bytes": 36223093
+  },
+  "achados_abertos": {
+    "P1": [
+      "A01",
+      "A02"
+    ],
+    "P2": [
+      "A03",
+      "A04",
+      "A05",
+      "A06",
+      "A07"
+    ],
+    "P3": [
+      "A08"
+    ]
+  },
+  "corrigido": "Metadados OpenAPI: paginacao e envelope de erros",
+  "jar_sha256": "01bad48c150b3cae9e693d60cd5ca8777d5a875f509db20f7cd032a9a8199181",
+  "observacoes": [
+    "A primeira execucao E2E falhou por conexao recusada com API indisponivel; API de fixture reiniciada e repeticao aprovada.",
+    "Probes confirmam defeitos; nao compoem a suite normal de aceite.",
+    "Sem homologacao de pagamentos/frete reais, teste de carga, scanner completo de dependencias, proxy ou Linux/Hermes.",
+    "Sem mudancas de contrato REST, migracoes, regras de negocio, versao Java ou publicacao."
+  ]
+}

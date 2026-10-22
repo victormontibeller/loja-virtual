@@ -1,0 +1,39 @@
+
+> loja-virtual-web@0.0.0 test
+> ng test --watch=false
+
+❯ Building...
+✔ Building...
+Initial chunk files                    | Names                               |  Raw size
+spec-app-features-admin-admin.js       | spec-app-features-admin-admin       |  77.46 kB | 
+spec-app-features-checkout-checkout.js | spec-app-features-checkout-checkout |  74.59 kB | 
+spec-app-features-pedidos-pedidos.js   | spec-app-features-pedidos-pedidos   |  55.16 kB | 
+spec-app-app.js                        | spec-app-app                        |  53.23 kB | 
+spec-app-features-conta-conta.js       | spec-app-features-conta-conta       |  53.09 kB | 
+spec-app-features-catalogo-produto.js  | spec-app-features-catalogo-produto  |  51.46 kB | 
+spec-app-features-catalogo-catalogo.js | spec-app-features-catalogo-catalogo |  31.47 kB | 
+styles.css                             | styles                              |  13.52 kB | 
+chunk-PTHUUUEV.js                      | -                                   |  12.86 kB | 
+chunk-TQIZTRGW.js                      | -                                   |   8.58 kB | 
+chunk-KNTGUG2O.js                      | -                                   |   5.93 kB | 
+chunk-JBWBLPNK.js                      | -                                   |   5.19 kB | 
+chunk-O3ESWOVQ.js                      | -                                   |   3.24 kB | 
+spec-app-store-api.js                  | spec-app-store-api                  |   2.40 kB | 
+chunk-EH72H6LW.js                      | -                                   |   1.92 kB | 
+init-testbed.js                        | init-testbed                        |   1.21 kB | 
+vitest-mock-patch.js                   | vitest-mock-patch                   | 974 bytes | 
+spec-app-store-api-image.js            | spec-app-store-api-image            | 872 bytes | 
+
+                                       | Initial total                       | 453.15 kB
+
+Application bundle generation complete. [5.263 seconds] - 2026-10-20T20:54:56.318Z
+
+
+ RUN  v4.1.11 /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web
+
+
+ Test Files  9 passed (9)
+      Tests  49 passed (49)
+   Start at  17:54:56
+   Duration  8.27s (transform 1.68s, setup 13.92s, import 7.57s, tests 8.35s, environment 26.89s)
+

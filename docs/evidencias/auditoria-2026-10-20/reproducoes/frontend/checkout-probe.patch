@@ -1,0 +1,35 @@
+--- a/src/app/features/checkout/checkout.spec.ts
++++ b/src/app/features/checkout/checkout.spec.ts
+@@ -155,4 +155,32 @@
+     http.expectNone(API + '/checkouts');
+     expect(checkout.podeFinalizar()).toBe(false);
+   });
++  it('AUDITORIA: perde a recuperacao da chave ao recriar a tela', () => {
++    cotar();
++    checkout.finalizar();
++    const primeira = http.expectOne(API + '/checkouts');
++    const chave = primeira.request.headers.get('Idempotency-Key');
++    const body = primeira.request.body;
++    primeira.flush({}, { status: 503, statusText: 'Unavailable' });
++    expect(checkout.tentativaAnterior()?.chave).toBe(chave);
++    fixture.destroy();
++    fixture = TestBed.createComponent(Checkout);
++    checkout = fixture.componentInstance;
++    http.expectOne(API + '/me/enderecos').flush([{id: 1}]);
++    http.expectOne(API + '/integracoes/status').flush({pagamentoConfigurado: true, freteConfigurado: true});
++    expect(JSON.parse(sessionStorage.getItem('loja-checkout')!).chave).toBe(chave);
++    expect(checkout.tentativaAnterior()).toBeNull();
++    expect(checkout.podeFinalizar()).toBe(false);
++    checkout.enderecoId = 1;
++    checkout.cotar();
++    expect(sessionStorage.getItem('loja-checkout')).toBeNull();
++    http.expectOne(API + '/fretes/cotacoes').flush([{...cotacao(), referencia: 'cotacao-2'}]);
++    checkout.finalizar();
++    const nova = http.expectOne(API + '/checkouts');
++    expect(nova.request.headers.get('Idempotency-Key')).not.toBe(chave);
++    expect(nova.request.body.itens).toEqual(body.itens);
++    expect(nova.request.body.enderecoId).toEqual(body.enderecoId);
++    nova.flush({}, { status: 503, statusText: 'Unavailable' });
++  });
++
+ });

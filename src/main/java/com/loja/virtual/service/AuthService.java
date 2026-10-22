@@ -1,18 +1,17 @@
 package com.loja.virtual.service;
 
-import com.loja.virtual.dto.LoginDTO;
-import com.loja.virtual.dto.RegisterDTO;
-import com.loja.virtual.dto.TokenDTO;
+import com.loja.virtual.dto.*;
 import com.loja.virtual.exception.EntityDuplicatedException;
-import com.loja.virtual.model.Cliente;
-import com.loja.virtual.model.Usuario;
+import com.loja.virtual.exception.OperacaoException;
+import com.loja.virtual.model.*;
 import com.loja.virtual.model.enums.Role;
-import com.loja.virtual.repository.ClienteRepository;
-import com.loja.virtual.repository.UsuarioRepository;
-import jakarta.persistence.EntityNotFoundException;
+import com.loja.virtual.repository.*;
+import com.loja.virtual.validation.SenhaBcrypt;
+import com.loja.virtual.validation.SenhaBcryptValidator;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.authentication.*;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,55 +19,55 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class AuthService {
+  private final UsuarioRepository users;
+  private final ClienteRepository clientes;
+  private final PasswordEncoder encoder;
+  private final JwtService jwt;
+  private final AuthenticationManager authentication;
 
-    private final UsuarioRepository usuarioRepository;
-    private final ClienteRepository clienteRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
-    private final AuthenticationManager authenticationManager;
-
-    @Transactional
-    public TokenDTO register(RegisterDTO dto) {
-        if (usuarioRepository.existsByUsername(dto.username())) {
-            throw new EntityDuplicatedException("Username já cadastrado: " + dto.username());
-        }
-
-        Cliente cliente = null;
-        if (dto.clienteId() != null) {
-            cliente = clienteRepository.findById(dto.clienteId())
-                    .orElseThrow(() -> new EntityNotFoundException(
-                            "Cliente não encontrado com o ID: " + dto.clienteId()));
-
-            if (usuarioRepository.findByClienteId(dto.clienteId()).isPresent()) {
-                throw new EntityDuplicatedException(
-                        "Este cliente já possui uma conta de usuário vinculada.");
-            }
-        }
-
-        Usuario usuario = Usuario.builder()
-                .username(dto.username())
-                .password(passwordEncoder.encode(dto.password()))
+  @Transactional
+  public TokenDTO register(RegisterDTO dto) {
+    validarSenha(dto.password());
+    String email = dto.email().strip().toLowerCase(Locale.ROOT);
+    if (users.existsByUsername(email)) throw new EntityDuplicatedException();
+    Cliente c = new Cliente();
+    c.setNome(dto.nome().strip());
+    c.setEmail(email);
+    clientes.save(c);
+    Usuario u =
+        users.save(
+            Usuario.builder()
+                .username(email)
+                .password(encoder.encode(dto.password()))
                 .role(Role.USER)
-                .cliente(cliente)
-                .build();
+                .cliente(c)
+                .build());
+    return token(u);
+  }
 
-        usuarioRepository.save(usuario);
+  @Transactional(readOnly = true)
+  public TokenDTO login(LoginDTO dto) {
+    validarSenha(dto.password());
+    String email = dto.email().strip().toLowerCase(Locale.ROOT);
+    authentication.authenticate(new UsernamePasswordAuthenticationToken(email, dto.password()));
+    return token(
+        users
+            .findByUsername(email)
+            .orElseThrow(() -> new BadCredentialsException("Credenciais inválidas.")));
+  }
 
-        String token = jwtService.generateToken(usuario);
-        Long clienteId = cliente != null ? cliente.getId() : null;
-        return new TokenDTO(token, jwtService.getExpiration(), usuario.getRole().name(), clienteId);
+  private static void validarSenha(String senha) {
+    if (!SenhaBcryptValidator.dentroDoLimite(senha)) {
+      throw new OperacaoException(400, "SENHA_INVALIDA", SenhaBcrypt.MENSAGEM);
     }
+  }
 
-    public TokenDTO login(LoginDTO dto) {
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(dto.username(), dto.password())
-        );
-
-        Usuario usuario = usuarioRepository.findByUsername(dto.username())
-                .orElseThrow();
-
-        String token = jwtService.generateToken(usuario);
-        Long clienteId = usuario.getCliente() != null ? usuario.getCliente().getId() : null;
-        return new TokenDTO(token, jwtService.getExpiration(), usuario.getRole().name(), clienteId);
-    }
+  private TokenDTO token(Usuario u) {
+    return new TokenDTO(
+        jwt.generateToken(u),
+        "Bearer",
+        jwt.getExpiration() / 1000,
+        u.getRole().name(),
+        u.getCliente() == null ? null : u.getCliente().getId());
+  }
 }

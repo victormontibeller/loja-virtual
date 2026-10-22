@@ -1,0 +1,84 @@
+{
+  "data": "2026-10-09",
+  "backend": [
+    {
+      "suite": "com.loja.virtual.GatewaysTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "consultaConfereCamposEReembolsoUsaIdempotencia",
+        "semCredenciaisFalhaExplicitamente",
+        "timeoutNaoVazaCorpoOuToken",
+        "criaOrdersComChaveEstavelETotal",
+        "correiosSomaVolumesSemEmpilhar",
+        "rejeicaoNaoGeraFreteGratis"
+      ]
+    },
+    {
+      "suite": "com.loja.virtual.LojaFluxosTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "limiteEncomendaConcorrente",
+        "pagamentoTardioRecuperaCapacidade",
+        "imagensSaoValidadasEPersistidas",
+        "cadastroProprioEListaVazia",
+        "enderecoAlteradoInvalidaCotacao",
+        "assinaturaValidaPersisteApenasUmEvento",
+        "cancelamentoSimultaneoLiberaUmaVez",
+        "recuperaRespostaPerdidaDoProvedorPelaReferencia",
+        "ultimaUnidadeConcorrente",
+        "eventosDuplicadosForaDeOrdemEReembolso",
+        "checkoutRepetidoConcorrenteNaoDuplica",
+        "openApiExplicitaContratoDeCheckout",
+        "expiracaoPagamentoTardioSemSaldoExigeRevisao",
+        "perfilPreservaEnderecosEEnderecoAlheioNaoPodeSerUsado",
+        "pedidoMistoSnapshotsEProducao",
+        "permissoesEContratosHttp",
+        "idempotenciaEPrecoDoServidor",
+        "recebedorValorEAssinaturaInvalidosNaoAprovam",
+        "produtoInativoBloqueiaCheckout"
+      ]
+    },
+    {
+      "suite": "com.loja.virtual.LojaVirtualApplicationTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "contextLoads"
+      ]
+    }
+  ],
+  "frontend": {
+    "tests": 4,
+    "failures": 0,
+    "build": "production",
+    "node": "24.21.0",
+    "angular": "21.2.25",
+    "npm_audit_vulnerabilities": 0
+  },
+  "postgresql": "18.4",
+  "browser": {
+    "desktop": true,
+    "mobile_viewport": [
+      390,
+      844
+    ],
+    "compras_controladas": [
+      "pronta entrega",
+      "encomenda",
+      "mista"
+    ],
+    "edicao_admin_persistida": true,
+    "producao_expedicao": true,
+    "reembolso_dialogo": "aprovado com dialogo Angular e fixture isolada"
+  },
+  "homologacao_externa": "pendente",
+  "docker_linux_hermes": "nao executados"
+}

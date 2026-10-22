@@ -1,0 +1,699 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-10-20T00:00:00.000Z",
+  "__export_source": "loja-3d",
+  "resources": [
+    {
+      "_id": "wrk_loja3d_v2",
+      "_type": "workspace",
+      "name": "Loja 3D — API v2",
+      "description": "Contratos de catálogo, comprador, checkout e administração. Integrações externas exigem configuração. Recursos ausentes ou alheios retornam 404 NAO_ENCONTRADO, com mensagem fixa. Regras de negócio inválidas retornam 400 INVALIDO com mensagem segura. Duplicidade mantém 409 CONFLITO; falhas internas não são convertidas em 404."
+    },
+    {
+      "_id": "env_loja3d_v2",
+      "_type": "environment",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Local",
+      "data": {
+        "base_url": "http://localhost:8080/api",
+        "token": "",
+        "email": "comprador@example.test",
+        "password": "",
+        "endereco_id": 1,
+        "produto_id": 1,
+        "sku_id": 1,
+        "pedido_id": 1,
+        "familia_id": 1,
+        "cotacao_id": "",
+        "idempotency_key": "troque-por-uuid-a-cada-nova-compra",
+        "webhook_data_id": "",
+        "webhook_request_id": "",
+        "webhook_signature": "",
+        "produto_versao": "",
+        "sku_versao": "",
+        "imagem_nome": ""
+      },
+      "description": "As versões ficam vazias de propósito. Após GET administrativo do produto, copie versao para produto_versao e skus[id == sku_id].versao para sku_versao como números. Nunca adivinhe versões. imagem_nome é o último segmento da url retornada pelo upload."
+    },
+    {
+      "_id": "req_loja3d_2",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Cadastrar conta própria",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/register",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Comprador de teste\",\n  \"email\": \"{{ _.email }}\",\n  \"password\": \"{{ _.password }}\"\n}"
+      },
+      "description": "Cadastro: 10–72 caracteres e até 72 bytes UTF-8. Acentos/emojis podem ocupar mais de um byte. Acima do teto: 400 SENHA_INVALIDA, sem truncamento. Em 400 VALIDACAO, message reúne até oito mensagens PT-BR dos DTOs, sem duplicatas, em ordem alfabética e sem valores rejeitados. Email vazio inclui: O email é obrigatório."
+    },
+    {
+      "_id": "req_loja3d_3",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Login — salvar accessToken na variável token",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"{{ _.email }}\",\n  \"password\": \"{{ _.password }}\"\n}"
+      },
+      "description": "Login aplica o teto de 72 bytes UTF-8, sem modificar a senha. Salve accessToken em token."
+    },
+    {
+      "_id": "req_loja3d_4",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Catálogo público",
+      "method": "GET",
+      "url": "{{ _.base_url }}/produtos?page=0&size=12",
+      "headers": [],
+      "authentication": {},
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_5",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Detalhe público",
+      "method": "GET",
+      "url": "{{ _.base_url }}/produtos/organizador-modular",
+      "headers": [],
+      "authentication": {},
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_6",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Categorias públicas",
+      "method": "GET",
+      "url": "{{ _.base_url }}/familias",
+      "headers": [],
+      "authentication": {},
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_7",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Configuração das integrações",
+      "method": "GET",
+      "url": "{{ _.base_url }}/integracoes/status",
+      "headers": [],
+      "authentication": {},
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_8",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Meu perfil",
+      "method": "GET",
+      "url": "{{ _.base_url }}/me",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_9",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Completar perfil para compra",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/me",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Comprador de teste\",\n  \"cpf\": \"12345678909\",\n  \"telefone\": \"11999999999\"\n}"
+      },
+      "description": "CPF deve ser válido, com 11 dígitos ou máscara completa. A resposta e a persistência são canônicas (11 dígitos); CPF já associado a outra conta retorna 409 CONFLITO. Não reutilize o mesmo CPF fictício entre contas diferentes."
+    },
+    {
+      "_id": "req_loja3d_10",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Meus endereços",
+      "method": "GET",
+      "url": "{{ _.base_url }}/me/enderecos",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_11",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Novo endereço próprio",
+      "method": "POST",
+      "url": "{{ _.base_url }}/me/enderecos",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"logradouro\": \"Rua de Teste\",\n  \"numero\": \"100\",\n  \"complemento\": \"\",\n  \"bairro\": \"Centro\",\n  \"cidade\": \"São Paulo\",\n  \"estado\": \"SP\",\n  \"cep\": \"01001000\"\n}"
+      }
+    },
+    {
+      "_id": "req_loja3d_12",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Editar endereço próprio",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/me/enderecos/{{ _.endereco_id }}",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"logradouro\": \"Rua de Teste\",\n  \"numero\": \"100\",\n  \"complemento\": \"\",\n  \"bairro\": \"Centro\",\n  \"cidade\": \"São Paulo\",\n  \"estado\": \"SP\",\n  \"cep\": \"01001000\"\n}"
+      }
+    },
+    {
+      "_id": "req_loja3d_13",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Excluir endereço próprio",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/me/enderecos/{{ _.endereco_id }}",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_14",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Cotar frete — salvar referencia em cotacao_id",
+      "method": "POST",
+      "url": "{{ _.base_url }}/fretes/cotacoes",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"enderecoId\": {{ _.endereco_id }},\n  \"itens\": [\n    {\n      \"skuId\": {{ _.sku_id }},\n      \"quantidade\": 1\n    }\n  ]\n}"
+      }
+    },
+    {
+      "_id": "req_loja3d_15",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Checkout idempotente",
+      "method": "POST",
+      "url": "{{ _.base_url }}/checkouts",
+      "headers": [
+        {
+          "name": "Idempotency-Key",
+          "value": "{{ _.idempotency_key }}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"cotacaoId\": \"{{ _.cotacao_id }}\",\n  \"enderecoId\": {{ _.endereco_id }},\n  \"itens\": [\n    {\n      \"skuId\": {{ _.sku_id }},\n      \"quantidade\": 1\n    }\n  ]\n}"
+      }
+    },
+    {
+      "_id": "req_loja3d_16",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Meus pedidos",
+      "method": "GET",
+      "url": "{{ _.base_url }}/me/pedidos",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_17",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Meu pedido",
+      "method": "GET",
+      "url": "{{ _.base_url }}/me/pedidos/{{ _.pedido_id }}",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {},
+      "description": "reservaAtiva e expiraEm são somente leitura. Exiba prazo de reserva apenas enquanto reservaAtiva=true e expiraEm estiver no futuro. Pagamento, produção e entrega são estados separados. A interface exibe a reserva somente com pagamento PENDENTE, reserva ativa, expiração futura e sem cancelamento ou solicitação de cancelamento."
+    },
+    {
+      "_id": "req_loja3d_18",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Cancelar ou solicitar cancelamento",
+      "method": "POST",
+      "url": "{{ _.base_url }}/me/pedidos/{{ _.pedido_id }}/cancelamento",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_19",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — catálogo completo",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/produtos",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_20",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — categorias",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/familias",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_21",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — criar categoria",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/familias",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"codigo\": \"CASA\",\n  \"descricao\": \"Casa e organização\",\n  \"ativo\": true\n}"
+      }
+    },
+    {
+      "_id": "req_loja3d_22",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — editar categoria",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/admin/familias/{{ _.familia_id }}",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"codigo\": \"CASA\",\n  \"descricao\": \"Casa e organização\",\n  \"ativo\": true\n}"
+      }
+    },
+    {
+      "_id": "req_loja3d_23",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — criar produto e SKU",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/produtos",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"codigo\": \"PECA-01\",\n  \"slug\": \"peca-01\",\n  \"nome\": \"Peça de teste\",\n  \"descricao\": \"Descrição da peça impressa em 3D\",\n  \"cuidados\": \"Evitar calor\",\n  \"acabamento\": \"Camadas aparentes\",\n  \"familiaId\": {{ _.familia_id }},\n  \"ativo\": true,\n  \"imagens\": [],\n  \"skus\": [\n    {\n      \"codigo\": \"PECA-01-AZUL\",\n      \"material\": \"PLA\",\n      \"cor\": \"Azul\",\n      \"tamanho\": \"10 cm\",\n      \"preco\": 49.9,\n      \"modalidade\": \"PRONTA_ENTREGA\",\n      \"ativo\": true,\n      \"estoque\": 10,\n      \"limitePendentes\": 0,\n      \"limitePorPedido\": 5,\n      \"prazoProducao\": 0,\n      \"pesoGramas\": 200,\n      \"comprimentoCm\": 20,\n      \"larguraCm\": 15,\n      \"alturaCm\": 10\n    }\n  ]\n}"
+      },
+      "description": "Criação omite versao do produto e dos SKUs novos; ids de SKU também são omitidos. Não use versões inventadas."
+    },
+    {
+      "_id": "req_loja3d_36",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — obter produto e versões antes de editar",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/produtos/{{ _.produto_id }}",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {},
+      "description": "Copie versao para produto_versao. Dentro de skus, localize o id igual a sku_id e copie versao para sku_versao. As duas variáveis são números, sem aspas. Preserve o restante do snapshot para edição; o exemplo PUT precisa ser adaptado ao produto real. As versões iniciais vazias impedem usar um valor presumido."
+    },
+    {
+      "_id": "req_loja3d_24",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — editar produto com versões do GET",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/admin/produtos/{{ _.produto_id }}",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"versao\": {{ _.produto_versao }},\n  \"codigo\": \"PECA-01\",\n  \"slug\": \"peca-01\",\n  \"nome\": \"Peça de teste\",\n  \"descricao\": \"Descrição da peça impressa em 3D\",\n  \"cuidados\": \"Evitar calor\",\n  \"acabamento\": \"Camadas aparentes\",\n  \"familiaId\": {{ _.familia_id }},\n  \"ativo\": true,\n  \"imagens\": [],\n  \"skus\": [\n    {\n      \"codigo\": \"PECA-01-AZUL\",\n      \"material\": \"PLA\",\n      \"cor\": \"Azul\",\n      \"tamanho\": \"10 cm\",\n      \"preco\": 49.9,\n      \"modalidade\": \"PRONTA_ENTREGA\",\n      \"ativo\": true,\n      \"estoque\": 10,\n      \"limitePendentes\": 0,\n      \"limitePorPedido\": 5,\n      \"prazoProducao\": 0,\n      \"pesoGramas\": 200,\n      \"comprimentoCm\": 20,\n      \"larguraCm\": 15,\n      \"alturaCm\": 10,\n      \"id\": {{ _.sku_id }},\n      \"versao\": {{ _.sku_versao }}\n    }\n  ]\n}"
+      },
+      "description": "Execute primeiro GET administrativo do produto. Copie versao e a versão do SKU correspondente ao sku_id para o ambiente (números). Preserve todos os SKUs existentes necessários, seus ids e versões; SKUs omitidos são inativados. Em 409 EDICAO_DESATUALIZADA, recarregue e revise o formulário inteiro, inclusive saldo atual, antes de enviar novamente; não substitua apenas a versão para forçar a gravação."
+    },
+    {
+      "_id": "req_loja3d_25",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — saldo físico",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/admin/skus/{{ _.sku_id }}/estoque",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"estoque\": 10,\n  \"versao\": {{ _.sku_versao }}\n}"
+      },
+      "description": "Obtenha sku_versao no GET administrativo do produto. A operação só aplica o saldo se a versão ainda for atual; em 409 EDICAO_DESATUALIZADA, recarregue e revise a alteração. O saldo não pode ficar abaixo das reservas existentes."
+    },
+    {
+      "_id": "req_loja3d_26",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — upload imagem (selecionar arquivo)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/imagens",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "arquivo",
+            "type": "file",
+            "fileName": ""
+          }
+        ]
+      },
+      "description": "PNG/JPEG até 5 MiB no campo arquivo. Retorna url do PNG dimensionado (até 1200 px e 5 MiB). A miniatura tem até 480 px e 1 MiB. Copie o nome final da url para imagem_nome; o cadastro mantém a url original sem parâmetro de tamanho."
+    },
+    {
+      "_id": "req_loja3d_37",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Imagem pública — miniatura dimensionada",
+      "method": "GET",
+      "url": "{{ _.base_url }}/media/{{ _.imagem_nome }}?tamanho=miniatura",
+      "headers": [],
+      "authentication": {},
+      "parameters": [],
+      "body": {},
+      "description": "Copie imagem_nome do último segmento da url retornada pelo upload. Miniatura PNG de até 480 px/1 MiB, com proporção e transparência preservadas. Omitir tamanho retorna detalhe de até 1200 px/5 MiB. ETag/Last-Modified permitem resposta 304; nenhuma credencial é necessária."
+    },
+    {
+      "_id": "req_loja3d_27",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — pedidos",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/pedidos",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_28",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — fila de produção",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/producao",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_29",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — detalhe pedido",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/pedidos/{{ _.pedido_id }}",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_30",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — Iniciar produção",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/pedidos/{{ _.pedido_id }}/producao/iniciar",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_31",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — Concluir produção",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/pedidos/{{ _.pedido_id }}/producao/concluir",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_32",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — Confirmar entrega",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/pedidos/{{ _.pedido_id }}/entrega",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_33",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — Reembolso integral externo",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/pedidos/{{ _.pedido_id }}/reembolso",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {}
+    },
+    {
+      "_id": "req_loja3d_34",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — expedir",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/pedidos/{{ _.pedido_id }}/expedicao",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"rastreamento\": \"AA123456789BR\"\n}"
+      }
+    },
+    {
+      "_id": "req_loja3d_35",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Webhook — requer assinatura válida",
+      "method": "POST",
+      "url": "{{ _.base_url }}/webhooks/mercadopago?data.id={{ _.webhook_data_id }}",
+      "headers": [
+        {
+          "name": "x-request-id",
+          "value": "{{ _.webhook_request_id }}"
+        },
+        {
+          "name": "x-signature",
+          "value": "{{ _.webhook_signature }}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{}"
+      }
+    }
+  ]
+}

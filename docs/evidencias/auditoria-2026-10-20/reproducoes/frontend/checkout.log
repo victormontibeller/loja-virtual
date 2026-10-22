@@ -1,0 +1,26 @@
+
+> loja-virtual-web@0.0.0 test
+> ng test --watch=false --include=src/app/features/checkout/checkout.spec.ts
+
+❯ Building...
+✔ Building...
+Initial chunk files                    | Names                               |  Raw size
+spec-app-features-checkout-checkout.js | spec-app-features-checkout-checkout |  66.09 kB | 
+styles.css                             | styles                              |  13.52 kB | 
+chunk-RSTWSNOR.js                      | -                                   |   4.75 kB | 
+init-testbed.js                        | init-testbed                        |   1.21 kB | 
+vitest-mock-patch.js                   | vitest-mock-patch                   | 974 bytes | 
+
+                                       | Initial total                       |  86.55 kB
+
+Application bundle generation complete. [4.328 seconds] - 2026-10-20T19:23:44.094Z
+
+
+ RUN  v4.1.11 /private/tmp/loja3d-audit-frontend
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  16:23:44
+   Duration  2.41s (transform 136ms, setup 428ms, import 279ms, tests 340ms, environment 1.03s)
+

@@ -1,0 +1,544 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-05-28T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:collection",
+  "resources": [
+    {
+      "_id": "wrk_loja_virtual_api",
+      "_type": "workspace",
+      "name": "Loja Virtual API",
+      "description": "Coleção para testar a API da Loja Virtual no Insomnia"
+    },
+    {
+      "_id": "env_loja_virtual_base",
+      "_type": "environment",
+      "parentId": "wrk_loja_virtual_api",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:8080/api",
+        "token": "",
+        "username": "user.insomnia",
+        "password": "123456",
+        "cliente_id": 1,
+        "endereco_id": 1,
+        "familia_id": 1,
+        "produto_id": 1,
+        "pedido_id": 1,
+        "cliente_nome": "João da Silva",
+        "cliente_cpf": "11144477735",
+        "cliente_email": "joao.insomnia@example.com",
+        "cliente_telefone": "11999999999"
+      }
+    },
+    {
+      "_id": "grp_auth",
+      "_type": "request_group",
+      "parentId": "wrk_loja_virtual_api",
+      "name": "01 - Auth",
+      "description": "Registro e login"
+    },
+    {
+      "_id": "grp_clientes",
+      "_type": "request_group",
+      "parentId": "wrk_loja_virtual_api",
+      "name": "02 - Clientes",
+      "description": "CRUD de clientes"
+    },
+    {
+      "_id": "grp_enderecos",
+      "_type": "request_group",
+      "parentId": "wrk_loja_virtual_api",
+      "name": "03 - Endereços",
+      "description": "CRUD de endereços"
+    },
+    {
+      "_id": "grp_familias",
+      "_type": "request_group",
+      "parentId": "wrk_loja_virtual_api",
+      "name": "04 - Famílias",
+      "description": "CRUD de famílias"
+    },
+    {
+      "_id": "grp_produtos",
+      "_type": "request_group",
+      "parentId": "wrk_loja_virtual_api",
+      "name": "05 - Produtos",
+      "description": "CRUD de produtos"
+    },
+    {
+      "_id": "grp_pedidos",
+      "_type": "request_group",
+      "parentId": "wrk_loja_virtual_api",
+      "name": "06 - Pedidos",
+      "description": "Fluxo de pedidos"
+    },
+    {
+      "_id": "grp_pagamentos",
+      "_type": "request_group",
+      "parentId": "wrk_loja_virtual_api",
+      "name": "07 - Pagamentos",
+      "description": "Fluxo de pagamentos"
+    },
+    {
+      "_id": "req_auth_register",
+      "_type": "request",
+      "parentId": "grp_auth",
+      "name": "Register USER",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/register",
+      "description": "Cria um usuário USER. Se repetir o teste, altere username.",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"username\": \"{{ _.username }}\",\n  \"password\": \"{{ _.password }}\",\n  \"clienteId\": null\n}"
+      }
+    },
+    {
+      "_id": "req_auth_login",
+      "_type": "request",
+      "parentId": "grp_auth",
+      "name": "Login",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "description": "Use a resposta para copiar o accessToken para a variável token.",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"username\": \"{{ _.username }}\",\n  \"password\": \"{{ _.password }}\"\n}"
+      }
+    },
+    {
+      "_id": "req_clientes_create",
+      "_type": "request",
+      "parentId": "grp_clientes",
+      "name": "Criar cliente",
+      "method": "POST",
+      "url": "{{ _.base_url }}/clientes",
+      "description": "Requer JWT USER ou ADMIN.",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ _.token }}"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"{{ _.cliente_nome }}\",\n  \"cpfCnpj\": \"{{ _.cliente_cpf }}\",\n  \"email\": \"{{ _.cliente_email }}\",\n  \"telefone\": \"{{ _.cliente_telefone }}\",\n  \"dataNascimento\": \"1990-05-20\",\n  \"status\": \"ATIVO\"\n}"
+      }
+    },
+    {
+      "_id": "req_clientes_list",
+      "_type": "request",
+      "parentId": "grp_clientes",
+      "name": "Listar clientes",
+      "method": "GET",
+      "url": "{{ _.base_url }}/clientes?page=0&size=20&sort=nome,asc",
+      "description": "No código atual, GET está liberado sem autenticação."
+    },
+    {
+      "_id": "req_clientes_get_by_id",
+      "_type": "request",
+      "parentId": "grp_clientes",
+      "name": "Buscar cliente por ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/clientes/{{ _.cliente_id }}",
+      "description": "Atualize cliente_id com o valor retornado no create."
+    },
+    {
+      "_id": "req_clientes_update",
+      "_type": "request",
+      "parentId": "grp_clientes",
+      "name": "Atualizar cliente",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/clientes/{{ _.cliente_id }}",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ _.token }}"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"{{ _.cliente_nome }} Atualizado\",\n  \"cpfCnpj\": \"{{ _.cliente_cpf }}\",\n  \"email\": \"atualizado.{{ _.cliente_email }}\",\n  \"telefone\": \"11888888888\",\n  \"dataNascimento\": \"1990-05-20\",\n  \"status\": \"ATIVO\"\n}"
+      }
+    },
+    {
+      "_id": "req_clientes_delete",
+      "_type": "request",
+      "parentId": "grp_clientes",
+      "name": "Excluir cliente (ADMIN)",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/clientes/{{ _.cliente_id }}",
+      "description": "Requer token ADMIN. Com token USER, o esperado é 403.",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ _.token }}"
+        }
+      ]
+    },
+    {
+      "_id": "req_enderecos_create",
+      "_type": "request",
+      "parentId": "grp_enderecos",
+      "name": "Criar endereço",
+      "method": "POST",
+      "url": "{{ _.base_url }}/enderecos",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ _.token }}"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"logradouro\": \"Rua das Flores\",\n  \"numero\": \"123\",\n  \"complemento\": \"Apto 12\",\n  \"bairro\": \"Centro\",\n  \"cidade\": \"São Paulo\",\n  \"estado\": \"SP\",\n  \"cep\": \"01001-000\",\n  \"status\": \"ATIVO\",\n  \"tipo\": \"ENTREGA\",\n  \"clienteId\": {{ _.cliente_id }}\n}"
+      }
+    },
+    {
+      "_id": "req_enderecos_list",
+      "_type": "request",
+      "parentId": "grp_enderecos",
+      "name": "Listar endereços",
+      "method": "GET",
+      "url": "{{ _.base_url }}/enderecos?page=0&size=20&sort=logradouro,asc"
+    },
+    {
+      "_id": "req_enderecos_get_by_id",
+      "_type": "request",
+      "parentId": "grp_enderecos",
+      "name": "Buscar endereço por ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/enderecos/{{ _.endereco_id }}"
+    },
+    {
+      "_id": "req_enderecos_update",
+      "_type": "request",
+      "parentId": "grp_enderecos",
+      "name": "Atualizar endereço",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/enderecos/{{ _.endereco_id }}",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ _.token }}"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"logradouro\": \"Avenida Paulista\",\n  \"numero\": \"1000\",\n  \"complemento\": \"Conjunto 101\",\n  \"bairro\": \"Bela Vista\",\n  \"cidade\": \"São Paulo\",\n  \"estado\": \"SP\",\n  \"cep\": \"01310-100\",\n  \"status\": \"ATIVO\",\n  \"tipo\": \"ENTREGA\",\n  \"clienteId\": {{ _.cliente_id }}\n}"
+      }
+    },
+    {
+      "_id": "req_enderecos_delete",
+      "_type": "request",
+      "parentId": "grp_enderecos",
+      "name": "Excluir endereço (ADMIN)",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/enderecos/{{ _.endereco_id }}",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ _.token }}"
+        }
+      ]
+    },
+    {
+      "_id": "req_familias_create",
+      "_type": "request",
+      "parentId": "grp_familias",
+      "name": "Criar família",
+      "method": "POST",
+      "url": "{{ _.base_url }}/familias",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ _.token }}"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"codigo\": \"FAM-ELETRONICOS\",\n  \"descricao\": \"Família de eletrônicos\",\n  \"status\": \"ATIVO\",\n  \"paiId\": null\n}"
+      }
+    },
+    {
+      "_id": "req_familias_list",
+      "_type": "request",
+      "parentId": "grp_familias",
+      "name": "Listar famílias",
+      "method": "GET",
+      "url": "{{ _.base_url }}/familias?page=0&size=20&sort=descricao,asc"
+    },
+    {
+      "_id": "req_familias_get_by_id",
+      "_type": "request",
+      "parentId": "grp_familias",
+      "name": "Buscar família por ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/familias/{{ _.familia_id }}"
+    },
+    {
+      "_id": "req_familias_update",
+      "_type": "request",
+      "parentId": "grp_familias",
+      "name": "Atualizar família",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/familias/{{ _.familia_id }}",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ _.token }}"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"codigo\": \"FAM-ELETRONICOS\",\n  \"descricao\": \"Família de eletrônicos atualizada\",\n  \"status\": \"ATIVO\",\n  \"paiId\": null\n}"
+      }
+    },
+    {
+      "_id": "req_familias_delete",
+      "_type": "request",
+      "parentId": "grp_familias",
+      "name": "Excluir família (ADMIN)",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/familias/{{ _.familia_id }}",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ _.token }}"
+        }
+      ]
+    },
+    {
+      "_id": "req_produtos_create",
+      "_type": "request",
+      "parentId": "grp_produtos",
+      "name": "Criar produto",
+      "method": "POST",
+      "url": "{{ _.base_url }}/produtos",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ _.token }}"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"codigo\": \"PROD-HEADSET-01\",\n  \"descricao\": \"Headset gamer com fio\",\n  \"preco\": 199.90,\n  \"status\": \"ATIVO\",\n  \"familiaId\": {{ _.familia_id }}\n}"
+      }
+    },
+    {
+      "_id": "req_produtos_list",
+      "_type": "request",
+      "parentId": "grp_produtos",
+      "name": "Listar produtos",
+      "method": "GET",
+      "url": "{{ _.base_url }}/produtos?page=0&size=20&sort=descricao,asc"
+    },
+    {
+      "_id": "req_produtos_get_by_id",
+      "_type": "request",
+      "parentId": "grp_produtos",
+      "name": "Buscar produto por ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/produtos/{{ _.produto_id }}"
+    },
+    {
+      "_id": "req_produtos_update",
+      "_type": "request",
+      "parentId": "grp_produtos",
+      "name": "Atualizar produto",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/produtos/{{ _.produto_id }}",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ _.token }}"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"codigo\": \"PROD-HEADSET-01\",\n  \"descricao\": \"Headset gamer sem fio\",\n  \"preco\": 249.90,\n  \"status\": \"ATIVO\",\n  \"familiaId\": {{ _.familia_id }}\n}"
+      }
+    },
+    {
+      "_id": "req_produtos_delete",
+      "_type": "request",
+      "parentId": "grp_produtos",
+      "name": "Excluir produto (ADMIN)",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/produtos/{{ _.produto_id }}",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ _.token }}"
+        }
+      ]
+    },
+    {
+      "_id": "req_pedidos_create",
+      "_type": "request",
+      "parentId": "grp_pedidos",
+      "name": "Criar pedido",
+      "method": "POST",
+      "url": "{{ _.base_url }}/pedidos",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ _.token }}"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"clienteId\": {{ _.cliente_id }},\n  \"enderecoEntregaId\": {{ _.endereco_id }},\n  \"itens\": [\n    {\n      \"produtoId\": {{ _.produto_id }},\n      \"quantidade\": 2\n    }\n  ],\n  \"observacao\": \"Entregar em horário comercial\"\n}"
+      }
+    },
+    {
+      "_id": "req_pedidos_list",
+      "_type": "request",
+      "parentId": "grp_pedidos",
+      "name": "Listar pedidos",
+      "method": "GET",
+      "url": "{{ _.base_url }}/pedidos?page=0&size=20&sort=dataPedido,desc"
+    },
+    {
+      "_id": "req_pedidos_get_by_id",
+      "_type": "request",
+      "parentId": "grp_pedidos",
+      "name": "Buscar pedido por ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/pedidos/{{ _.pedido_id }}"
+    },
+    {
+      "_id": "req_pedidos_get_by_cliente",
+      "_type": "request",
+      "parentId": "grp_pedidos",
+      "name": "Buscar pedidos por cliente",
+      "method": "GET",
+      "url": "{{ _.base_url }}/pedidos/cliente/{{ _.cliente_id }}"
+    },
+    {
+      "_id": "req_pedidos_update_status_confirmado",
+      "_type": "request",
+      "parentId": "grp_pedidos",
+      "name": "Atualizar status para CONFIRMADO",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/pedidos/{{ _.pedido_id }}/status?status=CONFIRMADO",
+      "description": "Use este request em pedidos PENDENTE sem pagamento, ou deixe o pagamento confirmar automaticamente.",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ _.token }}"
+        }
+      ]
+    },
+    {
+      "_id": "req_pedidos_cancelar",
+      "_type": "request",
+      "parentId": "grp_pedidos",
+      "name": "Cancelar pedido",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/pedidos/{{ _.pedido_id }}/cancelar",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ _.token }}"
+        }
+      ]
+    },
+    {
+      "_id": "req_pagamentos_create",
+      "_type": "request",
+      "parentId": "grp_pagamentos",
+      "name": "Registrar pagamento",
+      "method": "POST",
+      "url": "{{ _.base_url }}/pagamentos",
+      "description": "Ao registrar, o pedido passa para CONFIRMADO automaticamente.",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ _.token }}"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"pedidoId\": {{ _.pedido_id }},\n  \"formaPagamento\": \"PIX\"\n}"
+      }
+    },
+    {
+      "_id": "req_pagamentos_get_by_pedido",
+      "_type": "request",
+      "parentId": "grp_pagamentos",
+      "name": "Buscar pagamento por pedido",
+      "method": "GET",
+      "url": "{{ _.base_url }}/pagamentos/pedido/{{ _.pedido_id }}"
+    },
+    {
+      "_id": "req_pagamentos_estornar",
+      "_type": "request",
+      "parentId": "grp_pagamentos",
+      "name": "Estornar pagamento",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/pagamentos/pedido/{{ _.pedido_id }}/estornar",
+      "description": "Ao estornar, o pedido passa para CANCELADO automaticamente.",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ _.token }}"
+        }
+      ]
+    }
+  ]
+}
+

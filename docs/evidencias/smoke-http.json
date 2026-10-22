@@ -1,0 +1,29 @@
+{
+  "/produtos": {
+    "status": 200,
+    "produtos": 3
+  },
+  "/integracoes/status": {
+    "status": 200,
+    "body": {
+      "pagamentoConfigurado": false,
+      "freteConfigurado": false,
+      "ambienteTeste": false
+    }
+  },
+  "/v3/api-docs": {
+    "status": 200,
+    "rotas": 30
+  },
+  "/me": {
+    "status": 401,
+    "body": {
+      "timestamp": "2026-10-10T01:35:12.596555Z",
+      "status": 401,
+      "error": "Unauthorized",
+      "code": "NAO_AUTENTICADO",
+      "message": "Autenticação necessária.",
+      "path": "uri=/api/me"
+    }
+  }
+}
