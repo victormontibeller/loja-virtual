@@ -13,7 +13,12 @@ Não iniciar duas instâncias sobre as mesmas portas. O caminho `/private/tmp/lo
 
 ### Compose ou PostgreSQL externo
 
+Copie `.env.example` para `.env` e preencha `DB_USERNAME` e `DB_PASSWORD` com as credenciais locais. O Compose lê `.env` automaticamente; o Maven exige que as variáveis sejam exportadas:
+
 ```sh
+set -a
+. ./.env
+set +a
 docker compose up -d postgres
 DEMO_SEED=true ./mvnw spring-boot:run
 ```
@@ -27,7 +32,7 @@ npm ci
 npm start
 ```
 
-Para instância externa, definir `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`. Para instalação inicial, usar banco vazio dedicado; não aplicar baseline ou converter automaticamente o antigo CRUD. O Compose fixa PostgreSQL 18.3 e expõe a porta somente no loopback. É uma alternativa à instância local, não deve rodar simultaneamente na mesma porta. Os padrões locais são usuário/senha `postgres`/`postgres`. Em volumes Compose já inicializados, mudar essas variáveis não altera usuários ou senhas existentes; preservar o volume e migrar explicitamente antes de reutilizá-lo.
+Para instância externa, definir `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`. Para instalação inicial, usar banco vazio dedicado; não aplicar baseline ou converter automaticamente o antigo CRUD. O Compose fixa PostgreSQL 18.3 e expõe a porta somente no loopback. É uma alternativa à instância local, não deve rodar simultaneamente na mesma porta. Usuário e senha não têm valores padrão versionados; o Compose recusa iniciar sem as variáveis obrigatórias. Em volumes Compose já inicializados, mudar essas variáveis não altera usuários ou senhas existentes; preservar o volume e migrar explicitamente antes de reutilizá-lo.
 
 ### macOS sem Docker
 
@@ -40,7 +45,7 @@ bash scripts/dev-local.sh frontend
 
 O script usa PostgreSQL em `/usr/local/opt/postgresql@18/bin`, Java em `$HOME/Library/Java/JavaVirtualMachines/ms-21.0.9/Contents/Home` e Node em `var/tools/node-v24.21.0-darwin-x64/bin`. Esses caminhos são específicos desta máquina. Ajustar `LOJA_PG_BIN`, `LOJA_JAVA_HOME` e `LOJA_NODE_BIN` para instalações equivalentes; não alterar runtimes globais.
 
-O script conecta à instância PostgreSQL 18 do Schools em `127.0.0.1:5432`, com usuário/senha locais `postgres`/`postgres`, mantendo o banco `loja_3d_dev` separado de `schools_db`. Inicie o serviço com `brew services start postgresql@18` quando necessário. O script não inicializa nem encerra clusters compartilhados. `DB_HOST`, `DB_PORT`, `DB_USERNAME` e `DB_PASSWORD` permitem sobrescrever a conexão; `DB_URL` explícita no backend usa diretamente o banco informado.
+O script conecta à instância PostgreSQL 18 do Schools em `127.0.0.1:5432`, com credenciais do `.env` local (ignorado pelo Git) ou do ambiente, mantendo o banco `loja_3d_dev` separado de `schools_db`. Inicie o serviço com `brew services start postgresql@18` quando necessário. O script não inicializa nem encerra clusters compartilhados. As variáveis já definidas no ambiente têm prioridade sobre o `.env`; usuário e senha são obrigatórios. `DB_HOST`, `DB_PORT`, `DB_USERNAME` e `DB_PASSWORD` permitem sobrescrever a conexão; `DB_URL` explícita no backend usa diretamente o banco informado.
 
 O cluster anterior em `var/postgres-local` e seu arquivo de senha são preservados e ignorados pelo Git. Se o banco de destino ainda não existir e houver esse cluster antigo, o script exige transferência por dump/restore antes de continuar. Nunca copiar arquivos físicos com o PostgreSQL em execução; usar backup lógico.
 

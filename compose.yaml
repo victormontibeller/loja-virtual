@@ -3,14 +3,14 @@ services:
     image: postgres:18.3
     environment:
       POSTGRES_DB: loja_3d_dev
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_USER: ${DB_USERNAME:?Defina DB_USERNAME no ambiente ou no .env local}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no ambiente ou no .env local}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - loja_3d_pg:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d loja_3d_dev"]
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 5s
       timeout: 3s
       retries: 10

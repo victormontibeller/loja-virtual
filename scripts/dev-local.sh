@@ -3,12 +3,29 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PG_BIN="${LOJA_PG_BIN:-/usr/local/opt/postgresql@18/bin}"
-DB_HOST="${DB_HOST:-127.0.0.1}"
-DB_PORT="${DB_PORT:-5432}"
-DB_USERNAME="${DB_USERNAME:-postgres}"
-DB_PASSWORD="${DB_PASSWORD:-postgres}"
 NODE_BIN="${LOJA_NODE_BIN:-$ROOT/var/tools/node-v24.21.0-darwin-x64/bin}"
 JAVA_LOCAL="${LOJA_JAVA_HOME:-$HOME/Library/Java/JavaVirtualMachines/ms-21.0.9/Contents/Home}"
+
+load_database_config() {
+  local key assignment
+  local -a overrides=()
+  for key in DB_HOST DB_PORT DB_URL DB_USERNAME DB_PASSWORD; do
+    if declare -p "$key" >/dev/null 2>&1; then
+      overrides+=("$key=${!key}")
+    fi
+  done
+  if [[ -f "$ROOT/.env" ]]; then
+    # Arquivo local confiável, ignorado pelo Git; usar sintaxe de shell.
+    source "$ROOT/.env"
+  fi
+  if [[ ${#overrides[@]} -gt 0 ]]; then
+    for assignment in "${overrides[@]}"; do export "$assignment"; done
+  fi
+  DB_HOST="${DB_HOST:-127.0.0.1}"
+  DB_PORT="${DB_PORT:-5432}"
+  : "${DB_USERNAME:?Defina DB_USERNAME no ambiente ou no .env local}"
+  : "${DB_PASSWORD:?Defina DB_PASSWORD no ambiente ou no .env local}"
+}
 
 database() {
   local pg_version exists
@@ -34,9 +51,11 @@ database() {
 
 case "${1:-}" in
   banco)
+    load_database_config
     database
     ;;
   backend)
+    load_database_config
     if [[ -z "${DB_URL:-}" ]]; then database; fi
     export JAVA_HOME="$JAVA_LOCAL"
     export PATH="$JAVA_HOME/bin:$PATH"

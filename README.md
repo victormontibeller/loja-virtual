@@ -6,7 +6,12 @@ Loja de peças de impressão 3D a pronta entrega e sob encomenda. Backend Java 2
 
 Com Java 21 e Node 24 disponíveis, use o PostgreSQL 18 local já existente ou, alternativamente, o Compose (não execute ambos na porta 5432):
 
+Copie `.env.example` para `.env` e preencha as credenciais locais. O `.env` é ignorado pelo Git. Antes de iniciar diretamente pelo Maven, carregue as variáveis:
+
 ```sh
+set -a
+. ./.env
+set +a
 docker compose up -d postgres
 DEMO_SEED=true ./mvnw spring-boot:run
 ```
@@ -22,9 +27,9 @@ npm start
 
 Loja: [localhost:4200](http://localhost:4200) · API: `http://localhost:8080/api` · [Swagger](http://localhost:8080/api/swagger-ui.html).
 
-O Compose usa banco `loja_3d_dev`, porta 5432 e usuário/senha locais `postgres`/`postgres`. Para PostgreSQL externo, configurar `DB_URL/DB_USERNAME/DB_PASSWORD`. A instalação inicial exige banco vazio dedicado; Flyway nunca apaga ou converte automaticamente o banco antigo.
+O Compose usa banco `loja_3d_dev`, porta 5432 e credenciais obrigatórias em `DB_USERNAME`/`DB_PASSWORD`. Para PostgreSQL externo, configurar `DB_URL/DB_USERNAME/DB_PASSWORD`. A instalação inicial exige banco vazio dedicado; Flyway nunca apaga ou converte automaticamente o banco antigo.
 
-Neste Mac, a alternativa sem Docker é `bash scripts/dev-local.sh backend` e, em outro terminal, `bash scripts/dev-local.sh frontend`. Ela usa a mesma instância do Schools em `127.0.0.1:5432`, com usuário/senha `postgres`/`postgres` e banco separado `loja_3d_dev`; caminhos de runtime e operação estão no [guia de operação](docs/09_OPERACAO.md).
+Neste Mac, a alternativa sem Docker é `bash scripts/dev-local.sh backend` e, em outro terminal, `bash scripts/dev-local.sh frontend`. Ela usa a mesma instância do Schools em `127.0.0.1:5432`, com credenciais carregadas do `.env` local ou do ambiente e banco separado `loja_3d_dev`; caminhos de runtime e operação estão no [guia de operação](docs/09_OPERACAO.md).
 
 ## Documentação e validação
 

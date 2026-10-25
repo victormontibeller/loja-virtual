@@ -7,17 +7,20 @@ Usar Java 21, Node 24 e PostgreSQL 18. Bancos de teste são exclusivos, sem dado
 Exemplo com o Compose local, executado na raiz do backend:
 
 ```sh
+set -a
+. ./.env
+set +a
 docker compose up -d postgres
 # Criar uma vez; se já existir, não remover nem recriar automaticamente.
-docker compose exec postgres createdb -U postgres loja_3d_test
+docker compose exec postgres createdb -U "$DB_USERNAME" loja_3d_test
 export TEST_DB_URL=jdbc:postgresql://127.0.0.1:5432/loja_3d_test
-export TEST_DB_USERNAME=postgres
-export TEST_DB_PASSWORD=postgres
+export TEST_DB_USERNAME="$DB_USERNAME"
+export TEST_DB_PASSWORD="$DB_PASSWORD"
 ./mvnw test
 ./mvnw clean package
 ```
 
-`postgres` é apenas a senha padrão local; usar o valor configurado se diferente. O perfil test usa porta 5432, banco `loja_3d_test` e usuário `postgres`, mas exige senha em `TEST_DB_PASSWORD`.
+Preencha o `.env` local a partir de `.env.example` antes desses comandos. O perfil test usa porta 5432 e banco `loja_3d_test`; usuário e senha devem ser informados por `TEST_DB_USERNAME` e `TEST_DB_PASSWORD`.
 
 A instância local compartilhada com Schools usa a mesma conexão do Compose acima; não iniciar os dois servidores na mesma porta. Criar um banco de teste separado e exportar as mesmas variáveis. O script cria somente `loja_3d_dev`; não cria banco de testes.
 
