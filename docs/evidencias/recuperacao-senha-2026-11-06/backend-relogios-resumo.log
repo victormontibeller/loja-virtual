@@ -1,0 +1,6 @@
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.90 s -- in com.loja.virtual.RecuperacaoSenhaTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.661 s -- in com.loja.virtual.EmailFilaTest
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  39.579 s
+[INFO] Finished at: 2026-11-06T00:53:49-03:00

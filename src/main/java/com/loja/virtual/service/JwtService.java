@@ -31,6 +31,7 @@ public class JwtService {
   public String generateToken(Usuario usuario) {
     Map<String, Object> claims = new HashMap<>();
     claims.put("role", usuario.getRole().name());
+    claims.put("sv", usuario.getVersaoSessao());
     return buildToken(claims, usuario.getUsername());
   }
 
@@ -49,8 +50,12 @@ public class JwtService {
   }
 
   public boolean isTokenValid(String token, Usuario usuario) {
-    final String username = extractUsername(token);
-    return username.equals(usuario.getUsername()) && !isTokenExpired(token);
+    var claims = extractAllClaims(token);
+    Object version = claims.get("sv");
+    long sessao = version == null ? 0 : version instanceof Number n ? n.longValue() : -1;
+    return usuario.getUsername().equals(claims.getSubject())
+        && claims.getExpiration().after(new Date())
+        && sessao == usuario.getVersaoSessao();
   }
 
   public boolean isTokenExpired(String token) {

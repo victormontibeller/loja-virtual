@@ -1,0 +1,63 @@
+{
+  "data": "2026-11-06",
+  "base": "9410132886ecbd3fa65dee127eb9b0e909cae7a6",
+  "branch": "codex/loja-3d-backend",
+  "estado": "alterações locais, sem commit ou publicação",
+  "ambiente": {
+    "sistema": "macOS",
+    "java": "21.0.9",
+    "postgresql": "18.4",
+    "node": "24.21.0",
+    "angular": "21.2.25",
+    "bancoTestes": "loja_reset_test",
+    "bancoE2e": "loja_reset_e2e",
+    "portaPostgresql": 55436,
+    "portaApiE2e": 8082,
+    "portaFrontendE2e": 4201
+  },
+  "backend": {
+    "comando": "./mvnw -o -Dloja.openapi-export=docs/openapi.json package",
+    "configuracao": "JAVA_HOME aponta Java21; TEST_DB_* configurado para cluster temporário exclusivo",
+    "testes": 112,
+    "falhas": 0,
+    "erros": 0,
+    "pulados": 0,
+    "build": "aprovado",
+    "jar": "target/loja-virtual-0.0.1-SNAPSHOT.jar",
+    "sha256": "d555895b2fcb6f5f159ef5a75d1923fadf9907aa12b64cb5fbf14b9ee8bc0906",
+    "semFixturesNoJar": true,
+    "migracaoV6NoJar": true,
+    "log": "backend-package-resumo.log"
+  },
+  "revalidacaoRelogios": {
+    "comando": "./mvnw -o -Dtest=RecuperacaoSenhaTest,EmailFilaTest test",
+    "testes": 20,
+    "falhas": 0,
+    "log": "backend-relogios-resumo.log"
+  },
+  "frontend": {
+    "unitarios": 67,
+    "build": "aprovado",
+    "navegador": 26,
+    "projetos": [
+      "desktop",
+      "mobile"
+    ],
+    "fonteComparada": 61,
+    "diferencas": 0,
+    "evidencia": "evidencias-frontend.json"
+  },
+  "inspecaoVisual": [
+    "recuperacao-desktop",
+    "recuperacao-mobile",
+    "redefinicao-desktop",
+    "redefinicao-mobile"
+  ],
+  "servicosTemporarios": "API, frontend e PostgreSQL exclusivos encerrados ao terminar; dados de teste preservados",
+  "limitacoes": [
+    "Sem domínio ou credenciais Resend reais; sem envio externo.",
+    "Resend validado com HTTP local controlado; novas chamadas de recuperação do Playwright usam respostas controladas.",
+    "Frontend validado em cópia temporária com lockfile offline devido a dependências dataless do OneDrive; fontes comparadas byte a byte.",
+    "Sem homologação de DNS, entrega em caixa postal, HTTPS público, Docker, Linux/Hermes ou publicação."
+  ]
+}

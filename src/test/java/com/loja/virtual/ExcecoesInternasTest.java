@@ -1,7 +1,9 @@
 package com.loja.virtual;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -63,16 +65,18 @@ class ExcecoesInternasTest {
   }
 
   @Test
-  void usuarioRemovidoAposAutenticacaoRetorna401() throws Exception {
+  void usuarioAusenteDuranteAutenticacaoRetorna401SemReleitura() throws Exception {
     var usuarios = mock(UsuarioRepository.class);
-    when(usuarios.findByUsername("user@example.test")).thenReturn(Optional.empty());
+    var authentication = mock(AuthenticationManager.class);
+    when(authentication.authenticate(any()))
+        .thenThrow(new BadCredentialsException("Credenciais inválidas."));
     var auth =
         new AuthService(
             usuarios,
             mock(ClienteRepository.class),
             mock(PasswordEncoder.class),
             mock(JwtService.class),
-            mock(AuthenticationManager.class));
+            authentication);
     assertThatThrownBy(() -> auth.login(new LoginDTO("user@example.test", "senha-valida")))
         .isInstanceOf(BadCredentialsException.class);
     var mvc =
@@ -82,6 +86,7 @@ class ExcecoesInternasTest {
     mvc.perform(get("/login-removido"))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.code").value("NAO_AUTENTICADO"));
+    verifyNoInteractions(usuarios);
   }
 
   @Test

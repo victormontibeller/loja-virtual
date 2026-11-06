@@ -1,0 +1,60 @@
+{
+  "frontend": "/Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual-web",
+  "validationCopy": "/private/tmp/loja3d-password-validation",
+  "node": "24.21.0",
+  "angular": "21.2.25",
+  "sourceComparison": {
+    "files": 61,
+    "differences": []
+  },
+  "changedFiles": {
+    "src/app/app.routes.ts": "ab065ed05a449357d8d3a61797167317cc94e6c4258e402ad74d5a1ec3fd6f56",
+    "src/app/features/conta/conta.ts": "3cd732c4f96ed8ed4eb9894086537ae672d314805fd276a34dd8748228c65d93",
+    "src/app/store/api.ts": "9f36d540e207e4e373f6c437d6e0de953007a0bce569229d7c7502fa6cfd1824",
+    "src/app/store/api.spec.ts": "90be56e1e3d984bf8c1d5327491b0f622af0252508f9443d53e7e2a9c79f948e",
+    "src/app/store/models.ts": "dd74d9e37fd2aa5f2db785ad8b07900be8cbf1d7f2b23953d36d7fa2f447af73",
+    "e2e/recuperacao-senha.spec.ts": "2c3fb66c3ad1a4737fb39cb4398deecb80208dfdc001ffceb89b80140802d4bb",
+    "src/app/features/conta/recuperacao-senha.spec.ts": "ce0c7917816458716b2d24d807287f9dd10ff02302b00caa152c240009b9e7da",
+    "src/app/features/conta/recuperacao-senha.ts": "512695cf9907fa4521d4184f3a23c8d990dbeb130fd523e29e584304f6560d9f",
+    "src/app/features/conta/redefinicao-senha.ts": "dfa3d7583b9b950ea76a839e517c551c09b1083dc052a3f03848e2cc6ee448c1",
+    "src/app/app.html": "a2e75ca6fb1549a922ca0015145b20c68869e2f17cca914c0be0dd3da66b5e9f",
+    "src/app/app.spec.ts": "15c6320aff80e7df7ca18ff6b9431e8e61c177b216b16d286a618e500c565680"
+  },
+  "unit": {
+    "passed": 67,
+    "testFiles": 10,
+    "log": "frontend-unit.log"
+  },
+  "build": {
+    "passed": true,
+    "log": "frontend-build.log"
+  },
+  "playwright": {
+    "passed": 26,
+    "browser": "Chrome",
+    "projects": [
+      "desktop",
+      "mobile"
+    ],
+    "log": "frontend-playwright.log"
+  },
+  "screenshots": [
+    "recuperacao-desktop.png",
+    "recuperacao-mobile.png",
+    "redefinicao-desktop.png",
+    "redefinicao-mobile.png"
+  ],
+  "notes": [
+    "Dependências exatas instaladas offline em cópia temporária devido a arquivos dataless do OneDrive.",
+    "Unitários, build e E2E finais usam fonte idêntica ao frontend real.",
+    "Novas chamadas de recuperação são interceptadas em Playwright; backend real só E2eApplication isolado. Sem envio real de e-mail.",
+    "Build e navegador exigiram execução fora do sandbox; nenhuma configuração de produto alterada para contornar falhas do ambiente.",
+    "Frontend não possui repositório Git; alterações existentes preservadas por comparação de preimages."
+  ],
+  "commands": {
+    "unit": "NG_BUILD_MAX_WORKERS=2 \"$NODE24\" node_modules/@angular/cli/bin/ng.js test --watch=false",
+    "build": "NG_BUILD_MAX_WORKERS=2 \"$NODE24\" node_modules/@angular/cli/bin/ng.js build",
+    "playwright": "NG_BUILD_MAX_WORKERS=2 E2E_CHROME=1 \"$NODE24\" node_modules/@playwright/test/cli.js test",
+    "webServer": "\"$NODE24\" node_modules/@angular/cli/bin/ng.js serve --configuration e2e --port 4201 --host 127.0.0.1"
+  }
+}

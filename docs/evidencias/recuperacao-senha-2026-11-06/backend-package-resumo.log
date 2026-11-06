@@ -1,0 +1,27 @@
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.914 s -- in com.loja.virtual.SenhaBcryptTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.603 s -- in com.loja.virtual.ResendEmailGatewayTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 23.15 s -- in com.loja.virtual.RecuperacaoSenhaTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.769 s -- in com.loja.virtual.ExcecoesContratoTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.192 s -- in com.loja.virtual.CheckoutRetomadaTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.724 s -- in com.loja.virtual.LojaFluxosTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.345 s -- in com.loja.virtual.CatalogoConcorrenciaTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in com.loja.virtual.EmailCriptografiaTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.823 s -- in com.loja.virtual.EmailFilaTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.822 s -- in com.loja.virtual.RecuperacaoMigrationTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.336 s -- in com.loja.virtual.IdentidadeRegressaoTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in com.loja.virtual.JwtRevogacaoTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.324 s -- in com.loja.virtual.ListagensQueryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.425 s -- in com.loja.virtual.ExcecoesInternasTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.507 s -- in com.loja.virtual.OpenApiContratoTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.167 s -- in com.loja.virtual.ValidacaoContratoTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.925 s -- in com.loja.virtual.MediaServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.10 s -- in com.loja.virtual.GatewaysTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.594 s -- in com.loja.virtual.AgendadoresTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.220 s -- in com.loja.virtual.LojaVirtualApplicationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.874 s -- in com.loja.virtual.CpfMigrationTest
+[INFO] Tests run: 112, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Building jar: /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual/target/loja-virtual-0.0.1-SNAPSHOT.jar
+[INFO] Replacing main artifact /Users/mac/Library/CloudStorage/OneDrive-Personal/Projetos/loja-virtual/target/loja-virtual-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:38 min
+[INFO] Finished at: 2026-11-06T00:51:39-03:00

@@ -30,6 +30,7 @@ public class OpenApiConfig {
           "403", "Acesso negado",
           "404", "Recurso não encontrado",
           "409", "Conflito de estado ou integridade",
+          "429", "Limite de solicitações excedido",
           "500", "Erro interno",
           "503", "Integração indisponível");
 

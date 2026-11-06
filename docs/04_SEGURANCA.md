@@ -7,6 +7,7 @@ O cadastro público cria usuário `USER` e cliente próprio na mesma transação
 | Superfície | Controle |
 | --- | --- |
 | Catálogo público | Somente produtos/famílias ativos |
+| Recuperação de senha | Solicitação pública neutra; redefinição exige token de uso único e limites de solicitações |
 | `/me` e `/me/**` | Autenticação e propriedade no service |
 | Cotação e checkout | Cliente autenticado, endereço próprio e preços oficiais |
 | `/admin/**` | ADMIN no filtro HTTP e no service |
@@ -17,6 +18,20 @@ Autenticação é stateless com Bearer JWT e BCrypt para senhas. O frontend arma
 Cadastro exige 10–72 caracteres e, por limite do BCrypt, no máximo 72 bytes UTF-8. Login aplica o mesmo teto em bytes; bootstrap administrativo exige mínimo de 12 caracteres. Caracteres acentuados e emojis podem ocupar mais de um byte. Nunca truncar, normalizar ou alterar senhas para caber no limite. A API responde `400 SENHA_INVALIDA` com texto fixo quando o teto é excedido, antes de chamar o encoder/autenticador.
 
 CSRF está desabilitado no modelo atual de Bearer sem cookie de autenticação; uma futura migração para cookies exige revisar esse desenho. CORS usa origens explícitas, configuradas por ambiente.
+
+## Recuperação de senha
+
+O destinatário é o email de login normalizado em `Usuario.username`, inclusive para ADMIN sem vínculo com cliente. Solicitar recuperação não altera senha, papel ou vínculo de cliente. A resposta `202` é neutra e não aguarda o Resend. Sem configuração, todos os emails recebem `503 RECUPERACAO_INDISPONIVEL`; falha de entrega posterior não muda a resposta nem revela existência da conta.
+
+O token tem 32 bytes aleatórios, representação Base64url e validade de 30 minutos. A recuperação guarda somente seu SHA-256, com usuário, expiração e versão de sessão. A fila mantém o payload de envio temporariamente cifrado com AES-GCM e chave própria; apaga esse conteúdo ao concluir ou expirar. Tokens, senhas, destinatários, payloads e respostas brutas do provedor não entram em logs.
+
+A troca trava usuário antes da recuperação e, na mesma transação, valida o token, grava BCrypt, consome a recuperação e incrementa a versão de sessão. Isso invalida todos os links anteriores e JWTs anteriores da conta. Pedir novo link preserva os anteriores até a primeira redefinição bem-sucedida, evitando que entregas fora de ordem inutilizem um link ainda válido. Tokens inválidos, expirados e já usados compartilham `400 RECUPERACAO_INVALIDA`.
+
+JWTs novos carregam a versão de sessão, comparada com o usuário a cada requisição. JWT legado sem a versão equivale a zero somente enquanto a conta permanecer na versão zero. O login emite claims a partir do próprio principal cuja senha foi autenticada, sem reler uma versão mais recente após uma recuperação concorrente. Um login concorrente pode receber um token já revogado e deve ser repetido com a nova senha.
+
+Limites persistidos permitem uma solicitação por minuto e cinco por hora por email, sempre com resposta neutra quando o limite do email é atingido. Por IP, solicitação permite vinte por hora e redefinição trinta por quinze minutos; excesso retorna `429 LIMITE_RECUPERACAO`. Usar o endereço remoto da conexão, sem aceitar `X-Forwarded-For` arbitrário. Esses controles limitam o fluxo de recuperação, sem bloquear a conta.
+
+Links são construídos somente com `FRONTEND_URL`, com HTTPS em produção, e token no fragmento. O frontend lê o token uma vez, remove o fragmento imediatamente e mantém o segredo apenas em memória. O token segue exclusivamente no corpo do POST de redefinição; não vai para query string nem storage. Após a troca não há login automático. Um `401` de chamada autenticada limpa apenas a sessão cujo token originou a chamada, preservando carrinho e tentativa de checkout e sem apagar um login mais recente.
 
 ## Entradas e erros
 

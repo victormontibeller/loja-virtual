@@ -1,0 +1,170 @@
+[
+  {
+    "name": "com.loja.virtual.AgendadoresTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.594"
+  },
+  {
+    "name": "com.loja.virtual.CatalogoConcorrenciaTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.345"
+  },
+  {
+    "name": "com.loja.virtual.CheckoutRetomadaTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.192"
+  },
+  {
+    "name": "com.loja.virtual.CpfMigrationTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "1.874"
+  },
+  {
+    "name": "com.loja.virtual.EmailCriptografiaTest",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.027"
+  },
+  {
+    "name": "com.loja.virtual.EmailFilaTest",
+    "tests": "9",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "2.661"
+  },
+  {
+    "name": "com.loja.virtual.ExcecoesContratoTest",
+    "tests": "7",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "3.769"
+  },
+  {
+    "name": "com.loja.virtual.ExcecoesInternasTest",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.425"
+  },
+  {
+    "name": "com.loja.virtual.GatewaysTest",
+    "tests": "6",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "12.1"
+  },
+  {
+    "name": "com.loja.virtual.IdentidadeRegressaoTest",
+    "tests": "8",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "1.336"
+  },
+  {
+    "name": "com.loja.virtual.JwtRevogacaoTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.023"
+  },
+  {
+    "name": "com.loja.virtual.ListagensQueryTest",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "1.324"
+  },
+  {
+    "name": "com.loja.virtual.LojaFluxosTest",
+    "tests": "19",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "3.724"
+  },
+  {
+    "name": "com.loja.virtual.LojaVirtualApplicationTests",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "2.22"
+  },
+  {
+    "name": "com.loja.virtual.MediaServiceTest",
+    "tests": "9",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "9.925"
+  },
+  {
+    "name": "com.loja.virtual.OpenApiContratoTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "3.507"
+  },
+  {
+    "name": "com.loja.virtual.RecuperacaoMigrationTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "2.822"
+  },
+  {
+    "name": "com.loja.virtual.RecuperacaoSenhaTest",
+    "tests": "11",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "21.901"
+  },
+  {
+    "name": "com.loja.virtual.ResendEmailGatewayTest",
+    "tests": "7",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "1.603"
+  },
+  {
+    "name": "com.loja.virtual.SenhaBcryptTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "3.914"
+  },
+  {
+    "name": "com.loja.virtual.ValidacaoContratoTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.167"
+  }
+]

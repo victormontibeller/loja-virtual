@@ -32,6 +32,9 @@ public class Usuario implements UserDetails {
   @Column(nullable = false)
   private Role role;
 
+  @Column(nullable = false)
+  private long versaoSessao;
+
   /**
    * Vínculo opcional com o Cliente. Usuários com ROLE_USER representam um cliente da loja. Usuários
    * com ROLE_ADMIN podem ter cliente = null.

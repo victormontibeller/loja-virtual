@@ -7,6 +7,8 @@ Todos os caminhos abaixo são relativos a `/api`. Controllers, DTOs e OpenAPI ge
 | Interface | Uso |
 | --- | --- |
 | `POST /auth/register`, `POST /auth/login` | Cadastro próprio e autenticação |
+| `POST /auth/recuperacao-senha` | Solicitar link de recuperação; resposta neutra `202` |
+| `POST /auth/redefinicao-senha` | Consumir token e definir nova senha; sucesso `204` |
 | `GET /familias` | Famílias ativas |
 | `GET /produtos?busca=&familiaId=&page=0&size=12` | Catálogo paginado |
 | `GET /produtos/{slug}` | Produto, imagens e SKUs |
@@ -34,6 +36,24 @@ Cadastro aceita nome, email e password; nunca `clienteId` ou role. Senha de cada
 Cotação recebe `enderecoId` e itens `{skuId, quantidade}`. A resposta fornece referência, subtotal, frete, total, prazo e validade. Checkout recebe `{cotacaoId, enderecoId, itens}` e cabeçalho `Idempotency-Key` de 16 a 100 caracteres alfanuméricos, `_` ou `-`. Repetição de mesma chave/conteúdo retorna a mesma compra; conteúdo divergente retorna 409.
 
 `PedidoView.reservaAtiva` é um booleano somente leitura, assim como `expiraEm`. Use ambos para apresentar a reserva: mostre a data somente com pagamento `PENDENTE`, `reservaAtiva=true`, expiração futura e sem cancelamento ou solicitação de cancelamento. A duração inicial vem da configuração do servidor; não fixe 30 minutos no cliente. Repetir o checkout mantém pedido, valores e expiração. `pagamento`, `producao` e `entrega` continuam sendo estados independentes.
+
+## Recuperação de senha
+
+Os dois endpoints são públicos e rejeitam campos desconhecidos. `POST /auth/recuperacao-senha` recebe `{"email":"comprador@example.test"}`. Com envio configurado, responde `202` com o mesmo corpo para contas existentes, inexistentes e solicitações limitadas por email:
+
+```json
+{"message":"Se houver uma conta com esse e-mail, você receberá as instruções para redefinir sua senha."}
+```
+
+O `202` confirma o processamento da solicitação, sem comprovar envio ou entrega na caixa postal. Configuração ausente retorna `503 RECUPERACAO_INDISPONIVEL` uniformemente. A fila trata indisponibilidade posterior do Resend sem expor seu conteúdo ao solicitante.
+
+`POST /auth/redefinicao-senha` recebe `{"token":"<token do link recebido>","password":"<nova senha>"}` e retorna `204` sem corpo. A nova senha exige mínimo de 10 caracteres para USER, 12 para ADMIN e máximo de 72 bytes UTF-8, sem normalização ou truncamento. A confirmação da senha pertence ao formulário, não ao contrato da API. Token inválido, expirado ou usado retorna `400 RECUPERACAO_INVALIDA`; validação da senha mantém os contratos de entrada existentes, inclusive `SENHA_INVALIDA` para excesso de bytes.
+
+O link dura 30 minutos e só permite uma redefinição. Após sucesso, todos os links e JWTs anteriores da conta ficam inválidos; o cliente deve autenticar novamente. A API não emite token de login na redefinição. O aviso de alteração de senha segue pela fila, sem incluir a senha.
+
+Solicitações são limitadas a uma por minuto e cinco por hora por email, sem diferença na resposta `202`. Limites por IP são vinte solicitações por hora e trinta redefinições por quinze minutos; excesso retorna `429 LIMITE_RECUPERACAO` no envelope comum. O backend considera o IP remoto da conexão, não cabeçalhos de encaminhamento arbitrários.
+
+O frontend recebe `/redefinir-senha#token=...`, retira o fragmento e conserva o token somente em memória. Reabrir o link é necessário após recarregar a tela. Não colocar esse token em query string, Bearer ou armazenamento persistente. A coleção Insomnia disponibiliza variáveis locais vazias para o token e a nova senha; não exportar seus valores.
 
 ## Edição administrativa com versão
 
@@ -73,7 +93,7 @@ Listas vazias retornam 200. Páginas usam:
 }
 ```
 
-O exemplo é ilustrativo; não é evidência de uma chamada executada. O campo `path` usa o prefixo `uri=` em todos os handlers atuais. Erros 400 representam entrada inválida; 401 ausência de autenticação válida; 403 acesso negado; 404 recurso não encontrado; 409 conflito de estado/integridade; 503 indisponibilidade de integração. A UI usa mensagens orientadas à ação sem refletir payload externo.
+O exemplo é ilustrativo; não é evidência de uma chamada executada. O campo `path` usa o prefixo `uri=` em todos os handlers atuais. Erros 400 representam entrada inválida; 401 ausência de autenticação válida; 403 acesso negado; 404 recurso não encontrado; 409 conflito de estado/integridade; 429 limite de solicitações; 503 indisponibilidade de integração. A UI usa mensagens orientadas à ação sem refletir payload externo.
 
 Em `400 VALIDACAO`, `message` reúne até oito mensagens literais das restrições dos DTOs, em PT-BR, sem duplicatas e em ordem alfabética. Exemplo: `O email é obrigatório.`. Valores rejeitados não aparecem na resposta. Mensagens interpoladas, chaves de tradução e erros sem uma restrição de DTO reconhecida conservam a resposta genérica. O limite de senha em bytes mantém prioridade e o código `SENHA_INVALIDA`. JSON inválido ou com campos desconhecidos continua retornando `JSON_INVALIDO`, sem refletir nomes ou valores enviados. O envelope e os tipos Angular permanecem iguais; consumidores devem exibir `message`, sem depender do texto para decidir o fluxo.
 

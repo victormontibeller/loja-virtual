@@ -11,7 +11,6 @@ import com.loja.virtual.validation.SenhaBcryptValidator;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.*;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,11 +48,11 @@ public class AuthService {
   public TokenDTO login(LoginDTO dto) {
     validarSenha(dto.password());
     String email = dto.email().strip().toLowerCase(Locale.ROOT);
-    authentication.authenticate(new UsernamePasswordAuthenticationToken(email, dto.password()));
-    return token(
-        users
-            .findByUsername(email)
-            .orElseThrow(() -> new BadCredentialsException("Credenciais inválidas.")));
+    var autenticado = authentication.authenticate(
+        new UsernamePasswordAuthenticationToken(email, dto.password()));
+    // A versão pertence ao mesmo principal cuja senha foi validada. Uma releitura aqui
+    // poderia emitir a versão nova depois de autenticar a senha anterior a um reset.
+    return token((Usuario) autenticado.getPrincipal());
   }
 
   private static void validarSenha(String senha) {

@@ -40,7 +40,7 @@ class OpenApiContratoTest {
     }
     for (var operation :
         List.of(paths.path("/checkouts").path("post"), paths.path("/produtos").path("get"))) {
-      for (var code : List.of("400", "401", "403", "404", "409", "500", "503")) {
+      for (var code : List.of("400", "401", "403", "404", "409", "429", "500", "503")) {
         assertThat(
                 operation.path("responses").path(code).path("content")
                     .path("application/json").path("schema").path("$ref").asText())
@@ -60,6 +60,16 @@ class OpenApiContratoTest {
     }
     assertThat(actual.path("status").asInt()).isEqualTo(401);
     var schemas = spec.path("components").path("schemas");
+    var solicitar = paths.path("/auth/recuperacao-senha").path("post");
+    var redefinir = paths.path("/auth/redefinicao-senha").path("post");
+    assertThat(solicitar.path("responses").has("202")).isTrue();
+    assertThat(redefinir.path("responses").has("204")).isTrue();
+    assertThat(solicitar.path("security").isMissingNode() || solicitar.path("security").isEmpty()).isTrue();
+    assertThat(redefinir.path("security").isMissingNode() || redefinir.path("security").isEmpty()).isTrue();
+    assertThat(schemas.path("RecuperacaoSenhaInput").path("properties").has("email")).isTrue();
+    assertThat(schemas.path("RedefinicaoSenhaInput").path("properties").has("token")).isTrue();
+    assertThat(schemas.path("RedefinicaoSenhaInput").path("properties").has("password")).isTrue();
+    assertThat(schemas.path("RecuperacaoSenhaView").path("properties").path("message").path("readOnly").asBoolean()).isTrue();
     for (var name : List.of("ProdutoView", "SkuView")) {
       assertThat(schemas.path(name).path("properties").path("versao").path("readOnly").asBoolean())
           .as("Versao de saida: %s", name).isTrue();

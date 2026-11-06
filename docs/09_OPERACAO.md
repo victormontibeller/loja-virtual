@@ -62,7 +62,10 @@ Ctrl+C encerra backend/frontend. `bash scripts/dev-local.sh parar-banco` recusa 
 | `JWT_EXPIRATION` | Duração em milissegundos; padrão 3600000 |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Bootstrap optativo; senha de 12–72 caracteres e no máximo 72 bytes UTF-8 |
 | `DEMO_SEED` | Catálogo demonstrativo idempotente; propriedade padrão false |
-| `FRONTEND_URL`, `CORS_ORIGINS` | URL pública e lista de origens autorizadas |
+| `FRONTEND_URL`, `CORS_ORIGINS` | URL pública e lista de origens autorizadas; link de recuperação exige HTTPS em produção |
+| `RESEND_API_KEY` | Chave do Resend para envio; somente no ambiente do backend |
+| `RESEND_FROM` | Remetente autorizado no domínio verificado do Resend, por exemplo `Loja 3D <acesso@seu-dominio>` |
+| `RECUPERACAO_EMAIL_CHAVE` | Chave AES de 32 bytes, representada por exatamente 64 caracteres hexadecimais, para payloads temporários da fila |
 | `MEDIA_DIR` | Diretório persistente de imagens; padrão `./var/media` |
 | `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `MP_RECEBEDOR_ID` | Credenciais, assinatura e recebedor Mercado Pago |
 | `MP_LIVE_MODE` | Padrão false; habilitar produção somente após homologação |
@@ -75,6 +78,22 @@ Ctrl+C encerra backend/frontend. `bash scripts/dev-local.sh parar-banco` recusa 
 
 Não duplicar segredos em arquivos versionados ou no Angular. A configuração sem credenciais deve resultar em 503 nas operações correspondentes. `/api/integracoes/status` informa disponibilidade de configuração; não comprova homologação ou saúde em tempo real da conta externa.
 
+## Recuperação de senha e Resend
+
+O envio exige `RESEND_API_KEY`, `RESEND_FROM`, `RECUPERACAO_EMAIL_CHAVE` e `FRONTEND_URL` válidos no backend. `FRONTEND_URL` é a única origem dos links; em produção deve usar HTTPS. Sem configuração, `POST /api/auth/recuperacao-senha` retorna `503 RECUPERACAO_INDISPONIVEL` para qualquer email, sem envio simulado. A redefinição de um token já emitido não depende de uma nova chamada ao provedor.
+
+A migração V6 adiciona estado de recuperação, versão de sessão, fila e controle de limites sem alterar senhas, papéis ou clientes existentes. Aplique com Flyway e Hibernate `validate`, preservando o histórico. JWTs legados continuam válidos somente enquanto a conta está na versão zero; depois de uma redefinição, as sessões anteriores precisam de novo login.
+
+O worker usa registros persistidos e lease para retomar envios após reinício. O HTTP ao Resend ocorre fora da transação. O `EmailJob` tem agendador próprio (`emailTaskScheduler`), separado do agendador financeiro, para que um envio lento não bloqueie a expiração de reservas ou a conciliação. Cada email mantém payload e `Idempotency-Key` estáveis; são no máximo cinco tentativas, separadas por 30, 60, 120 e 300 segundos, respeitando `Retry-After` e o vencimento do link. Erros permanentes encerram a tentativa com código seguro. Aceitação pela API do Resend não comprova entrega na caixa postal. O aviso de alteração de senha também passa pela fila.
+
+A chave de cifragem é independente de `JWT_SECRET` e da chave do Resend. Gere 32 bytes aleatórios e configure sua representação hexadecimal fora do Git. Preserve a chave enquanto houver payloads pendentes cifrados com ela; uma troca sem drenagem impede decifrá-los. Após perda da chave, não restaure tokens ou senhas manualmente no banco: configure nova chave e oriente uma nova solicitação. O payload cifrado é removido ao concluir ou expirar; logs e diagnóstico usam apenas identificadores técnicos, estados e códigos seguros.
+
+A limpeza executada pelo worker remove metadados de emails e recuperações sete dias após a expiração, respeitando os vínculos entre os registros. Registros dos limites são removidos quando o início de sua janela tem mais de dois dias. Essa retenção não prolonga a validade dos links nem mantém payloads após encerramento; o conteúdo cifrado é descartado antes, ao concluir, cancelar ou expirar o envio.
+
+Os limites usam o IP remoto da conexão. Atrás de proxy, esse IP pode ser o do próprio proxy e compartilhar a cota entre clientes. Antes da publicação, valide a topologia e a política de proxy confiável; não habilite confiança indiscriminada em `Forwarded`/`X-Forwarded-For` para contornar limites. Solicitações têm limites por email e IP descritos no [contrato](06_API.md#recuperação-de-senha).
+
+Domínio/remetente, DNS e entrega real ainda exigem o [roteiro Resend](homologacao.md#resend--recuperação-de-senha). Mantenha rastreamento de cliques e aberturas desativado para esses emails e verifique a chegada do link sem reescrita pelo provedor. O carrinho e as tentativas pendentes de checkout devem continuar armazenados após a limpeza da sessão; não apague `sessionStorage` inteiro para lidar com um JWT revogado.
+
 ## Tarefas e diagnóstico
 
 O volume `MEDIA_DIR` contém os originais e os subdiretórios `detalhes/` e `miniaturas/`. Novos uploads são reencodados com até 1200 px/5 MiB e miniaturas até 480 px/1 MiB; PNGs antigos têm derivados gerados sob demanda, sem sobrescrever o original. A instância limita a dois processamentos de imagem simultâneos, com espera de até 10 segundos; saturação retorna 503 `MIDIA_OCUPADA`. Leituras em cache usam streaming, ETag e Last-Modified. Preservar todo o volume no backup e permitir escrita nos subdiretórios.
@@ -86,6 +105,10 @@ Checkout guarda comando e chave em `sessionStorage` por comprador. Após respost
 | Sintoma | Verificação segura |
 | --- | --- |
 | Frete/pagamento indisponível | Configuração, conectividade e validade de credenciais; consultar o roteiro de homologação |
+| Recuperação retorna `503` | Chave Resend, remetente, chave AES e `FRONTEND_URL`; não enviar credenciais ao frontend |
+| Email de recuperação não chegou | Estado/código seguro da fila, validade, domínio/DNS e registros de entrega no Resend; `202` não comprova envio |
+| Link inválido ou expirado | Reabrir o link completo do email ou solicitar outro; link vence em 30 minutos e todos os anteriores são invalidados após uma troca |
+| Recuperação retorna `429` | Aguardar a janela do limite e conferir o IP remoto/topologia do proxy; não liberar headers arbitrários |
 | Pedido permanece pendente | Tentativa/evento persistido, execução do job, referência e consulta ao provedor |
 | Pagamento em revisão | Capacidade/estoque e cancelamento prévio; resolver por reembolso administrativo quando aplicável |
 | Cotação rejeitada | Expiração, endereço/carrinho alterado, preço/prazo externo alterado; recalcular |
@@ -99,7 +122,7 @@ Actuator expõe `health` sem detalhes; não existe painel operacional dedicado d
 
 Publicação não foi realizada por esta documentação. Antes de autorizar o go-live:
 
-1. Homologar Mercado Pago/Correios e registrar [os cenários exigidos](homologacao.md).
+1. Homologar Mercado Pago/Correios e Resend e registrar [os cenários exigidos](homologacao.md).
 2. Provisionar Java 21, PostgreSQL 18 e volume persistente de mídia; configurar segredos fora do repositório.
 3. Executar build/testes e validar o artefato em Linux. Servir Angular com fallback para `index.html`, encaminhar `/api` à API e disponibilizar HTTPS.
 4. Configurar origens, URL do frontend, webhook HTTPS `/api/webhooks/mercadopago`, recebedor e ambiente financeiro corretos.

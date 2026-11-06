@@ -8,7 +8,7 @@
       "_id": "wrk_loja3d_v2",
       "_type": "workspace",
       "name": "Loja 3D — API v2",
-      "description": "Contratos de catálogo, comprador, checkout e administração. Integrações externas exigem configuração. Recursos ausentes ou alheios retornam 404 NAO_ENCONTRADO, com mensagem fixa. Regras de negócio inválidas retornam 400 INVALIDO com mensagem segura. Duplicidade mantém 409 CONFLITO; falhas internas não são convertidas em 404."
+      "description": "Contratos de catálogo, comprador, checkout e administração. Integrações externas exigem configuração. Recursos ausentes ou alheios retornam 404 NAO_ENCONTRADO, com mensagem fixa. Regras de negócio inválidas retornam 400 INVALIDO com mensagem segura. Duplicidade mantém 409 CONFLITO; falhas internas não são convertidas em 404. Recuperação de senha usa Resend e exige configuração; 202 é neutro, 204 redefine a senha e revoga sessões anteriores."
     },
     {
       "_id": "env_loja3d_v2",
@@ -32,9 +32,11 @@
         "webhook_signature": "",
         "produto_versao": "",
         "sku_versao": "",
-        "imagem_nome": ""
+        "imagem_nome": "",
+        "recuperacao_token": "",
+        "nova_password": ""
       },
-      "description": "As versões ficam vazias de propósito. Após GET administrativo do produto, copie versao para produto_versao e skus[id == sku_id].versao para sku_versao como números. Nunca adivinhe versões. imagem_nome é o último segmento da url retornada pelo upload."
+      "description": "As versões ficam vazias de propósito. Após GET administrativo do produto, copie versao para produto_versao e skus[id == sku_id].versao para sku_versao como números. Nunca adivinhe versões. imagem_nome é o último segmento da url retornada pelo upload. recuperacao_token e nova_password começam vazios; preencha somente no ambiente local com um link recebido e uma senha fictícia. Nunca exporte esses valores."
     },
     {
       "_id": "req_loja3d_2",
@@ -77,6 +79,48 @@
         "text": "{\n  \"email\": \"{{ _.email }}\",\n  \"password\": \"{{ _.password }}\"\n}"
       },
       "description": "Login aplica o teto de 72 bytes UTF-8, sem modificar a senha. Salve accessToken em token."
+    },
+    {
+      "_id": "req_loja3d_recuperacao_senha",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Solicitar recuperação de senha — resposta neutra",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/recuperacao-senha",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"{{ _.email }}\"\n}"
+      },
+      "description": "Público. 202 com message neutra não comprova entrega nem existência da conta. Sem configuração Resend: 503 RECUPERACAO_INDISPONIVEL. Limite por email: 1/minuto e 5/hora, mantendo 202; por IP: 20/hora, com 429 LIMITE_RECUPERACAO. O link recebido vence em 30 minutos. Nunca copie tokens para descrições ou exportações."
+    },
+    {
+      "_id": "req_loja3d_redefinicao_senha",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Redefinir senha — consumir token recebido",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/redefinicao-senha",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"token\": \"{{ _.recuperacao_token }}\",\n  \"password\": \"{{ _.nova_password }}\"\n}"
+      },
+      "description": "Público. Preencha recuperacao_token somente com token do link recebido em uma caixa autorizada e nova_password localmente. USER exige 10 caracteres, ADMIN 12; ambos no máximo 72 bytes UTF-8. Sucesso: 204 sem corpo, sem login automático; todos os links/JWTs anteriores são invalidados. Token inválido/expirado/usado: 400 RECUPERACAO_INVALIDA. IP: 30 tentativas/15 minutos, com 429 LIMITE_RECUPERACAO. Limpe os valores locais após o teste e não exporte segredos."
     },
     {
       "_id": "req_loja3d_4",

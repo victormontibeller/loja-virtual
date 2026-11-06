@@ -46,6 +46,8 @@ O JAR fica em `target/` e o build Angular em `dist/loja-virtual-web/browser`. Ve
 | `IdentidadeRegressaoTest`, `CpfMigrationTest`, `SenhaBcryptTest` | CPF canônico/concorrente, rollback de migração, limites UTF-8 e logs sem CPF | Migrações removem somente schemas criados pelos próprios testes |
 | `MediaServiceTest` | Limites de saída, alpha/proporção, derivados antigos, concorrência, streaming e cache | Não mede CDN ou tráfego de produção |
 | `GatewaysTest` | Contratos dos adaptadores com HTTP controlado | Não comprova serviço contratado |
+| Recuperação de senha em PostgreSQL | Uso único, versões de sessão, limites, concorrência e fila persistida | Não comprova entrega real de email |
+| `ResendEmailGatewayTest`, `EmailCriptografiaTest` | HTTP controlado, classificação de falhas, `Retry-After`, payload protegido e idempotência | Não comprova domínio, DNS ou caixa postal |
 | `OpenApiContratoTest` | Parâmetros de paginação e schema de erros do contrato gerado | Não substitui regressões de negócio ou homologação |
 | `ValidacaoContratoTest` | Mensagens PT-BR, ordem estável, coleções aninhadas, prioridade BCrypt e ausência de valores rejeitados nas respostas | Executar com PostgreSQL exclusivo; não substitui testes de negócio |
 | `ExcecoesContratoTest`, `ExcecoesInternasTest` | 404 para ausências e propriedade, 400 de negócio com estado preservado, duplicidade, corrida de autenticação e distinção de falha interna | Contrato usa PostgreSQL; testes internos isolam falhas com repositórios controlados |
@@ -67,6 +69,22 @@ Não afirmar aprovação atual com base em contagens de execução anterior. Evi
 - Catálogo: formulário anterior a uma venda não restaura estoque; dois editores não sobrescrevem versões; versão retornada após flush é utilizável na próxima edição.
 - Retomada: perda da resposta depois de criação real, recarga, retorno à rota, carrinho alterado e troca de conta preservam comando/chave e isolamento. Armazenamento indisponível deve impedir envio sem recuperação.
 - Interface: Cancelar/Escape/backdrop bloqueados durante gravação; erro libera o diálogo e sucesso atualiza a lista. Reserva exibe a data da API apenas quando pendente, ativa e vigente.
+
+## Recuperação de senha
+
+Executar a suíte de backend com PostgreSQL exclusivo e remetente/provedor controlados de teste, sem credenciais reais. Validar:
+
+- USER e ADMIN sem cliente associado; email normalizado; conta inexistente e limite por email com a mesma resposta neutra; configuração ausente com `503` uniforme.
+- Token válido, inválido, expirado e reutilizado; consumo concorrente do mesmo token e de tokens distintos da mesma conta, com um único sucesso; solicitação repetida preservando links ainda válidos.
+- Senha antiga rejeitada e nova aceita; mínimo de 10 caracteres para USER, 12 para ADMIN, limite de 72 bytes UTF-8; nenhuma alteração em papéis, clientes ou dados comerciais.
+- JWT anterior rejeitado e novo aceito; JWT legado sem versão válido somente na versão zero; login concorrente com redefinição sem obter a nova versão a partir da senha antiga.
+- Limites de email e IP, inclusive concorrentes; cabeçalho `X-Forwarded-For` arbitrário não contorna o limite. `429` usa o envelope comum.
+- Fila retomada após lease/reinício, HTTP fora de transação, payload e `Idempotency-Key` estáveis nos retries; timeout, `429`, `Retry-After`, erro permanente, limite de tentativas e expiração.
+- Hash sem token em claro na recuperação; payload cifrado na fila; remoção do conteúdo após conclusão/expiração; erros e logs sem senha, token, destinatário ou resposta bruta externa.
+
+No frontend, testar solicitação e redefinição, confirmação da senha, estados de envio/erro/sucesso e navegação acessível. Verificar que o fragmento é retirado da URL, o token não vai para storage e o atalho de conteúdo não perde o token já capturado. Recarregamento deve orientar a reabrir o link. Após redefinição ou `401`, preservar carrinho e tentativas de checkout; uma resposta antiga não pode apagar sessão mais recente.
+
+Playwright pode controlar as respostas dos endpoints de recuperação para conferir a interface. A cobertura transacional permanece nos testes PostgreSQL. Não expor endpoint que revele tokens na aplicação normal. Provedores fictícios ficam exclusivamente em `src/test`; o roteiro de [homologação Resend](homologacao.md#resend--recuperação-de-senha) registra separadamente a entrega real.
 
 ## Playwright e inspeção visual
 

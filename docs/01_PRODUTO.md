@@ -30,8 +30,16 @@ Pedidos guardam snapshots de preços, itens, endereço e prazos. Edições poste
 
 Cancelamento de pedido ainda não pago libera a reserva de forma idempotente. Pedido pago segue solicitação e reembolso administrativo integral antes do envio; o provedor confirma o resultado. Pagamento tardio recupera todos os itens atomicamente ou fica em revisão para reembolso.
 
+## Recuperação de acesso
+
+Clientes e administradores podem usar “Esqueci minha senha” no login. A solicitação informa a mesma mensagem para qualquer email válido, sem revelar se existe uma conta. Quando há uma conta e o envio está configurado, ela recebe pelo Resend um link de uso único, válido por 30 minutos. A confirmação exige nova senha e sua repetição; administradores mantêm o mínimo de 12 caracteres, clientes de 10, ambos limitados a 72 bytes UTF-8.
+
+Concluir a troca invalida os demais links de recuperação e as sessões anteriores. O usuário volta a entrar com a nova senha e recebe um aviso de alteração por email. Carrinho e tentativas de checkout são preservados. Recarregar a página de redefinição exige reabrir o link recebido, pois o token fica somente na memória da tela.
+
+Sem configuração de envio, o fluxo informa indisponibilidade. A aceitação da solicitação não comprova entrega na caixa postal. Domínio/remetente e entrega real pelo Resend precisam da [homologação externa](homologacao.md).
+
 ## Limites desta versão
 
 Suporte em `/ajuda` explica os fluxos existentes. Não anunciar telefone, horário, chat, garantia comercial ou prazo de atendimento ainda não definidos. Imagens ausentes usam placeholder explícito; não inventar fotografias, avaliações, descontos ou quantidades de clientes.
 
-Ficam fora desta versão: upload de STL pelo comprador, orçamento livre, subcategorias na navegação, cupons, avaliações, chat, emissão fiscal, recuperação de senha por email, reembolso parcial, devolução após entrega e compra automática de etiquetas. A homologação externa e a publicação em Linux/Hermes são entregas separadas.
+Ficam fora desta versão: upload de STL pelo comprador, orçamento livre, subcategorias na navegação, cupons, avaliações, chat, emissão fiscal, reembolso parcial, devolução após entrega e compra automática de etiquetas. A homologação externa e a publicação em Linux/Hermes são entregas separadas.
