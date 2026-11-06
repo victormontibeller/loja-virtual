@@ -1,0 +1,78 @@
+:host {
+  display: block;
+}
+.nav-title {
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 8px 12px 22px;
+}
+nav > a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  padding: 13px 12px;
+  border-radius: 8px;
+  font-size: 0.87rem;
+  min-height: 48px;
+  margin: 4px 0;
+}
+nav > a:hover {
+  background: var(--paper);
+}
+nav > a.selected {
+  background: #eaf0fc;
+  color: var(--blue);
+  font-weight: 650;
+}
+.category-dot {
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+  margin: 0 8px;
+}
+.next {
+  margin-left: auto;
+  font-size: 0.65rem;
+}
+.hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 12px;
+}
+.retry {
+  background: white;
+  color: var(--blue);
+  border: 1px solid var(--line);
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.nav-note {
+  border-top: 1px solid var(--line);
+  margin: 28px 12px 0;
+  padding-top: 24px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.nav-note > app-icon {
+  font-size: 1.3rem;
+  color: var(--blue);
+  margin-bottom: 12px;
+}
+.nav-note strong {
+  display: block;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.nav-note a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--blue);
+  text-decoration: none;
+}

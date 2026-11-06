@@ -8,7 +8,7 @@ Uma entrega informa claramente quais critérios foram atendidos, não aplicávei
 - [ ] Triagem da área afetada cobre segurança, integridade e desempenho.
 - [ ] Regras permanecem em services e HTTP externo fora das transações.
 - [ ] Código substituído saiu dos consumidores ativos; remoções e fallback preservado foram explicitados.
-- [ ] `legacy/` e backups não foram reativados nem descartados.
+- [ ] `frontend/legacy/` e backups não foram reativados nem descartados.
 - [ ] Se houve mudança de API: DTOs, OpenAPI, Insomnia, tipos Angular e consumidores foram atualizados juntos.
 - [ ] Se houve mudança de esquema: migration versionada revisada e aplicada em PostgreSQL exclusivo, sem reset ou baseline.
 
@@ -25,10 +25,10 @@ Uma entrega informa claramente quais critérios foram atendidos, não aplicávei
 
 ## Verificação
 
-- [ ] `./mvnw test` executado com PostgreSQL exclusivo e resultado registrado.
-- [ ] `./mvnw clean package` executado; fixture não consta do JAR.
-- [ ] `npm test -- --watch=false` e `npm run build` executados com Node 24.
-- [ ] `npm run e2e` executado para mudanças relevantes de interface.
+- [ ] Em `backend/`, `./mvnw test` executado com PostgreSQL exclusivo e resultado registrado.
+- [ ] Em `backend/`, `./mvnw clean package` executado; fixture não consta do JAR.
+- [ ] Em `frontend/`, `npm test -- --watch=false` e `npm run build` executados com Node 24.
+- [ ] Em `frontend/`, `npm run e2e` executado para mudanças relevantes de interface.
 - [ ] Integração API/PostgreSQL e navegador controlado verificados quando o fluxo exige.
 - [ ] Resultados distinguem mock, fixture integrada e contas externas.
 - [ ] Logs, capturas e relatórios não contêm segredos ou dados pessoais reais.

@@ -14,7 +14,7 @@ Nesta revisão foram removidos resíduos comprovadamente sem consumidores e corr
 
 ### A01 — P1 — Editar produto pode restaurar estoque já vendido
 
-- **Local:** [CatalogoService.java](../../src/main/java/com/loja/virtual/service/CatalogoService.java), linhas 129–148; [formulário de produto](../../../loja-virtual-web/src/app/features/catalogo/produtos/produto-form-dialog.component.ts), linhas 220–227.
+- **Local:** [CatalogoService.java](../../backend/src/main/java/com/loja/virtual/service/CatalogoService.java), linhas 129–148; [formulário de produto](../../frontend/src/app/features/catalogo/produtos/produto-form-dialog.component.ts), linhas 220–227.
 - **Reprodução PostgreSQL:** carregar o formulário com saldo 1; outro comprador adquire e paga a unidade, reduzindo o saldo a 0; salvar o formulário antigo alterando apenas o nome. O payload inclui o estoque antigo e o serviço grava novamente 1. Resultado observado: `1 → 0 → 1`.
 - **Impacto:** disponibiliza uma peça já vendida. Os locks protegem a execução da transação, mas não detectam que o formulário foi lido antes da venda; `@Version` na entidade também não resolve essa janela sem precondição do cliente.
 - **Correção proposta:** separar a edição descritiva dos ajustes de estoque; ajustes devem ter precondição de versão/saldo ou representar movimentos auditáveis. Se mantido PUT agregado, rejeitar edição obsoleta com 409 e obrigar recarga. Alterações contratuais devem atualizar DTOs, OpenAPI, Insomnia e tipos Angular juntos.
@@ -22,7 +22,7 @@ Nesta revisão foram removidos resíduos comprovadamente sem consumidores e corr
 
 ### A02 — P1 — Recarga perde a recuperação idempotente da compra
 
-- **Local:** [checkout.ts](../../../loja-virtual-web/src/app/features/checkout/checkout.ts), linhas 290–295, 317–342 e 382–384.
+- **Local:** [checkout.ts](../../frontend/src/app/features/checkout/checkout.ts), linhas 290–295, 317–342 e 382–384.
 - **Reprodução Angular:** finalizar e receber 503; destruir/recriar o componente mantendo `sessionStorage`; a chave salva existe, mas endereço/cotação não são restaurados. `tentativaAnterior()` retorna `null`; recalcular remove a tentativa e finalizar gera outra chave para os mesmos itens/endereço.
 - **Impacto:** quando a API já reservou o primeiro pedido antes de perder a resposta do provedor ou da rede, repetir a compra pode criar outro pedido/reserva. O backend mantém idempotência para a mesma chave; o cliente deixa de reenviá-la. A reprodução confirma a chave nova; não foi executada cobrança real nem se afirma pagamento duplicado automático.
 - **Correção proposta:** persistir e restaurar o comando completo com a chave, associado ao comprador; oferecer retomada explícita antes de criar outra tentativa. Não exigir uma nova cotação para consultar a tentativa já enviada. Garantir regressões para recarga, retorno à rota e troca de conta.
@@ -30,7 +30,7 @@ Nesta revisão foram removidos resíduos comprovadamente sem consumidores e corr
 
 ### A03 — P2 — Quantidade de consultas SQL cresce por produto e pedido
 
-- **Local:** [CatalogoService.java](../../src/main/java/com/loja/virtual/service/CatalogoService.java), linhas 47–51; [LojaMapper.java](../../src/main/java/com/loja/virtual/mapper/LojaMapper.java), método `produto`; [PedidoService.java](../../src/main/java/com/loja/virtual/service/PedidoService.java), linhas 49–62.
+- **Local:** [CatalogoService.java](../../backend/src/main/java/com/loja/virtual/service/CatalogoService.java), linhas 47–51; [LojaMapper.java](../../backend/src/main/java/com/loja/virtual/mapper/LojaMapper.java), método `produto`; [PedidoService.java](../../backend/src/main/java/com/loja/virtual/service/PedidoService.java), linhas 49–62.
 - **Reprodução:** Hibernate Statistics em PostgreSQL 18, com 21 registros exclusivos, sem reutilizar o contexto de persistência entre leituras. Catálogo: **5 comandos SQL para 1 produto, 43 para 20**. Pedidos pendentes: **5 para 1 pedido, 62 para 20**. O catálogo acessa família/imagens/SKUs lazy; cada pedido busca tentativa, histórico e itens.
 - **Impacto:** mais viagens ao banco e maior uso de conexões conforme cresce a página. Estas contagens demonstram N+1; não são medição de capacidade de produção ou latência sob carga.
 - **Correção proposta:** paginar IDs primeiro e carregar dados necessários em lote, com projeções adequadas para a lista e consultas de associações por conjunto de IDs. Evitar `join fetch` de múltiplas coleções diretamente na paginação. Fixar orçamento de queries em regressão focada.
@@ -38,7 +38,7 @@ Nesta revisão foram removidos resíduos comprovadamente sem consumidores e corr
 
 ### A04 — P2 — Imagem aceita de 1,68 MiB vira arquivo público de 34,5 MiB
 
-- **Local:** [MediaService.java](../../src/main/java/com/loja/virtual/service/MediaService.java), linhas 32–39 e 49–54; [MediaController.java](../../src/main/java/com/loja/virtual/controller/MediaController.java), método de leitura.
+- **Local:** [MediaService.java](../../backend/src/main/java/com/loja/virtual/service/MediaService.java), linhas 32–39 e 49–54; [MediaController.java](../../backend/src/main/java/com/loja/virtual/controller/MediaController.java), método de leitura.
 - **Reprodução:** JPEG sintético válido de 4000 × 4000, **1.763.283 bytes**, foi reencodado em PNG de **36.223.093 bytes**, expansão de **20,5×**. O limite de 5 MiB protege a entrada; não existe limite equivalente da saída nem derivada reduzida para o catálogo. `Files.readAllBytes` materializa todo o arquivo a cada atendimento pelo servidor.
 - **Impacto:** consumo de memória, armazenamento e banda; carregamento pesado em celular. O upload continua restrito ao ADMIN: não foi demonstrado upload anônimo ou bypass de formato.
 - **Correção proposta:** preservar a reencodificação segura, dimensionar derivadas para vitrine/detalhe, limitar tamanho de saída e servir por `Resource`/streaming. Evitar forçar fotos em PNG quando outro formato seguro é mais adequado. Se mudar extensão/contrato, atualizar validações e consumidores em conjunto.
@@ -46,7 +46,7 @@ Nesta revisão foram removidos resíduos comprovadamente sem consumidores e corr
 
 ### A05 — P2 — Mesmo CPF pode ocupar duas contas com máscaras diferentes
 
-- **Local:** [ContaService.java](../../src/main/java/com/loja/virtual/service/ContaService.java), linha 37; [PerfilInput.java](../../src/main/java/com/loja/virtual/dto/PerfilInput.java), campo `cpf`; [V1](../../src/main/resources/db/migration/V1__loja_3d.sql), constraint textual do cliente.
+- **Local:** [ContaService.java](../../backend/src/main/java/com/loja/virtual/service/ContaService.java), linha 37; [PerfilInput.java](../../backend/src/main/java/com/loja/virtual/dto/PerfilInput.java), campo `cpf`; [V1](../../backend/src/main/resources/db/migration/V1__loja_3d.sql), constraint textual do cliente.
 - **Reprodução HTTP:** duas contas aceitaram o mesmo CPF sintético válido, uma com 11 dígitos e outra com pontuação. `@CPF` aceita ambos; a persistência não normaliza e `UNIQUE` compara strings distintas. A interface atual restringe dígitos, mas a API pode ser chamada diretamente.
 - **Impacto:** rompe a unicidade de identidade expressa no esquema. Não representa acesso a conta alheia nem promoção de privilégios.
 - **Correção proposta:** armazenar representação canônica de 11 dígitos, normalizar antes da persistência e tratar colisões de dados existentes com migração deliberada. Validar unicidade também sob requisições concorrentes.
@@ -54,7 +54,7 @@ Nesta revisão foram removidos resíduos comprovadamente sem consumidores e corr
 
 ### A06 — P2 — Cancelar diálogo não interrompe uma gravação já enviada
 
-- **Local:** [produto-form-dialog.component.ts](../../../loja-virtual-web/src/app/features/catalogo/produtos/produto-form-dialog.component.ts), linhas 125 e 220–229; [admin.ts](../../../loja-virtual-web/src/app/features/admin/admin.ts), linhas 238–241.
+- **Local:** [produto-form-dialog.component.ts](../../frontend/src/app/features/catalogo/produtos/produto-form-dialog.component.ts), linhas 125 e 220–229; [admin.ts](../../frontend/src/app/features/admin/admin.ts), linhas 238–241.
 - **Reprodução:** salvar produto, fechar o diálogo durante PUT pendente, depois responder sucesso. `afterClosed` emite `undefined`; a requisição não é cancelada e o sucesso tardio não comunica atualização ao consumidor. A lista administrativa continua mostrando os dados anteriores.
 - **Impacto:** o usuário interpreta o fechamento como cancelamento, embora a mudança possa ter sido persistida; incentiva repetição e decisões sobre dados desatualizados. Cancelar a conexão HTTP por si só também não garante desfazer uma transação já executada.
 - **Correção proposta:** impedir Cancelar/Escape/backdrop durante gravação e informar o estado; liberar fechamento quando houver erro e atualizar a lista após sucesso.
@@ -62,7 +62,7 @@ Nesta revisão foram removidos resíduos comprovadamente sem consumidores e corr
 
 ### A07 — P2 — Senha Unicode válida no formulário falha no servidor
 
-- **Local:** [RegisterDTO.java](../../src/main/java/com/loja/virtual/dto/RegisterDTO.java), campo `password`; [AuthService.java](../../src/main/java/com/loja/virtual/service/AuthService.java), linha 36; [conta.ts](../../../loja-virtual-web/src/app/features/conta/conta.ts), linhas 55–59.
+- **Local:** [RegisterDTO.java](../../backend/src/main/java/com/loja/virtual/dto/RegisterDTO.java), campo `password`; [AuthService.java](../../backend/src/main/java/com/loja/virtual/service/AuthService.java), linha 36; [conta.ts](../../frontend/src/app/features/conta/conta.ts), linhas 55–59.
 - **Reprodução:** senha de 40 letras acentuadas, com 80 bytes UTF-8, passa por `@Size(max=72)` e pelo contrato de 10–72 caracteres exibido na tela. BCrypt rejeita acima de 72 bytes; a API responde 400 `INVALIDO` sem explicar esse limite.
 - **Impacto:** comprador não consegue cadastrar uma senha aparentemente válida. Não foi demonstrada redução de força criptográfica nem acesso indevido.
 - **Correção proposta:** alinhar limite, validação e mensagem ao encoder ou planejar uma mudança deliberada de política/algoritmo com migração e compatibilidade. Não truncar senhas silenciosamente.
@@ -70,7 +70,7 @@ Nesta revisão foram removidos resíduos comprovadamente sem consumidores e corr
 
 ### A08 — P3 — Ajuda aponta para prazo que não aparece no pedido
 
-- **Local:** [ajuda.ts](../../../loja-virtual-web/src/app/features/ajuda/ajuda.ts), linhas 60–61; [pedidos.ts](../../../loja-virtual-web/src/app/features/pedidos/pedidos.ts), template de detalhe.
+- **Local:** [ajuda.ts](../../frontend/src/app/features/ajuda/ajuda.ts), linhas 60–61; [pedidos.ts](../../frontend/src/app/features/pedidos/pedidos.ts), template de detalhe.
 - **Evidência:** ajuda orienta conferir o prazo da reserva no pedido, mas o template não apresenta `expiraEm`, embora o contrato o forneça. O texto também fixa 30 minutos, enquanto `RESERVA_MINUTOS` admite configuração de 1–60.
 - **Impacto/correção:** usuário não encontra a informação indicada. Exibir a expiração real e o estado de reserva correspondente; evitar prometer duração fixa incompatível com a configuração.
 
@@ -78,7 +78,7 @@ Nesta revisão foram removidos resíduos comprovadamente sem consumidores e corr
 
 O snapshot OpenAPI anterior documentava `p` como objeto Pageable obrigatório e usava o schema de sucesso em respostas de erro. Por exemplo, 401/403 poderiam aparecer como `PedidoView`/`PaginaProdutoView`; `ErrorResponse` não constava dos schemas.
 
-Foram adicionados `@ParameterObject` nos cinco parâmetros paginados e uma configuração compartilhada de erros em [OpenApiConfig.java](../../src/main/java/com/loja/virtual/config/OpenApiConfig.java). As anotações repetidas dos controllers foram substituídas por esse gerador. O [OpenApiContratoTest](../../src/test/java/com/loja/virtual/OpenApiContratoTest.java) confere `page/size/sort`, envelope de erros e sua correspondência com um 401 real. O snapshot foi regenerado: cinco operações paginadas e 38 operações com o envelope comum.
+Foram adicionados `@ParameterObject` nos cinco parâmetros paginados e uma configuração compartilhada de erros em [OpenApiConfig.java](../../backend/src/main/java/com/loja/virtual/config/OpenApiConfig.java). As anotações repetidas dos controllers foram substituídas por esse gerador. O [OpenApiContratoTest](../../backend/src/test/java/com/loja/virtual/OpenApiContratoTest.java) confere `page/size/sort`, envelope de erros e sua correspondência com um 401 real. O snapshot foi regenerado: cinco operações paginadas e 38 operações com o envelope comum.
 
 [06_API](../06_API.md) e [08_TESTES](../08_TESTES.md) passaram a conter a reprodução do snapshot; o exemplo de `path` foi alinhado ao valor `uri=/api/...` efetivamente emitido. Nenhuma estrutura REST foi alterada, portanto não houve mudança nos tipos Angular ou no Insomnia. Os guias normativos e ADRs foram conferidos, incluindo links, portas, bancos separados e pendências de homologação. O histórico de validações anteriores foi preservado como histórico, sem substituir a evidência desta revisão.
 

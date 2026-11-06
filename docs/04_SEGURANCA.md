@@ -49,7 +49,7 @@ Assinatura do webhook permite persistir o evento; aprovação depende de consult
 
 Segredos ficam no ambiente do backend, fora do Git e do bundle Angular. `JWT_SECRET` em produção é obrigatório, com pelo menos 64 caracteres hexadecimais. A chave pública de dev/test serve somente a esses ambientes. Credenciais locais do Compose são exclusivamente de desenvolvimento.
 
-Sem credenciais de frete/pagamento, a aplicação normal retorna indisponibilidade explícita; nunca gerar oferta ou aprovação fictícia. Provedores controlados existem somente em `src/test` e o frontend E2E exibe aviso persistente de simulação.
+Sem credenciais de frete/pagamento, a aplicação normal retorna indisponibilidade explícita; nunca gerar oferta ou aprovação fictícia. Provedores controlados existem somente em `backend/src/test` e o frontend E2E exibe aviso persistente de simulação.
 
 ## Publicação
 

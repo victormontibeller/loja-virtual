@@ -1,6 +1,6 @@
 # API e contratos
 
-Todos os caminhos abaixo são relativos a `/api`. Controllers, DTOs e OpenAPI gerado pelo aplicativo são a fonte executável do contrato; esta página explica regras de uso. A exportação em `docs/openapi.json` é um snapshot e precisa ser atualizada quando o contrato mudar.
+Os caminhos dos endpoints abaixo são relativos a `/api`. Controllers, DTOs e OpenAPI gerado pelo aplicativo são a fonte executável do contrato; esta página explica regras de uso. A exportação em `docs/openapi.json` é um snapshot e precisa ser atualizada quando o contrato mudar.
 
 ## Recursos
 
@@ -25,7 +25,7 @@ Todos os caminhos abaixo são relativos a `/api`. Controllers, DTOs e OpenAPI ge
 | `/admin/pedidos/**` | Consulta, produção, expedição, entrega e reembolso |
 | `POST /webhooks/mercadopago` | Recepção de evento assinado |
 
-Os métodos e formatos administrativos completos estão no Swagger e na [coleção Insomnia](../insomnia/README.md). Não usar contratos guardados em `legacy/`.
+Os métodos e formatos administrativos completos estão no Swagger e na [coleção Insomnia](../backend/insomnia/README.md). Não usar contratos guardados em `frontend/legacy/`.
 
 ## Entrada e saída
 
@@ -64,7 +64,7 @@ O frontend recebe `/redefinir-senha#token=...`, retira o fragmento e conserva o 
 
 Criação de produto e de SKU omite `versao`; ela não é um valor inicial escolhido pelo cliente. Na edição, versão ausente é entrada inválida. Os números devolvidos pelo servidor precisam acompanhar o snapshot correspondente; não assumir `0` ou incrementar manualmente.
 
-A [coleção Insomnia](../insomnia/loja-virtual-insomnia.json) inclui a consulta administrativa e as variáveis `produto_versao`/`sku_versao`, inicialmente vazias. Preencha-as com números extraídos da resposta real: `produto_versao = versao` e `sku_versao = skus[id == sku_id].versao`. Adapte o exemplo agregado aos SKUs reais antes de enviar.
+A [coleção Insomnia](../backend/insomnia/loja-virtual-insomnia.json) inclui a consulta administrativa e as variáveis `produto_versao`/`sku_versao`, inicialmente vazias. Preencha-as com números extraídos da resposta real: `produto_versao = versao` e `sku_versao = skus[id == sku_id].versao`. Adapte o exemplo agregado aos SKUs reais antes de enviar.
 
 ## Imagens
 
@@ -103,14 +103,15 @@ Recursos solicitados inexistentes usam `404 NAO_ENCONTRADO` com a mensagem fixa 
 
 Esta padronização não altera campos de entrada/saída nem o envelope de erro. O consumidor Angular continua exibindo `message` pelo tratamento compartilhado da API; os tipos não exigem alteração. O OpenAPI já documenta 400/401/404/409/500/503 e deve continuar sendo conferido pelo teste de contrato.
 
-Ao modificar DTOs ou endpoints, atualizar na mesma entrega: código/validação, OpenAPI, `docs/openapi.json`, `insomnia/loja-virtual-insomnia.json`, tipos e consumidores Angular e regressões. Com a API de desenvolvimento em execução, conferir `/api/v3/api-docs` antes de exportar. Não introduzir alteração de contrato apenas para acomodar estilo visual.
+Ao modificar DTOs ou endpoints, atualizar na mesma entrega: código/validação, OpenAPI, `docs/openapi.json`, `backend/insomnia/loja-virtual-insomnia.json`, tipos e consumidores Angular e regressões. Com a API de desenvolvimento em execução, conferir `/api/v3/api-docs` antes de exportar. Não introduzir alteração de contrato apenas para acomodar estilo visual.
 
 Os parâmetros paginados são `page`, `size` e `sort`, nunca um objeto `p`. Os controllers usam `@ParameterObject` para documentar o binding real de `Pageable`. O `OpenApiConfig` compartilha o schema `ErrorResponse` nas respostas de erro; não inferir esses payloads a partir do retorno de sucesso. Os códigos comuns documentados não significam que toda operação produza todos eles em sua jornada normal.
 
-Para regenerar o snapshot sem iniciar um servidor, configurar o PostgreSQL exclusivo do [guia de testes](08_TESTES.md) e executar na raiz do backend:
+Para regenerar o snapshot sem iniciar um servidor, configurar o PostgreSQL exclusivo do [guia de testes](08_TESTES.md) e executar a partir da raiz do repositório:
 
 ```sh
-./mvnw test -Dtest=OpenApiContratoTest -Dloja.openapi-export=docs/openapi.json
+cd backend
+./mvnw test -Dtest=OpenApiContratoTest -Dloja.openapi-export=../docs/openapi.json
 ```
 
 Esse teste verifica paginação, envelope de erro contra uma resposta 401 real, versões administrativas, reserva ativa e parâmetros/resposta binária de mídia antes de exportar. A exportação é opcional e existe somente no código de teste; revisar o diff do JSON antes de entregar.

@@ -1,0 +1,57 @@
+:host {
+  display: block;
+}
+.editor {
+  padding: 10px 0;
+}
+.editor-description {
+  font-size: 14px;
+  margin: 0 0 24px;
+}
+.editor .two-columns {
+  gap: 16px;
+}
+.editor .two-columns label {
+  margin-bottom: 0;
+}
+.editor .two-columns {
+  margin: 0 0 20px;
+}
+.editor legend {
+  font-size: 15px;
+}
+.thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 20px 0;
+}
+.thumbnails > div {
+  width: 90px;
+}
+.thumbnails img {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 8px;
+}
+.thumbnails button {
+  display: block;
+  width: 100%;
+  font-size: 12px;
+}
+mat-dialog-actions {
+  gap: 12px;
+  padding: 20px 24px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 600px) {
+  .editor .two-columns {
+    grid-template-columns: 1fr;
+  }
+  .editor fieldset {
+    padding: 16px;
+  }
+}

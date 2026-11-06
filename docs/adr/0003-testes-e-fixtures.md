@@ -8,7 +8,7 @@ Estoque, capacidade e pagamentos dependem de constraints, locks e concorrência 
 
 ## Decisão
 
-Executar integração e concorrência em PostgreSQL 18 exclusivo. Manter testes Angular para lógica de interface, Playwright para interação real de navegador e a fixture `E2eApplication` exclusivamente em `src/test` para API/PostgreSQL com provedores controlados.
+Executar integração e concorrência em PostgreSQL 18 exclusivo. Manter testes Angular para lógica de interface, Playwright para interação real de navegador e a fixture `E2eApplication` exclusivamente em `backend/src/test` para API/PostgreSQL com provedores controlados.
 
 O frontend E2E exibe aviso persistente de simulação. Provedores fictícios não entram no JAR. Homologação das contas Mercado Pago/Correios é uma verificação separada, com credenciais e aceite próprios.
 

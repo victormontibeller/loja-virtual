@@ -14,4 +14,4 @@ Organizar páginas em `features/`; manter serviços e modelos compartilhados em 
 
 ## Consequências
 
-O shell e os componentes recebem testes de teclado/foco e inspeção responsiva. O layout tem identidade única sem trocar toda a biblioteca de controles. A lateral não deve ser replicada por página. O arquivo histórico `legacy/` continua preservado e fora do build.
+O shell e os componentes recebem testes de teclado/foco e inspeção responsiva. O layout tem identidade única sem trocar toda a biblioteca de controles. A lateral não deve ser replicada por página. O arquivo histórico `frontend/legacy/` continua preservado e fora do build.

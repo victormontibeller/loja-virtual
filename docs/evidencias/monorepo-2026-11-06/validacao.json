@@ -1,0 +1,88 @@
+{
+  "data_utc": "2026-11-06T04:33:39.197691+00:00",
+  "base": "10c12b9e23d227172edca45135149a20b7d2b7c1",
+  "estrutura": [
+    "backend",
+    "frontend",
+    "docs"
+  ],
+  "preservacao": {
+    "itens_movidos_conferidos": 34646,
+    "hashes_antes_de_editar": 276,
+    "arquivos_versionados_anteriores": 257,
+    "arquivos_anteriores_ausentes": [],
+    "alteracoes_no_conteudo_movido": [
+      "backend/compose.yaml",
+      "backend/insomnia/README.md",
+      "backend/scripts/dev-local.sh",
+      "frontend/AGENTS.md",
+      "frontend/README.md"
+    ],
+    "artefatos_backend_anteriores": "backend/var/backups/monorepo-2026-11-06/target",
+    "git_reescrito": false,
+    "frontend_tinha_git_proprio": false
+  },
+  "backend": {
+    "suites": 21,
+    "tests": 112,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "build": "passed",
+    "jar_fixture_excluded": true,
+    "java": "21.0.9",
+    "postgresql": "pg_ctl (PostgreSQL) 18.4 (Homebrew)",
+    "command": "cd backend && ./mvnw -o -Dloja.openapi-export=../docs/openapi.json clean package",
+    "database": "PostgreSQL exclusivo; bancos separados para teste e E2E, sem dados reais",
+    "openapi_semanticamente_inalterado": true
+  },
+  "frontend": {
+    "validatedAt": "2026-11-06T04:32:17.464606+00:00",
+    "node": "24.21.0",
+    "angularCli": "21.2.26",
+    "sourceFilesCompared": 73,
+    "sourceDifferences": [],
+    "unitTests": {
+      "files": 10,
+      "passed": 67
+    },
+    "productionBuild": {
+      "status": "passed",
+      "initialRawBytesApprox": 404790,
+      "sandboxAttemptExit": 134,
+      "successfulExecution": "outside sandbox"
+    },
+    "playwright": {
+      "passed": 26,
+      "projects": [
+        "desktop",
+        "mobile"
+      ],
+      "durationSeconds": 59.7,
+      "browser": "installed Chrome",
+      "api": "http://localhost:8082",
+      "configuration": "playwright.config.ts imported by temporary wrapper; only webServer command changed to absolute Node24 CLI and reuseExistingServer false"
+    },
+    "validationLocation": "/private/tmp/loja3d-monorepo-frontend-q_coeizn",
+    "dependencies": "Preserved original dependencies; temporary copy reused offline node_modules previously installed from same lockfile",
+    "packageLockSha256": "5fbf04acf456b90605352f4bc25223aa142e890ef89ef85a17ff539f6e280732",
+    "externalEmailDeliveryValidated": false
+  },
+  "inspecao": {
+    "bash_syntax": "passed",
+    "links_markdown_locais": "passed",
+    "compose": "conteudo anterior preservado; name: loja-virtual adicionado",
+    "diff_check_codigo_ativo": "passed",
+    "avisos_herdados_blank_at_eof": 27,
+    "avisos_herdados_localizacao": [
+      "frontend/legacy/pre-loja-3d",
+      "frontend/.vscode/settings.json"
+    ]
+  },
+  "limites": [
+    "Docker/Compose não executado; Docker não está instalado neste ambiente.",
+    "Frontend validado em cópia temporária com dependências offline, fontes idênticas conferidas por SHA-256.",
+    "Envio real Resend e homologação Mercado Pago/Correios não fazem parte da validação local.",
+    "Sem publicação ou deploy automático."
+  ]
+}

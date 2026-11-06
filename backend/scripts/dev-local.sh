@@ -41,7 +41,7 @@ database() {
   exists="$("$PG_BIN/psql" -X -w -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USERNAME" -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname='loja_3d_dev'")"
   if [[ "$exists" != 1 ]]; then
     if [[ -f "$ROOT/var/postgres-local/PG_VERSION" ]]; then
-      echo 'Há um cluster antigo em var/postgres-local. Transfira loja_3d_dev por dump/restore antes de iniciar; não será criado um banco vazio em seu lugar.' >&2
+      echo 'Há um cluster antigo em backend/var/postgres-local. Transfira loja_3d_dev por dump/restore antes de iniciar; não será criado um banco vazio em seu lugar.' >&2
       return 1
     fi
     "$PG_BIN/createdb" -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USERNAME" loja_3d_dev
@@ -71,7 +71,7 @@ case "${1:-}" in
       echo 'Node 24 não encontrado. Configure LOJA_NODE_BIN com a pasta bin do Node 24.' >&2
       exit 1
     fi
-    cd "$ROOT/../loja-virtual-web"
+    cd "$ROOT/../frontend"
     if [[ ! -d node_modules ]]; then npm ci; fi
     exec npm start -- --host 127.0.0.1
     ;;
@@ -80,7 +80,7 @@ case "${1:-}" in
     exit 1
     ;;
   *)
-    echo 'Uso: bash scripts/dev-local.sh {banco|backend|frontend|parar-banco}' >&2
+    echo 'Uso: bash backend/scripts/dev-local.sh {banco|backend|frontend|parar-banco}' >&2
     exit 1
     ;;
 esac

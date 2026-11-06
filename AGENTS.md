@@ -6,10 +6,10 @@ Responda sempre em PT-BR. Preserve alterações preexistentes e não publique au
 
 - Java 21, Spring Boot 4.1.1, Spring Security 7, Jackson 3 (`tools.jackson`), JJWT 0.12.6, springdoc 3.1.1.
 - PostgreSQL 18 em todos os perfis; Flyway versiona o esquema e Hibernate usa `validate`. Não use H2 para aceite, `ddl-auto=update/create`, `baseline-on-migrate` ou reset automático.
-- API sob `/api`; Angular 21.2/Node 24 na pasta irmã `../loja-virtual-web`.
+- Monorepo: backend Java em `backend/`, Angular 21.2/Node 24 em `frontend/` e documentação canônica em `docs/`. API sob `/api`.
 - Controller → service → repository → entity. Records de entrada e saída separados; mapper estático sem acesso a repositórios.
 - Serviços transacionais com leituras `readOnly=true`; chamadas HTTP aos provedores ficam fora das transações. Orquestradores usam serviços de transação separados.
-- `./mvnw test` precisa de PostgreSQL exclusivo, configurado com `TEST_DB_URL/USERNAME/PASSWORD`. `./mvnw clean package` gera o JAR.
+- Execute Maven a partir de `backend/`: `./mvnw test` precisa de PostgreSQL exclusivo, configurado com `TEST_DB_URL/USERNAME/PASSWORD`. `./mvnw clean package` gera o JAR.
 
 ## Contratos e acesso
 
@@ -37,9 +37,9 @@ Responda sempre em PT-BR. Preserve alterações preexistentes e não publique au
 ## Testes e evidências
 
 - Manter regressões de propriedade, preço, endereço, nulidade, estado terminal e concorrência PostgreSQL.
-- `E2eApplication` fica exclusivamente em `src/test`; provedores fictícios nunca entram no JAR. Frontend E2E exibe aviso de simulação.
+- `E2eApplication` fica exclusivamente em `backend/src/test`; provedores fictícios nunca entram no JAR. Frontend E2E exibe aviso de simulação.
 - Alterar DTOs, OpenAPI, Insomnia e tipos Angular juntos. Documentar limitação/homologação externa pendente sem afirmar validação que não ocorreu.
-- Frontend antigo foi preservado em `legacy/` e backup; não reativar consumidores dos contratos anteriores.
+- Frontend antigo foi preservado em `frontend/legacy/` e backup; não reativar consumidores dos contratos anteriores.
 
 ## Documentação canônica
 

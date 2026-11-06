@@ -1,0 +1,97 @@
+<section class="collection-intro" aria-labelledby="collection-title">
+  <div>
+    <span class="eyebrow">DESIGN QUE GANHA FORMA</span>
+    <h1 id="collection-title">
+      Peças para o seu jeito<br class="desktop-break" />
+      de viver.
+    </h1>
+    <p>Explore formas, materiais e possibilidades em impressão 3D.</p>
+  </div>
+  <div class="intro-note">
+    <span aria-hidden="true"><app-icon name="box" /></span>
+    <div>
+      <strong>Feitas para fazer parte.</strong>
+      <p>Pronta entrega ou sob encomenda.<br />Escolha a opção que combina com você.</p>
+    </div>
+  </div>
+</section>
+<section id="catalogo" aria-labelledby="catalog-title" [attr.aria-busy]="loading()">
+  <div class="section-title">
+    <div>
+      <span class="eyebrow">EXPLORE A COLEÇÃO</span>
+      <h2 id="catalog-title">
+        {{
+          filtros().busca
+            ? 'Resultados da busca'
+            : filtros().familiaId
+              ? familiaNome()
+              : 'Todos os produtos'
+        }}
+      </h2>
+    </div>
+    @if (!loading() && !error()) {
+      <p class="result-count" role="status">
+        {{ total() }} {{ total() === 1 ? 'peça encontrada' : 'peças encontradas' }}
+      </p>
+    }
+  </div>
+  @if (filtros().busca || filtros().familiaId) {
+    <div class="active-filters" aria-label="Filtros aplicados">
+      @if (filtros().busca) {
+        <span class="badge">Busca: {{ filtros().busca }}</span>
+      }
+      @if (filtros().familiaId) {
+        <span class="badge">{{ familiaNome() }}</span>
+      }
+      <a routerLink="/" class="link">Limpar filtros</a>
+    </div>
+  }
+  @if (loading()) {
+    <div class="catalog-state" role="status">
+      <span class="loading-mark" aria-hidden="true"></span>
+      <h3>Carregando coleção…</h3>
+      <p>Estamos buscando as peças para você.</p>
+    </div>
+  } @else if (error()) {
+    <div class="catalog-state">
+      <p class="error" role="alert">{{ error() }}</p>
+      <button type="button" class="button secondary" (click)="tentarNovamente()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (!produtos().length) {
+    <div class="catalog-state">
+      <span class="empty-mark" aria-hidden="true"><app-icon name="box" /></span>
+      <h3>Nenhuma peça encontrada</h3>
+      <p>Experimente outra busca ou explore todas as famílias.</p>
+      <a routerLink="/" class="button">Ver todos os produtos</a>
+    </div>
+  } @else {
+    <div class="product-grid">
+      @for (produto of produtos(); track produto.id) {
+        <app-product-card [produto]="produto" />
+      }
+    </div>
+  }
+  @if (!loading() && !error() && totalPaginas() > 1) {
+    <nav class="pagination" aria-label="Páginas do catálogo">
+      <button
+        type="button"
+        class="button secondary"
+        [disabled]="pagina() === 0"
+        (click)="irPagina(pagina() - 1)"
+      >
+        <app-icon class="previous-icon" name="arrow" /> Anterior
+      </button>
+      <span aria-live="polite">Página {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
+      <button
+        type="button"
+        class="button secondary"
+        [disabled]="pagina() + 1 >= totalPaginas()"
+        (click)="irPagina(pagina() + 1)"
+      >
+        Próxima <app-icon name="arrow" />
+      </button>
+    </nav>
+  }
+</section>

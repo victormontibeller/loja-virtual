@@ -1,0 +1,111 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { Pedidos } from './pedidos';
+import { API } from '../../store/api';
+import { Pedido } from '../../store/models';
+
+const pedido = (id: number): Pedido => ({
+  id,
+  codigo: 'PED-' + id,
+  enderecoSnapshot: '{}',
+  subtotal: 50,
+  frete: 15,
+  total: 65,
+  servicoFrete: 'PAC',
+  prazoPreparacao: 5,
+  prazoTransito: 3,
+  entregaEstimada: '2026-11-01',
+  criadoEm: '2026-10-20T12:00:00Z',
+  expiraEm: '2026-10-20T12:30:00Z',
+  reservaAtiva: false,
+  pagamento: 'APROVADO',
+  producao: 'EM_PRODUCAO',
+  entrega: 'AGUARDANDO',
+  cancelado: false,
+  cancelamentoSolicitado: false,
+  rastreamento: null,
+  checkoutUrl: 'https://pagamento.example.test',
+  itens: [],
+  historico: [],
+});
+
+describe('Pedidos: navegação e etapas independentes', () => {
+  let http: HttpTestingController;
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([
+          { path: 'conta/pedidos/:id', component: Pedidos },
+          { path: 'admin/pedidos/:id', component: Pedidos, data: { admin: true } },
+        ]),
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+  afterEach(() => http.verify());
+
+  it('atualiza o pedido quando o id muda na mesma rota e cancela a leitura antiga', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/conta/pedidos/1', Pedidos);
+    const antigo = http.expectOne(API + '/me/pedidos/1');
+    await harness.navigateByUrl('/conta/pedidos/2', Pedidos);
+    expect(antigo.cancelled).toBe(true);
+    http.expectOne(API + '/me/pedidos/2').flush(pedido(2));
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('PED-2');
+    expect(harness.routeNativeElement?.textContent).not.toContain('PED-1');
+  });
+
+  it('mostra pagamento, produção e entrega sem oferecer pagamento já aprovado', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/conta/pedidos/1', Pedidos);
+    http.expectOne(API + '/me/pedidos/1').flush(pedido(1));
+    harness.detectChanges();
+    const tela = harness.routeNativeElement!;
+    expect(tela.textContent).toContain('Aprovado');
+    expect(tela.textContent).toContain('Em produção');
+    expect(tela.textContent).toContain('Aguardando');
+    expect(tela.textContent).not.toContain('Continuar pagamento');
+  });
+
+  it('não exibe expedição antes de concluir a produção', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/admin/pedidos/1', Pedidos);
+    http.expectOne(API + '/admin/pedidos/1').flush(pedido(1));
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('Concluir produção');
+    expect(harness.routeNativeElement?.textContent).not.toContain('Registrar envio');
+  });
+  for (const [estado, ativa, futuro, mostraPrazo] of [
+    ['PENDENTE', true, true, true],
+    ['PENDENTE', false, true, false],
+    ['PENDENTE', true, false, false],
+    ['APROVADO', true, true, false],
+    ['EXPIRADO', false, false, false],
+  ] as const) {
+    it(`exibe prazo real somente para reserva vigente: ${estado}, ativa=${ativa}, futuro=${futuro}`, async () => {
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl('/conta/pedidos/1', Pedidos);
+      http
+        .expectOne(API + '/me/pedidos/1')
+        .flush({
+          ...pedido(1),
+          pagamento: estado,
+          reservaAtiva: ativa,
+          expiraEm: new Date(Date.now() + (futuro ? 60_000 : -60_000)).toISOString(),
+        });
+      harness.detectChanges();
+      expect(harness.routeNativeElement?.textContent?.includes('Reserva dos itens até')).toBe(
+        mostraPrazo,
+      );
+      expect(harness.routeNativeElement?.textContent?.includes('Continuar pagamento')).toBe(
+        mostraPrazo,
+      );
+    });
+  }
+});

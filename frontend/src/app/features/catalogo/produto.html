@@ -1,0 +1,166 @@
+<nav class="breadcrumbs" aria-label="Você está aqui">
+  <a routerLink="/">Todos os produtos</a>
+  @if (produto(); as p) {
+    <span aria-hidden="true">/</span
+    ><a routerLink="/" [queryParams]="{ familiaId: p.familiaId }">{{ p.familia }}</a
+    ><span aria-hidden="true">/</span><span aria-current="page">{{ p.nome }}</span>
+  }
+</nav>
+@if (error()) {
+  <section class="product-state panel">
+    <h1>Não foi possível carregar esta peça</h1>
+    <p role="alert" class="error">{{ error() }}</p>
+    <button type="button" class="button secondary" (click)="tentarNovamente()">
+      Tentar novamente</button
+    ><a routerLink="/" class="link">Explorar a coleção</a>
+  </section>
+} @else if (produto(); as p) {
+  <section class="product-detail" aria-labelledby="product-title">
+    <div class="gallery">
+      <div class="product-image large">
+        @if (p.imagens[foto()] && imagemFalhou() !== p.imagens[foto()]) {
+          <img
+            [src]="api.image(p.imagens[foto()])"
+            [alt]="p.nome + ' — imagem ' + (foto() + 1)"
+            (error)="imagemFalhou.set(p.imagens[foto()])"
+          />
+        } @else {
+          <div class="image-placeholder">
+            <span aria-hidden="true"><app-icon name="box" /></span
+            ><span>Imagem não disponível</span>
+          </div>
+        }
+      </div>
+      @if (p.imagens.length > 1) {
+        <div class="thumbnails" aria-label="Imagens do produto">
+          @for (img of p.imagens; track $index; let i = $index) {
+            <button
+              type="button"
+              (click)="foto.set(i)"
+              [class.selected]="foto() === i"
+              [attr.aria-pressed]="foto() === i"
+              [attr.aria-label]="'Ver imagem ' + (i + 1)"
+            >
+              <img [src]="api.image(img, 'miniatura')" alt="" loading="lazy" />
+            </button>
+          }
+        </div>
+      }
+      <p class="gallery-note">Confira material, cor e tamanho na opção selecionada.</p>
+    </div>
+    <div class="detail-copy">
+      <span class="eyebrow">{{ p.familia }}</span>
+      <h1 id="product-title">{{ p.nome }}</h1>
+      <p class="description">{{ p.descricao }}</p>
+      @if (opcoes().length) {
+        <label class="field" for="produto-opcao"
+          >Escolha sua opção<select
+            id="produto-opcao"
+            class="control"
+            [ngModel]="sku()?.id"
+            (ngModelChange)="selecionar($event)"
+          >
+            @for (s of opcoes(); track s.id) {
+              <option [ngValue]="s.id">
+                {{ s.material }} · {{ s.cor }} · {{ s.tamanho }} —
+                {{ s.modalidade === 'ENCOMENDA' ? 'Sob encomenda' : 'Pronta entrega'
+                }}{{ s.disponivel < 1 ? ' (indisponível)' : '' }}
+              </option>
+            }
+          </select></label
+        >
+      }
+      @if (sku(); as s) {
+        <dl class="option-specs">
+          <div>
+            <dt>Material</dt>
+            <dd>{{ s.material }}</dd>
+          </div>
+          <div>
+            <dt>Cor</dt>
+            <dd>{{ s.cor }}</dd>
+          </div>
+          <div>
+            <dt>Tamanho</dt>
+            <dd>{{ s.tamanho }}</dd>
+          </div>
+        </dl>
+        <p class="price">{{ s.preco | currency: 'BRL' }}</p>
+        <p class="availability">
+          <span class="badge">{{
+            s.modalidade === 'ENCOMENDA' ? 'Sob encomenda' : 'Pronta entrega'
+          }}</span
+          ><span>{{ limite() > 0 ? 'Disponível para compra' : 'Indisponível no momento' }}</span>
+        </p>
+        @if (s.modalidade === 'ENCOMENDA') {
+          <p class="production-time">
+            Até {{ s.prazoProducao }} dias úteis de preparação após a aprovação do pagamento.
+          </p>
+        }
+        @if (limite() > 0) {
+          <div class="purchase-actions">
+            <label class="field" for="produto-quantidade"
+              >Quantidade<input
+                id="produto-quantidade"
+                class="control"
+                type="number"
+                min="1"
+                [max]="limite()"
+                step="1"
+                [(ngModel)]="quantidade" /></label
+            ><button type="button" class="button" (click)="adicionar()">
+              Adicionar ao carrinho
+            </button>
+          </div>
+          <p class="shipping-note">Consulte as opções de entrega e o valor total no carrinho.</p>
+        } @else {
+          <div class="notice">
+            Esta opção está indisponível. Escolha outra opção ou
+            <a routerLink="/" [queryParams]="{ familiaId: p.familiaId }">explore esta família</a>.
+          </div>
+        }
+      } @else {
+        <div class="notice">
+          Esta peça está sem opções disponíveis para compra.
+          <a routerLink="/" [queryParams]="{ familiaId: p.familiaId }"
+            >Explore outras peças desta família.</a
+          >
+        </div>
+      }
+      @if (mensagem()) {
+        <div class="cart-feedback" [class.error]="!adicionado()" role="status">
+          <span>{{ mensagem() }}</span>
+          @if (adicionado()) {
+            <a routerLink="/carrinho" class="link">Ver carrinho <app-icon name="arrow" /></a>
+          }
+        </div>
+      }
+    </div>
+  </section>
+  <section class="product-care" aria-labelledby="care-title">
+    <h2 id="care-title">Detalhes e cuidados</h2>
+    <div class="care-grid">
+      <div>
+        <h3>Acabamento</h3>
+        <p>{{ p.acabamento }}</p>
+      </div>
+      <div>
+        <h3>Como cuidar da sua peça</h3>
+        <p>{{ p.cuidados }}</p>
+      </div>
+      <div>
+        <h3>Produção e entrega</h3>
+        <p>
+          Pedidos com peças sob encomenda são enviados juntos após a produção. O prazo de transporte
+          é informado no carrinho.
+        </p>
+        <a routerLink="/ajuda" class="link">Tire suas dúvidas</a>
+      </div>
+    </div>
+  </section>
+} @else {
+  <section class="product-state panel" role="status">
+    <h1>Carregando peça…</h1>
+    <p>Estamos buscando os detalhes do produto.</p>
+  </section>
+}

@@ -13,9 +13,10 @@ Não iniciar duas instâncias sobre as mesmas portas. O caminho `/private/tmp/lo
 
 ### Compose ou PostgreSQL externo
 
-Copie `.env.example` para `.env` e preencha `DB_USERNAME` e `DB_PASSWORD` com as credenciais locais. O Compose lê `.env` automaticamente; o Maven exige que as variáveis sejam exportadas:
+Copie `backend/.env.example` para `backend/.env` e preencha `DB_USERNAME` e `DB_PASSWORD` com as credenciais locais. O Compose lê o `.env` desse diretório automaticamente; o Maven exige que as variáveis sejam exportadas. A partir da raiz do repositório:
 
 ```sh
+cd backend
 set -a
 . ./.env
 set +a
@@ -23,10 +24,10 @@ docker compose up -d postgres
 DEMO_SEED=true ./mvnw spring-boot:run
 ```
 
-Em outro terminal:
+Em outro terminal, a partir da raiz do repositório:
 
 ```sh
-cd ../loja-virtual-web
+cd frontend
 nvm use
 npm ci
 npm start
@@ -34,22 +35,24 @@ npm start
 
 Para instância externa, definir `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`. Para instalação inicial, usar banco vazio dedicado; não aplicar baseline ou converter automaticamente o antigo CRUD. O Compose fixa PostgreSQL 18.3 e expõe a porta somente no loopback. É uma alternativa à instância local, não deve rodar simultaneamente na mesma porta. Usuário e senha não têm valores padrão versionados; o Compose recusa iniciar sem as variáveis obrigatórias. Em volumes Compose já inicializados, mudar essas variáveis não altera usuários ou senhas existentes; preservar o volume e migrar explicitamente antes de reutilizá-lo.
 
+O arquivo `backend/compose.yaml` mantém o nome de projeto `loja-virtual` explicitamente, preservando a identidade usada antes da reorganização. Não apagar nem recriar volumes para ajustar caminhos. Configuração local, imagens e runtimes foram mantidos em `backend/.env` e `backend/var/`; o histórico da mudança está no [ADR 0006](adr/0006-monorepo.md).
+
 ### macOS sem Docker
 
 ```sh
-# Terminal 1, raiz do backend:
-bash scripts/dev-local.sh backend
-# Terminal 2, raiz do backend:
-bash scripts/dev-local.sh frontend
+# Terminal 1, raiz do repositório:
+bash backend/scripts/dev-local.sh backend
+# Terminal 2, raiz do repositório:
+bash backend/scripts/dev-local.sh frontend
 ```
 
-O script usa PostgreSQL em `/usr/local/opt/postgresql@18/bin`, Java em `$HOME/Library/Java/JavaVirtualMachines/ms-21.0.9/Contents/Home` e Node em `var/tools/node-v24.21.0-darwin-x64/bin`. Esses caminhos são específicos desta máquina. Ajustar `LOJA_PG_BIN`, `LOJA_JAVA_HOME` e `LOJA_NODE_BIN` para instalações equivalentes; não alterar runtimes globais.
+O script usa PostgreSQL em `/usr/local/opt/postgresql@18/bin`, Java em `$HOME/Library/Java/JavaVirtualMachines/ms-21.0.9/Contents/Home` e Node em `backend/var/tools/node-v24.21.0-darwin-x64/bin`. Esses caminhos são específicos desta máquina. Ajustar `LOJA_PG_BIN`, `LOJA_JAVA_HOME` e `LOJA_NODE_BIN` para instalações equivalentes; não alterar runtimes globais.
 
-O script conecta à instância PostgreSQL 18 do Schools em `127.0.0.1:5432`, com credenciais do `.env` local (ignorado pelo Git) ou do ambiente, mantendo o banco `loja_3d_dev` separado de `schools_db`. Inicie o serviço com `brew services start postgresql@18` quando necessário. O script não inicializa nem encerra clusters compartilhados. As variáveis já definidas no ambiente têm prioridade sobre o `.env`; usuário e senha são obrigatórios. `DB_HOST`, `DB_PORT`, `DB_USERNAME` e `DB_PASSWORD` permitem sobrescrever a conexão; `DB_URL` explícita no backend usa diretamente o banco informado.
+O script conecta à instância PostgreSQL 18 do Schools em `127.0.0.1:5432`, com credenciais de `backend/.env` (ignorado pelo Git) ou do ambiente, mantendo o banco `loja_3d_dev` separado de `schools_db`. Inicie o serviço com `brew services start postgresql@18` quando necessário. O script não inicializa nem encerra clusters compartilhados. As variáveis já definidas no ambiente têm prioridade sobre o `.env`; usuário e senha são obrigatórios. `DB_HOST`, `DB_PORT`, `DB_USERNAME` e `DB_PASSWORD` permitem sobrescrever a conexão; `DB_URL` explícita no backend usa diretamente o banco informado.
 
-O cluster anterior em `var/postgres-local` e seu arquivo de senha são preservados e ignorados pelo Git. Se o banco de destino ainda não existir e houver esse cluster antigo, o script exige transferência por dump/restore antes de continuar. Nunca copiar arquivos físicos com o PostgreSQL em execução; usar backup lógico.
+O cluster anterior em `backend/var/postgres-local` e seu arquivo de senha são preservados e ignorados pelo Git. Se o banco de destino ainda não existir e houver esse cluster antigo, o script exige transferência por dump/restore antes de continuar. Nunca copiar arquivos físicos com o PostgreSQL em execução; usar backup lógico.
 
-Ctrl+C encerra backend/frontend. `bash scripts/dev-local.sh parar-banco` recusa encerrar o PostgreSQL compartilhado para não afetar Schools. `bash scripts/dev-local.sh banco` verifica a conexão e cria somente `loja_3d_dev` se necessário, respeitando a proteção do cluster antigo. O script de backend habilita `DEMO_SEED=true` por padrão; sobrescrever explicitamente se não desejar catálogo demonstrativo.
+Ctrl+C encerra backend/frontend. Na raiz do repositório, `bash backend/scripts/dev-local.sh parar-banco` recusa encerrar o PostgreSQL compartilhado para não afetar Schools. `bash backend/scripts/dev-local.sh banco` verifica a conexão e cria somente `loja_3d_dev` se necessário, respeitando a proteção do cluster antigo. O script de backend habilita `DEMO_SEED=true` por padrão; sobrescrever explicitamente se não desejar catálogo demonstrativo.
 
 ## Configuração
 
@@ -66,7 +69,7 @@ Ctrl+C encerra backend/frontend. `bash scripts/dev-local.sh parar-banco` recusa 
 | `RESEND_API_KEY` | Chave do Resend para envio; somente no ambiente do backend |
 | `RESEND_FROM` | Remetente autorizado no domínio verificado do Resend, por exemplo `Loja 3D <acesso@seu-dominio>` |
 | `RECUPERACAO_EMAIL_CHAVE` | Chave AES de 32 bytes, representada por exatamente 64 caracteres hexadecimais, para payloads temporários da fila |
-| `MEDIA_DIR` | Diretório persistente de imagens; padrão `./var/media` |
+| `MEDIA_DIR` | Diretório persistente de imagens; padrão `./var/media`, resolvido em `backend/var/media` ao iniciar em `backend/` |
 | `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `MP_RECEBEDOR_ID` | Credenciais, assinatura e recebedor Mercado Pago |
 | `MP_LIVE_MODE` | Padrão false; habilitar produção somente após homologação |
 | `CEP_ORIGEM`, `CORREIOS_SERVICOS` | CEP de oito dígitos e códigos separados por vírgula |

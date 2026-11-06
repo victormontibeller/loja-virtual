@@ -3,12 +3,14 @@
 ## Fluxo de trabalho
 
 1. Registrar base e alterações preexistentes antes de editar. Fazer triagem de segurança, integridade e desempenho na área afetada.
-2. Identificar consumidores antes de substituir código. Preservar alterações alheias, backups e `legacy/`.
+2. Identificar consumidores antes de substituir código. Preservar alterações alheias, backups e `frontend/legacy/`.
 3. Implementar comportamento e regressões proporcionais ao risco. Não duplicar testes que apenas repetem a implementação.
 4. Executar [os testes aplicáveis](08_TESTES.md), revisar o diff e atualizar documentos e contratos.
 5. Entregar evidências, removidos e pendências. Commit, push e publicação não são automáticos.
 
 ## Backend
+
+O projeto Maven e seus fontes ficam em `backend/`. Executar o Wrapper, o Compose e os comandos que carregam `.env` nesse diretório. A documentação compartilhada permanece em `docs/`, na raiz do repositório.
 
 - Manter `controller → service → repository → model`, com records separados para entrada e saída e mapper estático sem acesso ao banco.
 - Regras de preço, estoque, propriedade, idempotência e estados pertencem aos services.
@@ -27,6 +29,8 @@
 
 ## Frontend
 
+O projeto Angular fica em `frontend/`. Executar npm nesse diretório; os caminhos de código mencionados a seguir são relativos a `frontend/src/app/`.
+
 - Usar componentes Angular por funcionalidade, extraindo a tela junto com sua migração. Evitar novas páginas monolíticas em `store/`.
 - Compartilhar API, sessão, carrinho e leitura das famílias. Não repetir subscriptions de busca que permitam resposta antiga sobrescrever filtros novos.
 - Manter os tipos da API explícitos. Não recalcular estados de negócio ou inferir aprovação pelo navegador.
@@ -38,7 +42,7 @@
 
 ## Evolução e remoções
 
-Uma substituição deve remover imports, rotas, estilos e serviços que tenham ficado sem consumidores no aplicativo ativo. O arquivo histórico `legacy/` permanece fora do build e não deve ser reativado.
+Uma substituição deve remover imports, rotas, estilos e serviços que tenham ficado sem consumidores no aplicativo ativo. O arquivo histórico `frontend/legacy/` permanece fora do build e não deve ser reativado.
 
 Mudança de contrato exige atualizar DTOs, OpenAPI, coleção Insomnia e tipos Angular juntos. Documentar uma decisão arquitetural duradoura em ADR com contexto, alternativas, consequências e status. Não copiar políticas de reset ou compatibilidade do schools para o banco desta aplicação.
 

@@ -1,0 +1,115 @@
+/* Included by form-bearing components; selectors stay inside their Angular scope. */
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 18px;
+  border: 1px solid var(--blue);
+  border-radius: var(--radius);
+  background: var(--blue);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+  text-decoration: none;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+button.secondary {
+  background: #fff;
+  border-color: var(--line);
+  color: var(--ink);
+}
+button.link {
+  background: transparent;
+  border-color: transparent;
+  color: var(--blue);
+  padding: 8px 0;
+  text-decoration: underline;
+}
+button:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  border: 1px solid #aab4c2;
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-top: 8px;
+  font: inherit;
+  background: var(--surface);
+  color: var(--ink);
+}
+input:disabled {
+  background: var(--paper);
+}
+textarea {
+  resize: vertical;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  display: inline-block;
+  width: 20px;
+  min-height: 20px;
+  margin: 0 8px 0 0;
+  accent-color: var(--blue);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+label small {
+  display: block;
+  font-weight: 400;
+  margin-top: 6px;
+}
+.filters {
+  display: flex;
+  align-items: end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 24px 0;
+}
+.filters label {
+  flex: 1;
+  min-width: 160px;
+  margin: 0;
+}
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 24px 0;
+  min-width: 0;
+}
+legend {
+  padding: 0 8px;
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .filters label {
+    min-width: 0;
+  }
+}

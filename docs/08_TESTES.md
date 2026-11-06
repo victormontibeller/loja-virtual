@@ -4,9 +4,10 @@
 
 Usar Java 21, Node 24 e PostgreSQL 18. Bancos de teste são exclusivos, sem dados reais; definir `TEST_DB_URL`, `TEST_DB_USERNAME` e `TEST_DB_PASSWORD`. Não usar H2, reset automático ou banco de produção.
 
-Exemplo com o Compose local, executado na raiz do backend:
+Exemplo com o Compose local, começando na raiz do repositório:
 
 ```sh
+cd backend
 set -a
 . ./.env
 set +a
@@ -20,21 +21,21 @@ export TEST_DB_PASSWORD="$DB_PASSWORD"
 ./mvnw clean package
 ```
 
-Preencha o `.env` local a partir de `.env.example` antes desses comandos. O perfil test usa porta 5432 e banco `loja_3d_test`; usuário e senha devem ser informados por `TEST_DB_USERNAME` e `TEST_DB_PASSWORD`.
+Preencha `backend/.env` a partir de `backend/.env.example` antes desses comandos. O perfil test usa porta 5432 e banco `loja_3d_test`; usuário e senha devem ser informados por `TEST_DB_USERNAME` e `TEST_DB_PASSWORD`.
 
 A instância local compartilhada com Schools usa a mesma conexão do Compose acima; não iniciar os dois servidores na mesma porta. Criar um banco de teste separado e exportar as mesmas variáveis. O script cria somente `loja_3d_dev`; não cria banco de testes.
 
-No frontend:
+No frontend, em outro terminal a partir da raiz do repositório:
 
 ```sh
-cd ../loja-virtual-web
+cd frontend
 nvm use
 npm ci
 npm test -- --watch=false
 npm run build
 ```
 
-O JAR fica em `target/` e o build Angular em `dist/loja-virtual-web/browser`. Verificar o conteúdo do JAR para confirmar ausência de `E2eApplication` e seus provedores; testes precisam permanecer em `src/test`.
+O JAR fica em `backend/target/` e o build Angular em `frontend/dist/loja-virtual-web/browser`. Verificar o conteúdo do JAR para confirmar ausência de `E2eApplication` e seus provedores; testes precisam permanecer em `backend/src/test`.
 
 ## Camadas de verificação
 
@@ -84,11 +85,11 @@ Executar a suíte de backend com PostgreSQL exclusivo e remetente/provedor contr
 
 No frontend, testar solicitação e redefinição, confirmação da senha, estados de envio/erro/sucesso e navegação acessível. Verificar que o fragmento é retirado da URL, o token não vai para storage e o atalho de conteúdo não perde o token já capturado. Recarregamento deve orientar a reabrir o link. Após redefinição ou `401`, preservar carrinho e tentativas de checkout; uma resposta antiga não pode apagar sessão mais recente.
 
-Playwright pode controlar as respostas dos endpoints de recuperação para conferir a interface. A cobertura transacional permanece nos testes PostgreSQL. Não expor endpoint que revele tokens na aplicação normal. Provedores fictícios ficam exclusivamente em `src/test`; o roteiro de [homologação Resend](homologacao.md#resend--recuperação-de-senha) registra separadamente a entrega real.
+Playwright pode controlar as respostas dos endpoints de recuperação para conferir a interface. A cobertura transacional permanece nos testes PostgreSQL. Não expor endpoint que revele tokens na aplicação normal. Provedores fictícios ficam exclusivamente em `backend/src/test`; o roteiro de [homologação Resend](homologacao.md#resend--recuperação-de-senha) registra separadamente a entrega real.
 
 ## Playwright e inspeção visual
 
-Executar `npm run e2e` na pasta do frontend para a suíte em `e2e/*.spec.ts`, configurada por `playwright.config.ts`. Antes, iniciar `E2eApplication` na porta 8082 com banco exclusivo, conforme a próxima seção. A configuração Playwright inicializa o frontend em 4201; não iniciar um segundo servidor na mesma porta.
+Executar `npm run e2e` em `frontend/` para a suíte em `frontend/e2e/*.spec.ts`, configurada por `frontend/playwright.config.ts`. Antes, iniciar `E2eApplication` na porta 8082 com banco exclusivo, conforme a próxima seção. A configuração Playwright inicializa o frontend em 4201; não iniciar um segundo servidor na mesma porta.
 
 Instalar Chromium quando a máquina ainda não o tiver (`npx playwright install chromium`). Como alternativa, `E2E_CHROME=1 npm run e2e` usa o Chrome já instalado. A suíte usa desktop 1440 × 1000 e celular 390 × 844. Também verifica reflow em 768 × 1024, 1280 × 600 e 640 × 450 (área útil equivalente a 200% em 1280 × 900). Essa emulação não deve ser descrita como aferição do controle de zoom nativo. Os testes da jornada criam compradores e produtos próprios identificados por `e2e-compra-`, preservam o histórico e desativam esses produtos ao concluir. Não truncam o banco nem consomem o estoque demonstrativo. Requisições eventualmente interceptadas são fixtures explícitas; não usar credenciais externas.
 
@@ -100,7 +101,7 @@ No painel móvel, verificar abertura por teclado, foco contido, Escape, botão d
 
 1. Criar banco exclusivo `loja_3d_e2e` e exportar `TEST_DB_URL/USERNAME/PASSWORD` correspondentes.
 2. Configurar `ADMIN_EMAIL=admin@example.test` e uma senha fictícia de 12–72 caracteres e no máximo 72 bytes UTF-8 em `ADMIN_PASSWORD`, fora do Git.
-3. Na raiz do backend, iniciar:
+3. Em `backend/`, iniciar:
 
 ```sh
 DEMO_SEED=true ./mvnw spring-boot:test-run \
@@ -108,7 +109,7 @@ DEMO_SEED=true ./mvnw spring-boot:test-run \
   '-Dspring-boot.run.arguments=--server.port=8082 --loja.cors-origins=http://localhost:4201,http://127.0.0.1:4201 --loja.conciliacao-ms=1000'
 ```
 
-4. No terminal do frontend, definir `E2E_ADMIN_EMAIL` e `E2E_ADMIN_PASSWORD` com o mesmo administrador fictício configurado na API e executar `npm run e2e`. Para inspeção manual, executar `npm run e2e:serve` e abrir `http://localhost:4201`. Confirmar o aviso “AMBIENTE DE TESTES CONTROLADOS”. Não executar dois servidores em 4201 simultaneamente.
+4. No terminal em `frontend/`, definir `E2E_ADMIN_EMAIL` e `E2E_ADMIN_PASSWORD` com o mesmo administrador fictício configurado na API e executar `npm run e2e`. Para inspeção manual, executar `npm run e2e:serve` e abrir `http://localhost:4201`. Confirmar o aviso “AMBIENTE DE TESTES CONTROLADOS”. Não executar dois servidores em 4201 simultaneamente.
 5. Cadastrar comprador fictício, completar CPF/telefone e endereço. Comprar pronta entrega, encomenda e pedido misto; atualizar o pedido após conciliação.
 6. Com administrador, editar catálogo, iniciar/concluir produção, expedir e confirmar entrega. Usar outro pedido pago ainda não enviado para reembolso.
 7. Conferir que a aplicação normal sem credenciais exibe indisponibilidade, sem ofertas ou aprovação fictícias.

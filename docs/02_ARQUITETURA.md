@@ -2,7 +2,7 @@
 
 ## Componentes e limites
 
-Backend monolítico em Java 21/Spring Boot 4.1.1; frontend Angular 21.2/Node 24 na pasta irmã `../loja-virtual-web`. PostgreSQL 18 é usado em desenvolvimento, teste e produção. Flyway mantém o esquema; Hibernate apenas valida. Não há alteração de API ou banco motivada exclusivamente pelo design system.
+Backend monolítico em Java 21/Spring Boot 4.1.1 em `backend/`; frontend Angular 21.2/Node 24 em `frontend/`. Ambos compartilham o mesmo repositório e a documentação em `docs/`, mantendo builds e dependências próprios, conforme o [ADR 0006](adr/0006-monorepo.md). PostgreSQL 18 é usado em desenvolvimento, teste e produção. Flyway mantém o esquema; Hibernate apenas valida. A organização dos diretórios não altera API, banco ou comportamento.
 
 ```mermaid
 flowchart LR
@@ -88,6 +88,6 @@ O diagrama resume a jornada; guards de estado em services continuam obrigatório
 
 ## Frontend
 
-O shell concentra cabeçalho, menu de famílias e navegação administrativa. Páginas ficam em `features/`; `store/` mantém serviços de API, sessão, catálogo compartilhado, carrinho e modelos. Componentes visuais compartilhados não implementam autorização ou regras financeiras.
+O shell concentra cabeçalho, menu de famílias e navegação administrativa. Sob `frontend/src/app/`, páginas ficam em `features/`; `store/` mantém serviços de API, sessão, catálogo compartilhado, carrinho e modelos. Componentes visuais compartilhados não implementam autorização ou regras financeiras.
 
 A URL é a fonte dos filtros do catálogo. A leitura de famílias é compartilhada; buscas em curso são canceladas quando o filtro muda. O token fica em `sessionStorage`, e o interceptor só o envia para a origem e o caminho da API. Guards e ocultação de ações ajudam a navegação; a autorização definitiva está no backend.

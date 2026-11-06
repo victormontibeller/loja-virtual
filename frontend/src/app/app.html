@@ -1,0 +1,95 @@
+<a class="skip" [href]="url().split('#')[0] + '#conteudo'">Pular para o conteúdo</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" routerLink="/" aria-label="Loja 3D — início"
+      ><span class="brand-symbol"><app-icon name="box" /></span
+      ><span>loja<span class="brand-accent">3D</span><small>DESIGN QUE GANHA FORMA</small></span></a
+    >
+    <form class="search" role="search" (ngSubmit)="pesquisar()">
+      <label class="sr-only" for="busca-global">Buscar peças</label
+      ><input
+        id="busca-global"
+        name="busca"
+        [(ngModel)]="busca"
+        placeholder="Encontre sua próxima peça"
+        type="search"
+        autocomplete="off"
+      /><button type="submit" aria-label="Buscar"><app-icon name="search" /></button>
+    </form>
+    <nav class="utilities" aria-label="Navegação principal">
+      <details #account class="account">
+        <summary aria-label="Minha conta"><app-icon name="user" /><span>Minha conta</span></summary>
+        <div class="account-menu">
+          @if (session.token()) {
+            @if (session.token()?.clienteId) {
+              <a routerLink="/conta">Meus dados e endereços</a
+              ><a routerLink="/conta/pedidos">Meus pedidos</a>
+            }
+            @if (session.token()?.role === 'ADMIN') {
+              <a routerLink="/admin">Administrar</a>
+            }
+            <button (click)="session.sair(); fecharMenus()">Sair</button>
+          } @else {
+            <a routerLink="/entrar">Entrar</a><a routerLink="/cadastro">Criar conta</a>
+          }
+        </div>
+      </details>
+      <a class="utility" routerLink="/ajuda" aria-label="Suporte"
+        ><app-icon name="support" /><span>Suporte</span></a
+      >
+      <a
+        class="utility cart"
+        routerLink="/carrinho"
+        [attr.aria-label]="'Carrinho, ' + cart.quantidade() + ' itens'"
+        ><app-icon name="cart" /><span>Carrinho</span
+        ><span class="count">{{ cart.quantidade() }}</span></a
+      >
+    </nav>
+  </div>
+</header>
+@if (teste()) {
+  <p class="test-notice" role="status">
+    AMBIENTE DE TESTES CONTROLADOS — pagamentos e fretes simulados. Nenhuma cobrança real.
+  </p>
+}
+<div class="workspace" [class.with-sidebar]="lateral()">
+  @if (lateral()) {
+    <div class="mobile-toolbar">
+      <button
+        #menuButton
+        class="menu-trigger"
+        (click)="abrirMenu()"
+        [attr.aria-expanded]="drawer()"
+        aria-controls="mobile-navigation"
+      >
+        <app-icon name="menu" />{{ admin() ? 'Menu de gestão' : 'Categorias' }}</button
+      ><span>{{ admin() ? 'Administração' : 'Objetos para o seu dia' }}</span>
+    </div>
+    <aside class="desktop-sidebar"><app-category-nav [admin]="admin()" /></aside>
+  }
+  <main #main id="conteudo" tabindex="-1"><router-outlet /></main>
+</div>
+@if (drawer()) {
+  <div class="drawer-backdrop" (click)="fecharMenus()"></div>
+  <section
+    id="mobile-navigation"
+    class="drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-title"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+  >
+    <div class="drawer-header">
+      <h2 id="drawer-title">{{ admin() ? 'Gestão da loja' : 'Categorias' }}</h2>
+      <button class="close-button" (click)="fecharMenus()" cdkFocusInitial aria-label="Fechar menu">
+        <app-icon name="close" />
+      </button>
+    </div>
+    <app-category-nav
+      [admin]="admin()"
+      (click)="$any($event.target).closest('a') && fecharMenus()"
+    />
+  </section>
+}
+<app-site-footer />

@@ -4,7 +4,7 @@
 
 PostgreSQL 18 em todos os perfis. `spring.jpa.hibernate.ddl-auto=validate`, Flyway habilitado e limpeza desabilitada. Não usar H2 para aceite, `ddl-auto=update/create`, `baseline-on-migrate` ou reset automático.
 
-As migrations em `src/main/resources/db/migration` são a fonte do esquema:
+As migrations em `backend/src/main/resources/db/migration` são a fonte do esquema:
 
 | Versão | Alteração |
 | --- | --- |
@@ -50,7 +50,7 @@ A assinatura do pedido inclui conteúdo da compra; reutilizar chave com outro co
 
 Dev, testes unitários/integrados e navegador controlado usam bancos separados. `TEST_DB_URL` nunca aponta para dev compartilhado ou produção. O script local cria apenas `loja_3d_dev`; o operador cria os bancos de teste necessários. Ele não apaga nem reinicializa um cluster existente.
 
-Backups incluem dump lógico do PostgreSQL e mídia; validar restauração em uma instância separada antes da publicação. A instância local atual é compartilhada com Schools em `127.0.0.1:5432`, mantendo bancos separados. O cluster anterior em `var/postgres-local` é preservado, dentro da pasta sincronizada: não copiar/sincronizar arquivos físicos de um cluster em execução. Para persistência durável, usar instância fora dessa pasta. Caminhos temporários de auditorias antigas não são configuração atual.
+Backups incluem dump lógico do PostgreSQL e mídia; validar restauração em uma instância separada antes da publicação. A instância local atual é compartilhada com Schools em `127.0.0.1:5432`, mantendo bancos separados. O cluster anterior em `backend/var/postgres-local` é preservado, dentro da pasta sincronizada: não copiar/sincronizar arquivos físicos de um cluster em execução. Para persistência durável, usar instância fora dessa pasta. Caminhos temporários de auditorias antigas não são configuração atual.
 
 ## Migração de documentos existentes (V5)
 

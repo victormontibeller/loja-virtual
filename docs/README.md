@@ -22,6 +22,8 @@ A estrutura se inspira na separação entre regras, decisões e evidências do p
 
 Ao alterar comportamento, atualizar o documento responsável e, quando necessário, um ADR. Não manter cópias conflitantes de comandos no README, em instruções para agentes ou em relatórios históricos. Arquivos históricos permanecem acessíveis nos caminhos originais.
 
+O repositório reúne `backend/`, `frontend/` e `docs/`. Os caminhos de arquivos nesta documentação partem da raiz do repositório, salvo quando o comando indica outro diretório. Maven, Compose e `.env` pertencem a `backend/`; npm e Playwright, a `frontend/`. O [ADR 0006](adr/0006-monorepo.md) registra a reorganização e os caminhos anteriores. Comandos e evidências dos relatos históricos descrevem a estrutura existente na data de sua execução.
+
 Última entrega: [recuperação de senha e validação de 06/11/2026](historico/2026-11-06-recuperacao-senha.md).
 
 A [auditoria anterior](historico/2026-10-20-auditoria-projeto.md) registra as reproduções que motivaram as correções. O [design system](historico/2026-10-20-design-system.md) e seus resultados anteriores permanecem no histórico; regras atuais e evidências de cada versão são documentos distintos.

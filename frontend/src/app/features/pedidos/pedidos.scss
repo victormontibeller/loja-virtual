@@ -1,0 +1,134 @@
+:host {
+  display: block;
+}
+.back-link {
+  display: inline-block;
+  color: var(--blue);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+.order .section-title {
+  margin-top: 0;
+}
+.order h2 {
+  font-size: 19px;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.order .section-title a {
+  text-decoration: none;
+}
+.order .section-title a:hover {
+  text-decoration: underline;
+}
+.order .price {
+  font-size: 24px;
+  white-space: nowrap;
+}
+.order h3 {
+  font-size: 16px;
+}
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding: 20px;
+  margin: 22px 0;
+  background: var(--paper);
+  border-radius: 10px;
+}
+.status-grid small {
+  display: block;
+  margin-bottom: 8px;
+}
+.status-grid strong {
+  font-size: 14px;
+}
+.status-grid [data-state='APROVADO'],
+.status-grid [data-state='CONCLUIDA'],
+.status-grid [data-state='ENTREGUE'] {
+  color: #17603e;
+}
+.status-grid [data-state='REVISAO'],
+.status-grid [data-state='REEMBOLSANDO'] {
+  color: #7a4d07;
+}
+.order-details-link {
+  display: inline-block;
+  font-size: 14px;
+  color: var(--blue);
+}
+.delivery-details {
+  padding: 2px 0;
+}
+.order .actions {
+  margin: 24px 0;
+}
+.order .actions label {
+  flex: 1;
+  min-width: 180px;
+  max-width: 300px;
+  margin-bottom: 0;
+}
+.order .split {
+  font-size: 14px;
+  padding: 12px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+.order .split strong {
+  white-space: nowrap;
+}
+.timeline {
+  border-left: 2px solid var(--line);
+  list-style: none;
+  padding-left: 20px;
+  margin: 24px 0;
+}
+.timeline li {
+  position: relative;
+  font-size: 14px;
+  margin: 18px 0;
+}
+.timeline li:before {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+  left: -25px;
+  top: 7px;
+}
+.timeline small {
+  margin-left: 12px;
+}
+.empty {
+  text-align: center;
+  padding: 48px 24px;
+}
+@media (max-width: 600px) {
+  .status-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 16px;
+  }
+  .status-grid > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .status-grid small {
+    margin: 0;
+  }
+  .order .price {
+    font-size: 21px;
+  }
+  .timeline small {
+    display: block;
+    margin: 4px 0 0;
+  }
+  .order .actions {
+    align-items: stretch;
+  }
+}
