@@ -66,6 +66,7 @@ Ctrl+C encerra backend/frontend. Na raiz do repositório, `bash backend/scripts/
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Bootstrap optativo; senha de 12–72 caracteres e no máximo 72 bytes UTF-8 |
 | `DEMO_SEED` | Catálogo demonstrativo idempotente; propriedade padrão false |
 | `FRONTEND_URL`, `CORS_ORIGINS` | URL pública e lista de origens autorizadas; link de recuperação exige HTTPS em produção |
+| `API_PUBLICA_URL` | Base absoluta da API usada nas prévias de compartilhamento, incluindo `/api`. Com frontend e API em origens diferentes, definir a URL externa da API explicitamente. |
 | `RESEND_API_KEY` | Chave do Resend para envio; somente no ambiente do backend |
 | `RESEND_FROM` | Remetente autorizado no domínio verificado do Resend, por exemplo `Loja 3D <acesso@seu-dominio>` |
 | `RECUPERACAO_EMAIL_CHAVE` | Chave AES de 32 bytes, representada por exatamente 64 caracteres hexadecimais, para payloads temporários da fila |
@@ -80,6 +81,14 @@ Ctrl+C encerra backend/frontend. Na raiz do repositório, `bash backend/scripts/
 | `PORT` | Porta do backend; padrão 8080 |
 
 Não duplicar segredos em arquivos versionados ou no Angular. A configuração sem credenciais deve resultar em 503 nas operações correspondentes. `/api/integracoes/status` informa disponibilidade de configuração; não comprova homologação ou saúde em tempo real da conta externa.
+
+## Ficha da peça e compartilhamento
+
+Flyway V7 acrescenta ao SKU a galeria e as medidas opcionais da peça. Para registros existentes, a galeria começa vazia e as medidas ficam sem valor. Cadastre fotos reais e medidas sem embalagem pelo painel administrativo. O catálogo usa as fotos gerais enquanto a variação aguarda fotos próprias.
+
+O HTML público do compartilhamento aponta para a loja em `FRONTEND_URL`. Links da prévia e imagens usam `API_PUBLICA_URL`, cujo padrão é a origem configurada em `FRONTEND_URL` seguida de `/api`. Para `localhost` e `127.0.0.1`, o padrão usa a porta do backend. Em produção, configurar ambas com as URLs HTTPS acessíveis externamente e verificar se o serviço de mensagens consegue ler o HTML e a imagem sem login. No E2E com portas separadas, usar `FRONTEND_URL=http://localhost:4201` e `API_PUBLICA_URL=http://localhost:8082/api`.
+
+A estimativa pública e a cotação do checkout dependem da mesma integração Correios. A primeira limita consultas por IP remoto e por instância, em memória, por minuto. Em uma implantação com proxy ou várias réplicas, observar a origem das conexões e a soma dos limites das instâncias.
 
 ## Recuperação de senha e Resend
 

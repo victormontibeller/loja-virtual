@@ -3,6 +3,7 @@ package com.loja.virtual.controller;
 import com.loja.virtual.dto.EstoqueInput;
 import com.loja.virtual.dto.FamiliaInput;
 import com.loja.virtual.dto.FamiliaView;
+import com.loja.virtual.dto.FilaPedido;
 import com.loja.virtual.dto.Pagina;
 import com.loja.virtual.dto.PedidoView;
 import com.loja.virtual.dto.ProdutoInput;
@@ -59,7 +60,7 @@ public class AdminCatalogoController {
   @Operation(summary = "Consultar fila de produção paga")
   @ApiResponse(responseCode = "200", description = "Operação concluída", useReturnTypeSchema = true)
   public ResponseEntity<Pagina<PedidoView>> fila(@ParameterObject @PageableDefault Pageable p) {
-    return ResponseEntity.ok(pedidos.fila(p));
+    return ResponseEntity.ok(pedidos.fila(FilaPedido.PRODUCAO, p));
   }
 
   @GetMapping("/produtos")
@@ -74,7 +75,7 @@ public class AdminCatalogoController {
       @RequestParam(required = false) String busca,
       @RequestParam(required = false) Long familiaId,
       @ParameterObject @PageableDefault(sort = "id") Pageable p) {
-    return ResponseEntity.ok(service.produtos(busca, familiaId, p, true));
+    return ResponseEntity.ok(service.produtosAdmin(busca, familiaId, p));
   }
 
   @PostMapping("/produtos")

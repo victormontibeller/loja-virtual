@@ -20,6 +20,7 @@ public class CotacaoService {
   private final ContaService conta;
   private final CarrinhoService carrinho;
   private final FreteGateway frete;
+  private final LimiteEstimativaFrete limiteEstimativa;
   private final CalendarioService calendario;
   private final CotacaoFreteRepository cotacoes;
   private final TransactionTemplate tx;
@@ -72,17 +73,31 @@ public class CotacaoService {
                           q.getValor(),
                           q.getPrazoDias(),
                           c.carrinho().prazo(),
-                          calendario.entrega(c.carrinho().prazo(), q.getPrazoDias()),
+                          o.entregaEstimada(),
                           q.getExpiraEm());
                     })
                 .toList());
   }
 
-  public List<FreteGateway.Opcao> consultar(Contexto c) {
-    return frete.cotar(
-        c.cep(),
-        c.carrinho().linhas().stream().map(CarrinhoService.Linha::volume).toList(),
-        calendario.somarUteis(calendario.hoje(), c.carrinho().prazo()));
+  public List<EstimativaFreteView> estimar(EstimativaFreteInput d, String ip) {
+    limiteEstimativa.registrar(ip);
+    var linha = carrinho.linhaPublica(d.skuId(), d.quantidade());
+    int preparo = linha.modalidade() == Modalidade.ENCOMENDA ? linha.prazoProducao() : 0;
+    return consultar(d.cep(), List.of(linha.volume()), preparo);
+  }
+
+  private List<EstimativaFreteView> consultar(Contexto c) {
+    var volumes = c.carrinho().linhas().stream().map(CarrinhoService.Linha::volume).toList();
+    return consultar(c.cep(), volumes, c.carrinho().prazo());
+  }
+
+  private List<EstimativaFreteView> consultar(
+      String cep, List<FreteGateway.Volume> volumes, int preparo) {
+    var postagem = calendario.somarUteis(calendario.hoje(), preparo);
+    return frete.cotar(cep, volumes, postagem).stream()
+        .map(opcao -> new EstimativaFreteView(opcao.servico(), opcao.valor(), opcao.prazoDias(),
+            preparo, postagem.plusDays(opcao.prazoDias())))
+        .toList();
   }
 
   public Contexto revalidar(CheckoutInput d) {

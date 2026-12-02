@@ -23,14 +23,20 @@ public class PedidoService {
   private final SkuRepository skus;
   private final AcessoService acesso;
 
-  public Pagina<PedidoView> fila(Pageable page) {
+  public ResumoPedidosView resumo() {
     acesso.admin();
-    return pagina(
-        pedidos.filaProducao(
-            PageRequest.of(
-                page.getPageNumber(),
-                Math.min(page.getPageSize(), 100),
-                Sort.by("criadoEm", "id"))));
+    return pedidos.resumo();
+  }
+
+  public Pagina<PedidoView> fila(FilaPedido fila, Pageable page) {
+    acesso.admin();
+    var ordem = Sort.by("criadoEm", "id");
+    var pag = PageRequest.of(page.getPageNumber(), Math.min(page.getPageSize(), 100), ordem);
+    return pagina(switch (fila) {
+      case PRODUCAO -> pedidos.filaProducao(pag);
+      case EXPEDICAO -> pedidos.filaExpedicao(pag);
+      case ANALISE -> pedidos.filaAnalise(pag);
+    });
   }
 
   public PedidoView obter(Long id, boolean admin) {

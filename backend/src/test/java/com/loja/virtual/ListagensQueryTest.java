@@ -22,25 +22,27 @@ class ListagensQueryTest extends LojaTestBase {
         var p = new Produto(); p.setCodigo(prefixo+i); p.setSlug(prefixo+i); p.setNome(prefixo);
         p.setDescricao("Teste de paginação"); p.setFamilia(f); produtos.save(p);
         p.getImagens().add("/api/media/" + UUID.randomUUID() + ".png");
-        sku(p,prefixo+i,Modalidade.PRONTA_ENTREGA);
+        sku(p,prefixo+i,Modalidade.PRONTA_ENTREGA)
+            .setImagens(List.of("/api/media/aa.png", "/api/media/bb.png"));
       }
     });
     var stats = emf.unwrap(SessionFactory.class).getStatistics();
     stats.setStatisticsEnabled(true);
     try {
-      stats.clear(); catalogo.produtos(prefixo,null,PageRequest.of(0,1),false);
+      stats.clear(); catalogo.produtos(prefixo, null, null, false, PageRequest.of(0,1));
       long uma = stats.getPrepareStatementCount();
-      stats.clear(); var pagina = catalogo.produtos(prefixo,null,PageRequest.of(0,20),false);
+      stats.clear(); var pagina = catalogo.produtos(prefixo, null, null, false, PageRequest.of(0,20));
       long vinte = stats.getPrepareStatementCount();
       assertThat(vinte).isEqualTo(uma).isLessThanOrEqualTo(4);
       assertThat(pagina.totalElements()).isEqualTo(21); assertThat(pagina.totalPages()).isEqualTo(2);
       assertThat(pagina.content()).hasSize(20).allSatisfy(p -> {
         assertThat(p.imagens()).hasSize(1); assertThat(p.skus()).hasSize(1); assertThat(p.familia()).isNotBlank();
+        assertThat(p.skus().getFirst().imagens()).containsExactly("/api/media/aa.png", "/api/media/bb.png");
       });
-      var segunda = catalogo.produtos(prefixo,null,PageRequest.of(1,20),false);
+      var segunda = catalogo.produtos(prefixo, null, null, false, PageRequest.of(1,20));
       assertThat(segunda.content()).hasSize(1);
       assertThat(pagina.content().stream().map(p -> p.id()).toList()).doesNotContain(segunda.content().getFirst().id());
-      assertThat(catalogo.produtos("inexistente-" + prefixo,null,PageRequest.of(0,20),false).content()).isEmpty();
+      assertThat(catalogo.produtos("inexistente-" + prefixo, null, null, false, PageRequest.of(0,20)).content()).isEmpty();
       System.out.println("REGRESSION catalogo SQL: 1="+uma+", 20="+vinte);
     } finally { stats.setStatisticsEnabled(false); }
   }

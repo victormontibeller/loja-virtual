@@ -3,6 +3,7 @@ package com.loja.virtual.controller;
 import com.loja.virtual.dto.FamiliaView;
 import com.loja.virtual.dto.Pagina;
 import com.loja.virtual.dto.ProdutoView;
+import com.loja.virtual.model.Modalidade;
 import com.loja.virtual.service.CatalogoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -36,8 +37,10 @@ public class CatalogoController {
   public ResponseEntity<Pagina<ProdutoView>> produtos(
       @RequestParam(required = false) String busca,
       @RequestParam(required = false) Long familiaId,
+      @RequestParam(required = false) Modalidade modalidade,
+      @RequestParam(defaultValue = "false") boolean disponivel,
       @ParameterObject @PageableDefault(sort = "nome") Pageable p) {
-    return ResponseEntity.ok(service.produtos(busca, familiaId, p, false));
+    return ResponseEntity.ok(service.produtos(busca, familiaId, modalidade, disponivel, p));
   }
 
   @GetMapping("/produtos/{slug}")

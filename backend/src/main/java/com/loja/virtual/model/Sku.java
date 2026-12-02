@@ -2,7 +2,6 @@ package com.loja.virtual.model;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
-import java.time.*;
 import java.util.*;
 import lombok.*;
 
@@ -50,5 +49,17 @@ public class Sku {
   private int comprimentoCm;
   private int larguraCm;
   private int alturaCm;
+  @Column(nullable = false, columnDefinition = "varchar(255)[]")
+  private List<String> imagens = new ArrayList<>();
+
+  @Column(precision = 6, scale = 2)
+  private BigDecimal comprimentoPecaCm;
+
+  @Column(precision = 6, scale = 2)
+  private BigDecimal larguraPecaCm;
+
+  @Column(precision = 6, scale = 2)
+  private BigDecimal alturaPecaCm;
+
   @Version private long versao;
 }

@@ -37,6 +37,8 @@ class OpenApiContratoTest {
       var names = new ArrayList<String>();
       parameters.forEach(parameter -> names.add(parameter.path("name").asText()));
       assertThat(names).as(path).contains("page", "size", "sort").doesNotContain("p");
+      if (path.equals("/produtos")) assertThat(names).contains("modalidade", "disponivel");
+      if (path.equals("/admin/pedidos")) assertThat(names).contains("fila");
     }
     for (var operation :
         List.of(paths.path("/checkouts").path("post"), paths.path("/produtos").path("get"))) {
@@ -60,6 +62,34 @@ class OpenApiContratoTest {
     }
     assertThat(actual.path("status").asInt()).isEqualTo(401);
     var schemas = spec.path("components").path("schemas");
+    var dadosCompra = paths.path("/me/dados-compra").path("put");
+    assertThat(dadosCompra.path("requestBody").toString()).contains("DadosCompraInput");
+    assertThat(dadosCompra.path("security").toString()).contains("bearerAuth");
+    assertThat(dadosCompra.path("responses").path("200").toString()).contains("PerfilView");
+    var contato = schemas.path("DadosCompraInput");
+    assertThat(contato.path("required").valueStream().map(node -> node.asText()).toList())
+        .containsExactlyInAnyOrder("cpf", "telefone");
+    assertThat(contato.path("properties").size()).isEqualTo(2);
+    var resumo = paths.path("/admin/pedidos/resumo").path("get");
+    assertThat(resumo.path("responses").path("200").toString()).contains("ResumoPedidosView");
+    assertThat(resumo.path("security").toString()).contains("bearerAuth");
+    for (var campo : List.of("producao", "expedicao", "analise")) {
+      var total = schemas.path("ResumoPedidosView").path("properties").path(campo);
+      assertThat(total.path("format").asText()).as(campo).isEqualTo("int64");
+      assertThat(total.path("readOnly").asBoolean()).as(campo).isTrue();
+    }
+    var estimar = paths.path("/fretes/estimativas").path("post");
+    assertThat(estimar.path("requestBody").toString()).contains("EstimativaFreteInput");
+    assertThat(estimar.path("responses").path("200").toString()).contains("EstimativaFreteView");
+    assertThat(schemas.path("EstimativaFreteInput").path("required").valueStream()
+        .map(node -> node.asText()).toList()).contains("cep", "skuId", "quantidade");
+    assertThat(paths.path("/produtos/{slug}/compartilhar").path("get").path("responses")
+        .path("200").path("content").has("text/html")).isTrue();
+    for (var campo : List.of("imagens", "comprimentoPecaCm", "larguraPecaCm", "alturaPecaCm")) {
+      assertThat(schemas.path("SkuInput").path("properties").has(campo)).as(campo).isTrue();
+      assertThat(schemas.path("SkuView").path("properties").path(campo).path("readOnly").asBoolean())
+          .as(campo).isTrue();
+    }
     var solicitar = paths.path("/auth/recuperacao-senha").path("post");
     var redefinir = paths.path("/auth/redefinicao-senha").path("post");
     assertThat(solicitar.path("responses").has("202")).isTrue();

@@ -14,13 +14,16 @@ public record PerfilInput(
         String nome,
     @CPF(message = "Informe um CPF válido.")
         @Pattern(
-            regexp = "(?:[0-9]{11}|[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2})?",
+            regexp = PerfilInput.FORMATO_CPF,
             message = "O CPF deve conter 11 dígitos ou usar o formato 000.000.000-00.")
         @Schema(
             description =
                 "CPF válido, com 11 dígitos ou máscara. Persistido e retornado sem pontuação.")
         String cpf,
     @Pattern(
-            regexp = "[0-9]{10,15}",
+            regexp = PerfilInput.FORMATO_TELEFONE,
             message = "O telefone deve conter de 10 a 15 dígitos, sem pontuação.")
-        String telefone) {}
+        String telefone) {
+  static final String FORMATO_CPF = "(?:[0-9]{11}|[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2})?";
+  static final String FORMATO_TELEFONE = "[0-9]{10,15}";
+}

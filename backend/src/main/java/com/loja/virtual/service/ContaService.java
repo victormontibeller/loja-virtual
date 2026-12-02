@@ -35,11 +35,23 @@ public class ContaService {
 
   @Transactional
   public PerfilView atualizar(@Valid PerfilInput d) {
-    var c = clientes.bloquear(acesso.clienteId()).orElseThrow(EntityNotFoundException::new);
+    var c = bloquearCliente();
     c.setNome(d.nome());
-    c.setCpfCnpj(
-        d.cpf() == null || d.cpf().isBlank() ? null : d.cpf().replace(".", "").replace("-", ""));
-    c.setTelefone(d.telefone());
+    return salvarContato(c, d.cpf(), d.telefone());
+  }
+
+  @Transactional
+  public PerfilView atualizarDadosCompra(@Valid DadosCompraInput d) {
+    return salvarContato(bloquearCliente(), d.cpf(), d.telefone());
+  }
+
+  private Cliente bloquearCliente() {
+    return clientes.bloquear(acesso.clienteId()).orElseThrow(EntityNotFoundException::new);
+  }
+
+  private PerfilView salvarContato(Cliente c, String cpf, String telefone) {
+    c.setCpfCnpj(cpf == null || cpf.isBlank() ? null : cpf.replace(".", "").replace("-", ""));
+    c.setTelefone(telefone);
     return LojaMapper.perfil(clientes.saveAndFlush(c));
   }
 

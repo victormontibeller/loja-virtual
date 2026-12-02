@@ -17,6 +17,7 @@ import com.loja.virtual.repository.UsuarioRepository;
 import com.loja.virtual.service.JwtService;
 import com.loja.virtual.validation.SenhaBcrypt;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -69,6 +70,40 @@ class IdentidadeRegressaoTest {
         .isEqualTo(cpf);
     assertThat(clientes.findById(segundo.getCliente().getId()).orElseThrow().getCpfCnpj()).isNull();
     assertThat(output.getAll()).doesNotContain(cpf, mascara);
+  }
+
+  @Test
+  void completarDadosDaCompraPreservaONomeAlteradoEmOutraAba() throws Exception {
+    var comprador = usuario();
+    var bearer = "Bearer " + jwt.generateToken(comprador);
+    var cpf = cpfValido(comprador.getCliente().getId());
+    mvc.perform(put("/api/me").servletPath("/api").header("Authorization", bearer)
+            .contentType("application/json")
+            .content(json.writeValueAsString(new PerfilInput("Nome recém-editado", null, null))))
+        .andExpect(status().isOk());
+    var compra = "/api/me/dados-compra";
+    mvc.perform(put(compra).servletPath("/api").header("Authorization", bearer)
+            .contentType("application/json")
+            .content(json.writeValueAsString(Map.of("cpf", mascarar(cpf), "telefone", "11999999999"))))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.nome").value("Nome recém-editado"))
+        .andExpect(jsonPath("$.cpf").value(cpf))
+        .andExpect(jsonPath("$.telefone").value("11999999999"));
+    for (var invalido : List.of(
+        Map.of("cpf", "11111111111", "telefone", "11999999999"),
+        Map.of("cpf", cpf, "telefone", "abc"), Map.of("cpf", cpf), Map.of("telefone", "11999999999"))) {
+      mvc.perform(put(compra).servletPath("/api").header("Authorization", bearer)
+              .contentType("application/json").content(json.writeValueAsString(invalido)))
+          .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDACAO"));
+    }
+    mvc.perform(put(compra).servletPath("/api").header("Authorization", bearer)
+            .contentType("application/json")
+            .content(json.writeValueAsString(new PerfilInput("Nome antigo", cpf, "11999999999"))))
+        .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("JSON_INVALIDO"));
+    var salvo = clientes.findById(comprador.getCliente().getId()).orElseThrow();
+    assertThat(salvo.getNome()).isEqualTo("Nome recém-editado");
+    assertThat(salvo.getCpfCnpj()).isEqualTo(cpf);
+    assertThat(salvo.getTelefone()).isEqualTo("11999999999");
   }
 
   @Test
