@@ -5,7 +5,6 @@ import { Icon } from '../../shared/ui/icon';
   imports: [RouterLink, Icon],
   template: `<section class="status">
     <app-icon [name]="negado ? 'shield' : 'search'" />
-    <p class="eyebrow">{{ negado ? 'ACESSO RESTRITO' : 'PÁGINA NÃO ENCONTRADA' }}</p>
     <h1>{{ negado ? 'Este acesso não está disponível' : 'Não encontramos esta página' }}</h1>
     <p>
       {{
@@ -28,7 +27,7 @@ import { Icon } from '../../shared/ui/icon';
         color: var(--blue);
         margin-bottom: 24px;
       }
-      .status > p:not(.eyebrow) {
+      .status > p {
         color: var(--muted);
         margin-bottom: 32px;
       }

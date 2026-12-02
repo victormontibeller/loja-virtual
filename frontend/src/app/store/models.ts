@@ -32,6 +32,10 @@ export interface Sku {
   comprimentoCm: number;
   larguraCm: number;
   alturaCm: number;
+  imagens: string[];
+  comprimentoPecaCm: number | null;
+  larguraPecaCm: number | null;
+  alturaPecaCm: number | null;
 }
 export interface Produto {
   id: number;
@@ -54,6 +58,10 @@ export interface Perfil {
   email: string;
   cpf: string | null;
   telefone: string | null;
+}
+export interface DadosCompraInput {
+  cpf: string;
+  telefone: string;
 }
 export interface Endereco {
   id: number;
@@ -126,6 +134,7 @@ export interface RedefinicaoSenhaInput {
   password: string;
 }
 export interface LinhaCarrinho {
+  imagem?: string;
   skuId: number;
   slug: string;
   nome: string;

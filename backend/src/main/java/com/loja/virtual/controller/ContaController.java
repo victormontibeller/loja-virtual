@@ -1,5 +1,6 @@
 package com.loja.virtual.controller;
 
+import com.loja.virtual.dto.DadosCompraInput;
 import com.loja.virtual.dto.EnderecoInput;
 import com.loja.virtual.dto.EnderecoView;
 import com.loja.virtual.dto.PerfilInput;
@@ -54,6 +55,12 @@ public class ContaController {
   })
   public ResponseEntity<PerfilView> atualizar(@Valid @RequestBody PerfilInput d) {
     return ResponseEntity.ok(service.atualizar(d));
+  }
+
+  @PutMapping("/dados-compra")
+  @Operation(summary = "Atualizar CPF e telefone do comprador autenticado")
+  public ResponseEntity<PerfilView> atualizarDadosCompra(@Valid @RequestBody DadosCompraInput d) {
+    return ResponseEntity.ok(service.atualizarDadosCompra(d));
   }
 
   @GetMapping("/enderecos")

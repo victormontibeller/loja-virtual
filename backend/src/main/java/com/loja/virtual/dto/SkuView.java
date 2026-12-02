@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.loja.virtual.model.Modalidade;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
+import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = false)
 public record SkuView(
@@ -67,4 +68,16 @@ public record SkuView(
         int larguraCm,
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
         @Schema(accessMode = Schema.AccessMode.READ_ONLY)
-        int alturaCm) {}
+        int alturaCm,
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+        @Schema(accessMode = Schema.AccessMode.READ_ONLY)
+        List<String> imagens,
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+        @Schema(accessMode = Schema.AccessMode.READ_ONLY)
+        BigDecimal comprimentoPecaCm,
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+        @Schema(accessMode = Schema.AccessMode.READ_ONLY)
+        BigDecimal larguraPecaCm,
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+        @Schema(accessMode = Schema.AccessMode.READ_ONLY)
+        BigDecimal alturaPecaCm) {}

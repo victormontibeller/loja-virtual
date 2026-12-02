@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { CurrencyPipe, DatePipe } from '@angular/common';
@@ -6,16 +6,17 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink, Router } from '@angular/router';
 import { timer } from 'rxjs';
 import { Api, API, Carrinho, Sessao, erro } from '../../store/api';
-import { Endereco, Cotacao, Pedido } from '../../store/models';
+import { FormEndereco, FormPerfil } from '../conta/dados-compra';
+import { Endereco, Perfil, Cotacao, Pedido } from '../../store/models';
 import { CheckoutTentativas, ComandoCheckout } from '../../store/checkout-tentativa';
+import { reservaVigente } from '../pedidos/etapa-pedido';
 
 @Component({
   selector: 'app-carrinho',
   styleUrls: ['../../shared/ui/forms.scss', './checkout.scss'],
-  imports: [FormsModule, CurrencyPipe, DatePipe, RouterLink],
+  imports: [FormsModule, CurrencyPipe, DatePipe, RouterLink, FormEndereco, FormPerfil],
   template: `<div class="section-title">
       <div>
-        <span class="eyebrow">DA SUA ESCOLHA AO SEU ESPAÇO</span>
         <h1>Seu carrinho</h1>
       </div>
       <a routerLink="/" class="continue-shopping">Continuar comprando</a>
@@ -39,11 +40,20 @@ import { CheckoutTentativas, ComandoCheckout } from '../../store/checkout-tentat
     } @else if (legadoSemVinculo()) {
       <section class="panel" aria-labelledby="legado-titulo">
         <h2 id="legado-titulo">Confira sua tentativa anterior</h2>
-        <p>
-          Há um registro de compra de uma versão anterior da loja sem identificação da conta. Não
-          foi possível confirmar a qual conta ele pertence. Entre na conta usada na compra e
-          consulte Meus pedidos antes de iniciar outra tentativa.
-        </p>
+        @if (carregandoEnderecos()) {
+          <p role="status">Verificando o endereço da tentativa anterior…</p>
+        } @else if (falhaEnderecos()) {
+          <p class="error" role="alert">{{ falhaEnderecos() }}</p>
+          <button type="button" class="secondary" (click)="carregarEnderecos()">
+            Verificar endereço novamente
+          </button>
+        } @else {
+          <p>
+            Há um registro de compra de uma versão anterior da loja sem identificação da conta. Não
+            foi possível confirmar a qual conta ele pertence. Entre na conta usada na compra e
+            consulte Meus pedidos antes de iniciar outra tentativa.
+          </p>
+        }
         <a class="button" routerLink="/conta/pedidos">Consultar meus pedidos</a>
         <p class="error" role="alert">{{ error() }}</p>
       </section>
@@ -51,14 +61,33 @@ import { CheckoutTentativas, ComandoCheckout } from '../../store/checkout-tentat
       <div class="checkout-grid" [attr.aria-busy]="busy()">
         <div class="checkout-steps">
           <section class="panel" aria-labelledby="itens-titulo">
-            <h2 id="itens-titulo"><span class="step-number">1</span> Seus itens</h2>
+            <h2 id="itens-titulo" tabindex="-1"><span class="step-number">1</span> Seus itens</h2>
+            @if (excessoDeItens()) {
+              <p class="notice" role="status">
+                Este carrinho tem mais de 30 variações. Remova itens até ficar com 30 para calcular
+                o frete.
+              </p>
+            }
             @for (l of cart.linhas(); track l.skuId) {
               <article class="cart-line">
+                <div class="cart-thumb">
+                  @if (l.imagem && !fotosComFalha().has(l.imagem)) {
+                    <img
+                      [src]="api.image(l.imagem, 'miniatura')"
+                      alt=""
+                      loading="lazy"
+                      (error)="registrarFalhaFoto(l.imagem)"
+                    />
+                  } @else {
+                    <span>Sem foto</span>
+                  }
+                </div>
                 <div class="cart-line-description">
-                  <a [routerLink]="['/produto', l.slug]"
+                  <a [routerLink]="['/produto', l.slug]" [queryParams]="{ sku: l.skuId }"
                     ><h3>{{ l.nome }}</h3></a
                   >
                   <p class="muted">{{ l.opcao }}</p>
+                  <p>{{ l.preco | currency: 'BRL' }} por unidade (estimativa)</p>
                   <span class="badge">{{
                     l.modalidade === 'ENCOMENDA' ? 'Sob encomenda' : 'Pronta entrega'
                   }}</span>
@@ -76,6 +105,7 @@ import { CheckoutTentativas, ComandoCheckout } from '../../store/checkout-tentat
                   />
                 </label>
                 <div class="cart-line-price">
+                  <small>Total estimado do item</small>
                   <strong>{{ l.preco * l.quantidade | currency: 'BRL' }}</strong>
                   <button
                     class="link"
@@ -89,54 +119,117 @@ import { CheckoutTentativas, ComandoCheckout } from '../../store/checkout-tentat
               </article>
             }
             <p class="muted cart-note">
-              Valores e disponibilidade serão confirmados ao calcular a entrega. Pedidos com pronta
-              entrega e encomenda seguem em uma única remessa após a produção.
+              Os valores dos itens são os registrados ao adicioná-los ao carrinho. Após calcular o
+              frete, confira o subtotal atualizado no resumo. Pedidos com pronta entrega e encomenda
+              seguem em uma única remessa após a produção.
             </p>
           </section>
           <section class="panel" aria-labelledby="endereco-titulo">
-            <h2 id="endereco-titulo"><span class="step-number">2</span> Endereço de entrega</h2>
-            @if (session.token()) {
+            <h2 id="endereco-titulo" tabindex="-1">
+              <span class="step-number">2</span> Endereço de entrega
+            </h2>
+            @if (session.token()?.clienteId) {
+              @if (perfil(); as p) {
+                @if (!perfilCompleto()) {
+                  <h3>Complete seus dados</h3>
+                  <app-form-perfil
+                    [perfil]="p"
+                    [paraCompra]="true"
+                    [bloqueado]="busy()"
+                    (ocupado)="busy.set($event)"
+                    (salvo)="perfilSalvo($event)"
+                  />
+                }
+              } @else if (falhaPerfil()) {
+                <p class="error" role="alert">{{ falhaPerfil() }}</p>
+                <button class="secondary" type="button" (click)="carregarPerfil()">
+                  Tentar carregar dados novamente
+                </button>
+              } @else {
+                <p role="status">Buscando seus dados…</p>
+              }
               @if (carregandoEnderecos()) {
                 <p role="status" class="muted">Buscando seus endereços…</p>
-              } @else if (enderecos().length) {
-                <label
-                  >Enviar para
-                  <select
-                    [(ngModel)]="enderecoId"
-                    [disabled]="busy()"
-                    (ngModelChange)="invalidar()"
-                  >
-                    <option [ngValue]="null">Selecione um endereço</option>
-                    @for (e of enderecos(); track e.id) {
-                      <option [ngValue]="e.id">
-                        {{ e.logradouro }}, {{ e.numero }} — {{ e.cidade }}/{{ e.estado }} —
-                        {{ e.cep }}
-                      </option>
-                    }
-                  </select>
-                </label>
+              } @else if (falhaEnderecos()) {
+                <p class="error" role="alert">{{ falhaEnderecos() }}</p>
+                <button class="secondary" type="button" (click)="carregarEnderecos()">
+                  Tentar carregar endereços novamente
+                </button>
               } @else {
-                <p class="muted">Adicione um endereço na sua conta para calcular a entrega.</p>
+                @if (enderecos().length && editarEndereco() === undefined) {
+                  <label
+                    >Enviar para
+                    <select
+                      [(ngModel)]="enderecoId"
+                      [disabled]="busy()"
+                      (ngModelChange)="alterarSelecaoEndereco()"
+                    >
+                      <option [ngValue]="null">Selecione um endereço</option>
+                      @for (e of enderecos(); track e.id) {
+                        <option [ngValue]="e.id">
+                          {{ e.logradouro }}, {{ e.numero }} — {{ e.cidade }}/{{ e.estado }} —
+                          {{ e.cep }}
+                        </option>
+                      }
+                    </select>
+                  </label>
+                  <div class="actions">
+                    <button
+                      class="secondary"
+                      type="button"
+                      [disabled]="busy()"
+                      (click)="editarEndereco.set(null)"
+                    >
+                      Adicionar endereço
+                    </button>
+                    @if (enderecoSelecionado(); as endereco) {
+                      <button
+                        class="link"
+                        type="button"
+                        [disabled]="busy()"
+                        (click)="editarEndereco.set(endereco)"
+                      >
+                        Editar endereço
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  <h3>{{ editarEndereco() ? 'Editar endereço' : 'Novo endereço' }}</h3>
+                  <app-form-endereco
+                    [endereco]="editarEndereco() ?? null"
+                    [podeCancelar]="enderecos().length > 0"
+                    [bloqueado]="busy()"
+                    (ocupado)="busy.set($event)"
+                    (salvo)="enderecoSalvo($event)"
+                    (cancelado)="editarEndereco.set(undefined)"
+                  />
+                }
               }
-              <a routerLink="/conta" [queryParams]="{ retorno: '/carrinho' }"
-                >Editar dados e endereços</a
-              >
-              <p class="muted cart-note">
-                CPF e telefone precisam estar preenchidos na sua conta antes de concluir.
-              </p>
+              <p role="status" class="muted">{{ avisoDados() }}</p>
+            } @else if (session.token()) {
+              <p>Entre com uma conta de comprador para continuar.</p>
             } @else {
-              <p>Entre na sua conta para escolher o endereço e continuar a compra.</p>
-              <a class="button" routerLink="/entrar" [queryParams]="{ retorno: '/carrinho' }"
-                >Entrar para continuar</a
-              >
+              <p>Entre ou crie sua conta para informar os dados da entrega.</p>
+              <div class="actions">
+                <a class="button" routerLink="/entrar" [queryParams]="{ retorno: '/carrinho' }"
+                  >Entrar para continuar</a
+                >
+                <a routerLink="/cadastro" [queryParams]="{ retorno: '/carrinho' }">Criar conta</a>
+              </div>
             }
           </section>
           <section class="panel" aria-labelledby="entrega-titulo">
             <div class="section-title step-title">
-              <h2 id="entrega-titulo"><span class="step-number">3</span> Entrega</h2>
+              <h2 id="entrega-titulo" tabindex="-1"><span class="step-number">3</span> Entrega</h2>
               <button
                 class="secondary"
-                [disabled]="!enderecoId || busy() || !freteDisponivel()"
+                [disabled]="
+                  excessoDeItens() ||
+                  !enderecoId ||
+                  editarEndereco() !== undefined ||
+                  busy() ||
+                  !freteDisponivel()
+                "
                 (click)="cotar()"
               >
                 {{ cotacoes().length ? 'Recalcular frete' : 'Calcular frete' }}
@@ -192,7 +285,6 @@ import { CheckoutTentativas, ComandoCheckout } from '../../store/checkout-tentat
           </section>
         </div>
         <aside class="panel order-summary" aria-labelledby="resumo-titulo">
-          <span class="eyebrow">SUA COMPRA</span>
           <h2 id="resumo-titulo">Resumo do pedido</h2>
           <dl class="summary-values">
             <div>
@@ -208,6 +300,14 @@ import { CheckoutTentativas, ComandoCheckout } from '../../store/checkout-tentat
               <dd>{{ cotacao()?.total ?? cart.total() | currency: 'BRL' }}</dd>
             </div>
           </dl>
+          @if (cotacao(); as c) {
+            @if (subtotalMudou(c)) {
+              <p class="notice" role="status">
+                O subtotal dos produtos mudou de {{ cart.total() | currency: 'BRL' }} para
+                {{ c.subtotal | currency: 'BRL' }} nesta cotação.
+              </p>
+            }
+          }
           @if (session.token()) {
             <button class="checkout-button" [disabled]="!podeFinalizar()" (click)="finalizar()">
               {{ busy() ? 'Aguarde…' : 'Continuar no Mercado Pago' }}
@@ -220,7 +320,11 @@ import { CheckoutTentativas, ComandoCheckout } from '../../store/checkout-tentat
               >Entrar para continuar</a
             >
           }
-          <p class="muted summary-note">Revise seus itens e a entrega antes de continuar.</p>
+          @if (pendencia(); as etapa) {
+            <button type="button" class="link summary-step" (click)="irParaEtapa(etapa.id)">
+              {{ etapa.texto }}
+            </button>
+          }
           @if (!freteDisponivel() || !pagamentoDisponivel()) {
             <p class="notice">
               {{
@@ -236,7 +340,6 @@ import { CheckoutTentativas, ComandoCheckout } from '../../store/checkout-tentat
       </div>
     } @else {
       <section class="empty panel">
-        <span class="eyebrow">VAMOS ENCONTRAR SUA PRÓXIMA PEÇA</span>
         <h2>Seu carrinho está vazio.</h2>
         <p class="muted">Explore as famílias e escolha algo para o seu espaço.</p>
         <a class="button" routerLink="/">Explorar produtos</a>
@@ -254,6 +357,12 @@ export class Checkout {
   tentativaAnterior = this.tentativas.atual;
   legadoSemVinculo = this.tentativas.legadoSemVinculo;
   agora = signal(Date.now());
+  private clienteCarregado: number | null = null;
+  perfil = signal<Perfil | null>(null);
+  falhaPerfil = signal('');
+  falhaEnderecos = signal('');
+  avisoDados = signal('');
+  editarEndereco = signal<Endereco | null | undefined>(undefined);
   enderecos = signal<Endereco[]>([]);
   cotacoes = signal<Cotacao[]>([]);
   enderecoId: number | null = null;
@@ -268,26 +377,15 @@ export class Checkout {
   constructor() {
     timer(0, 1000)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.agora.set(Date.now()));
-    const clienteId = this.session.token()?.clienteId;
-    if (clienteId) {
-      this.carregandoEnderecos.set(true);
-      this.api
-        .get<Endereco[]>('/me/enderecos')
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({
-          next: (e) => {
-            if (this.session.token()?.clienteId !== clienteId) return;
-            this.tentativas.vincularLegado(clienteId, e);
-            this.enderecos.set(e);
-            this.carregandoEnderecos.set(false);
-          },
-          error: (e) => {
-            this.error.set(erro(e));
-            this.carregandoEnderecos.set(false);
-          },
-        });
-    }
+      .subscribe(() => {
+        if (this.session.token()) this.session.valido();
+        this.agora.set(Date.now());
+      });
+    this.trocarComprador(this.session.token()?.clienteId ?? null);
+    effect(() => {
+      const clienteId = this.session.token()?.clienteId ?? null;
+      untracked(() => this.trocarComprador(clienteId));
+    });
     this.api
       .get<{ pagamentoConfigurado: boolean; freteConfigurado: boolean }>('/integracoes/status')
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -302,6 +400,90 @@ export class Checkout {
           this.carregandoIntegracoes.set(false);
         },
       });
+  }
+  private trocarComprador(clienteId: number | null) {
+    if (this.clienteCarregado === clienteId) return;
+    this.clienteCarregado = clienteId;
+    this.perfil.set(null);
+    this.enderecos.set([]);
+    this.enderecoId = null;
+    this.editarEndereco.set(undefined);
+    this.avisoDados.set('');
+    this.error.set('');
+    this.falhaPerfil.set('');
+    this.falhaEnderecos.set('');
+    this.carregandoEnderecos.set(false);
+    this.busy.set(false);
+    this.invalidar();
+    if (clienteId) {
+      this.carregarPerfil();
+      this.carregarEnderecos();
+    }
+  }
+  carregarPerfil() {
+    const clienteId = this.session.token()?.clienteId;
+    if (!clienteId) return;
+    this.falhaPerfil.set('');
+    this.api
+      .get<Perfil>('/me')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (perfil) => {
+          if (this.session.token()?.clienteId === clienteId) this.perfil.set(perfil);
+        },
+        error: (e) => {
+          if (this.session.token()?.clienteId === clienteId) this.falhaPerfil.set(erro(e));
+        },
+      });
+  }
+  carregarEnderecos() {
+    const clienteId = this.session.token()?.clienteId;
+    if (!clienteId || this.carregandoEnderecos()) return;
+    this.falhaEnderecos.set('');
+    this.carregandoEnderecos.set(true);
+    this.api
+      .get<Endereco[]>('/me/enderecos')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (lista) => {
+          if (this.session.token()?.clienteId !== clienteId) return;
+          this.tentativas.vincularLegado(clienteId, lista);
+          this.enderecos.set(lista);
+          this.carregandoEnderecos.set(false);
+          if (!this.tentativaAnterior() && lista.length === 1) this.enderecoId = lista[0].id;
+        },
+        error: (e) => {
+          if (this.session.token()?.clienteId !== clienteId) return;
+          this.falhaEnderecos.set(erro(e));
+          this.carregandoEnderecos.set(false);
+        },
+      });
+  }
+  perfilCompleto() {
+    const p = this.perfil();
+    return !!p?.cpf && !!p.telefone;
+  }
+  perfilSalvo(perfil: Perfil) {
+    this.perfil.set(perfil);
+    this.avisoDados.set('Dados atualizados.');
+  }
+  enderecoSelecionado() {
+    return this.enderecos().find((e) => e.id === this.enderecoId);
+  }
+  enderecoSalvo(endereco: Endereco) {
+    this.enderecos.update((lista) =>
+      lista.some((e) => e.id === endereco.id)
+        ? lista.map((e) => (e.id === endereco.id ? endereco : e))
+        : [...lista, endereco],
+    );
+    this.enderecoId = endereco.id;
+    this.editarEndereco.set(undefined);
+    this.invalidar();
+    this.avisoDados.set('Endereço salvo e selecionado.');
+  }
+  alterarSelecaoEndereco() {
+    this.avisoDados.set('');
+    this.invalidar();
   }
   invalidar() {
     this.versaoCotacao++;
@@ -318,8 +500,33 @@ export class Checkout {
     this.cart.remover(id);
     this.invalidar();
   }
+  fotosComFalha = signal(new Set<string>());
+  registrarFalhaFoto(url: string) {
+    this.fotosComFalha.update((anteriores) => new Set(anteriores).add(url));
+  }
+  excessoDeItens() {
+    return this.cart.linhas().length > this.cart.limiteLinhas;
+  }
+  pendencia() {
+    if (this.excessoDeItens())
+      return { id: 'itens-titulo', texto: 'Revisar quantidade de variações' };
+    if (!this.session.token()?.clienteId) return null;
+    if (!this.perfilCompleto())
+      return { id: 'endereco-titulo', texto: 'Conferir os dados do comprador' };
+    if (!this.enderecoId || this.editarEndereco() !== undefined)
+      return { id: 'endereco-titulo', texto: 'Conferir endereço de entrega' };
+    if (this.freteDisponivel() && (!this.cotacao() || this.expirada()))
+      return { id: 'entrega-titulo', texto: 'Conferir opções de frete' };
+    return null;
+  }
+  irParaEtapa(id: string) {
+    document.getElementById(id)?.focus();
+  }
   cotacao() {
     return this.cotacoes().find((c) => c.referencia === this.selecionada);
+  }
+  subtotalMudou(cotacao: Cotacao) {
+    return Math.round(cotacao.subtotal * 100) !== Math.round(this.cart.total() * 100);
   }
   expirada() {
     const c = this.cotacao();
@@ -332,6 +539,10 @@ export class Checkout {
     if (!this.session.token()?.clienteId || this.busy() || this.legadoSemVinculo()) return false;
     if (this.tentativaAnterior()) return true;
     return (
+      this.clienteCarregado === this.session.token()?.clienteId &&
+      !this.excessoDeItens() &&
+      this.perfilCompleto() &&
+      this.editarEndereco() === undefined &&
       !!this.enderecoId &&
       !!this.cotacao() &&
       !this.expirada() &&
@@ -342,14 +553,19 @@ export class Checkout {
   cotar() {
     if (
       this.busy() ||
+      this.excessoDeItens() ||
       this.tentativaAnterior() ||
       this.legadoSemVinculo() ||
+      this.clienteCarregado !== this.session.token()?.clienteId ||
+      this.editarEndereco() !== undefined ||
       !this.enderecoId ||
       !this.freteDisponivel()
     )
       return;
     this.invalidar();
+    this.avisoDados.set('');
     const versao = this.versaoCotacao;
+    const comprador = this.clienteCarregado;
     this.busy.set(true);
     this.error.set('');
     this.api
@@ -360,6 +576,7 @@ export class Checkout {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (c) => {
+          if (this.session.token()?.clienteId !== comprador) return;
           if (versao === this.versaoCotacao) {
             this.cotacoes.set(c);
             this.selecionada = c[0]?.referencia || '';
@@ -372,12 +589,14 @@ export class Checkout {
           this.busy.set(false);
         },
         error: (e) => {
-          this.error.set(erro(e));
+          if (this.session.token()?.clienteId !== comprador) return;
+          if (versao === this.versaoCotacao) this.error.set(erro(e));
           this.busy.set(false);
         },
       });
   }
   finalizar() {
+    if (!this.session.valido()?.clienteId) return;
     this.agora.set(Date.now());
     if (!this.podeFinalizar()) {
       if (this.expirada())
@@ -407,14 +626,14 @@ export class Checkout {
       .subscribe({
         next: (p) => {
           this.tentativas.resolver(tentativa);
-          this.busy.set(false);
           // Uma resposta antiga nunca pode navegar ou limpar o carrinho de outra conta.
           if (this.session.token()?.clienteId !== tentativa.clienteId) return;
+          this.busy.set(false);
           if (JSON.stringify(this.cart.itens()) === JSON.stringify(body.itens)) this.cart.limpar();
           if (
             p.checkoutUrl &&
             p.pagamento === 'PENDENTE' &&
-            p.reservaAtiva &&
+            reservaVigente(p) &&
             !p.cancelado &&
             !p.cancelamentoSolicitado
           )
@@ -436,10 +655,13 @@ export class Checkout {
           ) {
             // Estes códigos confirmam que a API recusou a criação antes de reservar o pedido.
             this.tentativas.resolver(tentativa);
+            if (this.session.token()?.clienteId !== tentativa.clienteId) return;
             this.invalidar();
+            if (e.error.code === 'PERFIL_INCOMPLETO') this.carregarPerfil();
           }
+          if (this.session.token()?.clienteId !== tentativa.clienteId) return;
           this.busy.set(false);
-          if (this.session.token()?.clienteId === tentativa.clienteId) this.error.set(erro(e));
+          this.error.set(erro(e));
         },
       });
   }

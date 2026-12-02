@@ -22,7 +22,54 @@ class CatalogoConcorrenciaTest extends LojaTestBase {
         p.acabamento(), p.familiaId(), p.ativo(), p.imagens(), p.skus().stream().map(s ->
         new SkuInput(s.id(), s.versao(), s.codigo(), s.material(), s.cor(), s.tamanho(), s.preco(),
             s.modalidade(), s.ativo(), s.estoque(), s.limitePendentes(), s.limitePorPedido(),
-            s.prazoProducao(), s.pesoGramas(), s.comprimentoCm(), s.larguraCm(), s.alturaCm())).toList());
+            s.prazoProducao(), s.pesoGramas(), s.comprimentoCm(), s.larguraCm(), s.alturaCm(),
+            s.imagens(), s.comprimentoPecaCm(), s.larguraPecaCm(), s.alturaPecaCm())).toList());
+  }
+
+  @Test void galeriaEMedidasSaoDaOpcaoEPreservamEmbalagemEClientesLegados() throws Exception {
+    auth(admin);
+    var original = catalogo.produtoAdmin(pronta.getProduto().getId());
+    var body = (tools.jackson.databind.node.ObjectNode) json.valueToTree(edicao(original, original.nome()));
+    var opcao = (tools.jackson.databind.node.ObjectNode) body.get("skus").get(0);
+    opcao.putArray("imagens").add("/api/media/cc.png").add("/api/media/aa.png");
+    opcao.put("comprimentoPecaCm", 4.25).put("larguraPecaCm", 2).put("alturaPecaCm", 1.5);
+    var salvo = catalogo.salvar(original.id(), json.treeToValue(body, ProdutoInput.class));
+    var publico = catalogo.produto(original.slug());
+    assertThat(publico.skus().getFirst().imagens()).containsExactly("/api/media/cc.png", "/api/media/aa.png");
+    assertThat(publico.skus().getFirst().comprimentoPecaCm()).isEqualByComparingTo("4.25");
+    assertThat(publico.skus().getFirst().comprimentoCm()).isEqualTo(original.skus().getFirst().comprimentoCm());
+    assertThat(publico.skus().get(1).imagens()).isEmpty();
+    assertThat(publico.skus().get(1).comprimentoPecaCm()).isNull();
+    assertThat(publico.imagens()).isEmpty();
+
+    var legado = (tools.jackson.databind.node.ObjectNode) json.valueToTree(edicao(salvo, salvo.nome()));
+    var skuLegado = (tools.jackson.databind.node.ObjectNode) legado.get("skus").get(0);
+    for (String campo : List.of("imagens", "comprimentoPecaCm", "larguraPecaCm", "alturaPecaCm"))
+      skuLegado.remove(campo);
+    var preservado = catalogo.salvar(salvo.id(), json.treeToValue(legado, ProdutoInput.class));
+    assertThat(preservado.skus().getFirst().imagens()).isEqualTo(publico.skus().getFirst().imagens());
+    assertThat(preservado.skus().getFirst().alturaPecaCm()).isEqualByComparingTo("1.50");
+  }
+
+  @Test void recusaGaleriaExternaENulaEMedidasIncompletasSemAlterarSku() throws Exception {
+    auth(admin);
+    var original = catalogo.produtoAdmin(pronta.getProduto().getId());
+    var body = (tools.jackson.databind.node.ObjectNode) json.valueToTree(edicao(original, original.nome()));
+    var opcao = (tools.jackson.databind.node.ObjectNode) body.get("skus").get(0);
+    opcao.putArray("imagens").add("https://example.test/imagem.png").addNull();
+    var token = jwt.generateToken(admin);
+    mvc.perform(put("/api/admin/produtos/" + original.id()).servletPath("/api")
+        .header("Authorization", "Bearer " + token)
+        .contentType("application/json").content(json.writeValueAsString(body)))
+        .andExpect(status().isBadRequest());
+    opcao.putArray("imagens");
+    opcao.put("comprimentoPecaCm", 1);
+    mvc.perform(put("/api/admin/produtos/" + original.id()).servletPath("/api")
+        .header("Authorization", "Bearer " + token)
+        .contentType("application/json").content(json.writeValueAsString(body)))
+        .andExpect(status().isBadRequest());
+    auth(admin);
+    assertThat(catalogo.produtoAdmin(original.id())).isEqualTo(original);
   }
 
   @Test void formularioAnteriorAVendaNaoRestauraEstoque() {

@@ -1,5 +1,5 @@
 import { Component, inject, input } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { CatalogoState } from '../store/catalogo-state';
 import { Icon } from '../shared/ui/icon';
 @Component({
@@ -13,7 +13,10 @@ import { Icon } from '../shared/ui/icon';
         routerLinkActive="selected"
         [routerLinkActiveOptions]="{ exact: true }"
         ariaCurrentWhenActive="page"
-        ><app-icon name="grid" />Catálogo</a
+        ><app-icon name="grid" />Pendências</a
+      >
+      <a routerLink="/admin/catalogo" routerLinkActive="selected" ariaCurrentWhenActive="page"
+        ><app-icon name="box" />Catálogo e estoque</a
       >
       <a routerLink="/admin/pedidos" routerLinkActive="selected" ariaCurrentWhenActive="page"
         ><app-icon name="box" />Pedidos</a
@@ -31,7 +34,8 @@ import { Icon } from '../shared/ui/icon';
       @for (f of catalogo.familias(); track f.id) {
         <a
           routerLink="/"
-          [queryParams]="{ familiaId: f.id }"
+          [queryParams]="{ familiaId: f.id, page: null }"
+          [queryParamsHandling]="naVitrine() ? 'merge' : 'replace'"
           [class.selected]="catalogo.familiaSelecionada() === f.id"
           [attr.aria-current]="catalogo.familiaSelecionada() === f.id ? 'page' : null"
           ><span class="category-dot"></span>{{ f.descricao }}<app-icon class="next" name="chevron"
@@ -45,8 +49,6 @@ import { Icon } from '../shared/ui/icon';
         <button class="retry" (click)="catalogo.tentarFamilias()">Tentar novamente</button>
       }
       <div class="nav-note">
-        <app-icon name="box" /><strong>Feitas camada por camada.</strong>
-        <p>Conheça as opções de pronta entrega e sob encomenda de cada peça.</p>
         <a routerLink="/ajuda">Como funciona <app-icon name="arrow" /></a>
       </div>
     }
@@ -56,6 +58,10 @@ import { Icon } from '../shared/ui/icon';
 export class CategoryNav {
   admin = input(false);
   catalogo = inject(CatalogoState);
+  private router = inject(Router);
+  naVitrine() {
+    return this.router.url.split(/[?#]/)[0] === '/';
+  }
   constructor() {
     this.catalogo.carregarFamilias();
   }

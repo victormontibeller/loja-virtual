@@ -20,6 +20,7 @@ public class LojaProperties {
   private int reservaMinutos = 30;
 
   private String frontendUrl = "http://localhost:4200";
+  private String apiPublicaUrl = "";
   private String mediaDir = "./var/media";
   private List<String> feriados = new ArrayList<>();
   private MercadoPago mercadoPago = new MercadoPago();

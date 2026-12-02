@@ -4,6 +4,8 @@ Os documentos abaixo foram preservados em seus caminhos originais. Suas datas, v
 
 | Registro | Recorte |
 | --- | --- |
+| [Redesign de 01/12/2026](2026-12-01-redesign-frontend.md) | Vitrine, carrinho, conta e gestão, com validação em navegador e zoom real |
+| [Compra e divulgação de 01/12/2026](2026-12-01-compra-e-divulgacao.md) | Galeria e medidas por variação, frete por CEP, compartilhamento e checkout no carrinho |
 | [Monorepo de 06/11/2026](2026-11-06-monorepo.md) | Reorganização preservando arquivos e histórico; 112 testes Java, 67 Angular e 26 Playwright |
 | [Recuperação de senha de 06/11/2026](2026-11-06-recuperacao-senha.md) | Resend, V6, revogação de sessões; 112 testes Java, 67 Angular e 26 Playwright; envio real pendente |
 | [Correções de 20/10/2026](2026-10-20-correcao-auditoria.md) | Oito achados resolvidos, 60 testes Java, 49 Angular e 18 Playwright; migrações V4/V5 e contratos atualizados |

@@ -16,7 +16,7 @@ Uma entrega informa claramente quais critérios foram atendidos, não aplicávei
 
 - [ ] Regra alterada tem evidência reproduzível e regressão focada quando envolver risco.
 - [ ] Propriedade, role, preço, reservas, estados terminais e idempotência continuam protegidos.
-- [ ] Catálogo restaura busca/família/página pela URL e rejeita efeitos de respostas antigas.
+- [ ] Catálogo restaura busca, família, modalidade, disponibilidade, ordenação e página pela URL e rejeita efeitos de respostas antigas.
 - [ ] Carregamento, vazio, erro, indisponibilidade e dados ausentes têm apresentação utilizável.
 - [ ] Cabeçalho, lateral de 240 px e painel abaixo de 1024 px seguem o design system.
 - [ ] Desktop, tablet, 390 × 844 e zoom de 200% foram inspecionados sem overflow da página.

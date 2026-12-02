@@ -65,7 +65,11 @@ public final class LojaMapper {
         s.getPesoGramas(),
         s.getComprimentoCm(),
         s.getLarguraCm(),
-        s.getAlturaCm());
+        s.getAlturaCm(),
+        List.copyOf(s.getImagens()),
+        s.getComprimentoPecaCm(),
+        s.getLarguraPecaCm(),
+        s.getAlturaPecaCm());
   }
 
   public static ProdutoView produto(Produto p, boolean admin) {

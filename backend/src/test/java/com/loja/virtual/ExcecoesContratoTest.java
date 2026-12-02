@@ -55,7 +55,11 @@ class ExcecoesContratoTest extends LojaTestBase {
             sku.pesoGramas(),
             sku.comprimentoCm(),
             sku.larguraCm(),
-            sku.alturaCm());
+            sku.alturaCm(),
+            sku.imagens(),
+            sku.comprimentoPecaCm(),
+            sku.larguraPecaCm(),
+            sku.alturaPecaCm());
     var edicao =
         new ProdutoInput(
             original.versao(),

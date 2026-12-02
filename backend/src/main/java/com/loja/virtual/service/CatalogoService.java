@@ -7,6 +7,7 @@ import com.loja.virtual.mapper.LojaMapper;
 import com.loja.virtual.model.*;
 import com.loja.virtual.model.enums.Status;
 import com.loja.virtual.repository.*;
+import jakarta.persistence.criteria.Predicate;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
@@ -23,29 +24,52 @@ public class CatalogoService {
   private final SkuRepository skus;
   private final AcessoService acesso;
 
-  public Pagina<ProdutoView> produtos(String busca, Long familia, Pageable page, boolean admin) {
-    if (admin) acesso.admin();
+  public Pagina<ProdutoView> produtos(
+      String busca, Long familia, Modalidade modalidade, boolean disponivel, Pageable page) {
+    return listar(busca, familia, page, false, skuPublico(modalidade, disponivel));
+  }
+
+  public Pagina<ProdutoView> produtosAdmin(String busca, Long familia, Pageable page) {
+    acesso.admin();
+    return listar(busca, familia, page, true, Specification.unrestricted());
+  }
+
+  private static Specification<Produto> skuPublico(Modalidade modalidade, boolean disponivel) {
+    return (produto, query, cb) -> {
+      var sub = query.subquery(Long.class);
+      var sku = sub.from(Sku.class);
+      var filtros = new ArrayList<Predicate>();
+      filtros.add(cb.equal(sku.get("produto"), produto));
+      filtros.add(cb.isTrue(sku.get("ativo")));
+      if (modalidade != null) filtros.add(cb.equal(sku.get("modalidade"), modalidade));
+      if (disponivel) {
+        filtros.add(cb.gt(sku.get("limitePorPedido"), 0));
+        filtros.add(cb.or(
+            cb.and(cb.equal(sku.get("modalidade"), Modalidade.PRONTA_ENTREGA),
+                cb.gt(sku.get("estoque"), sku.<Integer>get("reservado"))),
+            cb.and(cb.equal(sku.get("modalidade"), Modalidade.ENCOMENDA),
+                cb.gt(sku.get("limitePendentes"), sku.<Integer>get("pendentes")))));
+      }
+      sub.select(sku.get("id")).where(filtros.toArray(Predicate[]::new));
+      return cb.and(cb.isTrue(produto.get("ativo")),
+          cb.equal(produto.get("familia").get("status"), Status.ATIVO), cb.exists(sub));
+    };
+  }
+
+  private Pagina<ProdutoView> listar(String busca, Long familia, Pageable page, boolean admin,
+      Specification<Produto> visibilidade) {
     Specification<Produto> spec =
         (root, q, cb) -> {
-          var p = new ArrayList<jakarta.persistence.criteria.Predicate>();
-          if (!admin) {
-            p.add(cb.isTrue(root.get("ativo")));
-            var sub = q.subquery(Long.class);
-            var sku = sub.from(Sku.class);
-            sub.select(sku.get("id"))
-                .where(cb.equal(sku.get("produto"), root), cb.isTrue(sku.get("ativo")));
-            p.add(cb.exists(sub));
-            p.add(cb.equal(root.get("familia").get("status"), Status.ATIVO));
-          }
+          var p = new ArrayList<Predicate>();
           if (busca != null && !busca.isBlank())
             p.add(
                 cb.like(
                     cb.lower(root.get("nome")),
                     "%" + busca.toLowerCase(Locale.ROOT).replace("%", "").replace("_", "") + "%"));
           if (familia != null) p.add(cb.equal(root.get("familia").get("id"), familia));
-          return cb.and(p.toArray(jakarta.persistence.criteria.Predicate[]::new));
+          return cb.and(p.toArray(Predicate[]::new));
         };
-    var resultado = produtos.findAll(spec, pagina(page, Set.of("id", "nome")));
+    var resultado = produtos.findAll(visibilidade.and(spec), pagina(page, Set.of("id", "nome")));
     if (resultado.hasContent()) {
       var ids = resultado.getContent().stream().map(Produto::getId).toList();
       produtos.carregarFamiliasEImagens(ids);
@@ -171,11 +195,30 @@ public class CatalogoService {
       s.setComprimentoCm(x.comprimentoCm());
       s.setLarguraCm(x.larguraCm());
       s.setAlturaCm(x.alturaCm());
+      atualizarFicha(s, x);
       if (s.getId() == null) p.getSkus().add(s);
       skus.save(s);
     }
     produtos.flush();
     return LojaMapper.produto(p, true);
+  }
+
+  private static void atualizarFicha(Sku sku, SkuInput input) {
+    boolean semMedidas = input.comprimentoPecaCm() == null && input.larguraPecaCm() == null
+        && input.alturaPecaCm() == null;
+    // Um cliente anterior à ficha por variação envia somente os dados de embalagem.
+    if (semMedidas && input.imagens() == null) return;
+    if (!semMedidas && (input.comprimentoPecaCm() == null || input.larguraPecaCm() == null
+        || input.alturaPecaCm() == null))
+      throw OperacaoException.invalida("Informe juntas as três medidas da peça ou deixe todas em branco.");
+    if (input.imagens() != null) {
+      if (new HashSet<>(input.imagens()).size() != input.imagens().size())
+        throw OperacaoException.invalida("Não repita imagens na galeria da opção.");
+      sku.setImagens(new ArrayList<>(input.imagens()));
+    }
+    sku.setComprimentoPecaCm(input.comprimentoPecaCm());
+    sku.setLarguraPecaCm(input.larguraPecaCm());
+    sku.setAlturaPecaCm(input.alturaPecaCm());
   }
 
   private static void validarVersao(Long id, Long esperada, long atual) {

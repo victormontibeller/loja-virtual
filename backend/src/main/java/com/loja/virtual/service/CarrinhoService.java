@@ -49,29 +49,7 @@ public class CarrinhoService {
       Sku s =
           (bloquear ? skus.bloquear(i.skuId()) : skus.findById(i.skuId()))
               .orElseThrow(EntityNotFoundException::new);
-      validar(s, i.quantidade());
-      String descricao =
-          s.getProduto().getNome()
-              + " · "
-              + s.getMaterial()
-              + " · "
-              + s.getCor()
-              + " · "
-              + s.getTamanho();
-      linhas.add(
-          new Linha(
-              s.getId(),
-              descricao,
-              i.quantidade(),
-              s.getPreco(),
-              s.getModalidade(),
-              s.getPrazoProducao(),
-              new FreteGateway.Volume(
-                  s.getPesoGramas(),
-                  s.getComprimentoCm(),
-                  s.getLarguraCm(),
-                  s.getAlturaCm(),
-                  i.quantidade())));
+      linhas.add(linha(s, i.quantidade()));
       total = total.add(s.getPreco().multiply(BigDecimal.valueOf(i.quantidade())));
       if (s.getModalidade() == Modalidade.ENCOMENDA) prazo = Math.max(prazo, s.getPrazoProducao());
     }
@@ -80,11 +58,29 @@ public class CarrinhoService {
     return new Resumo(List.copyOf(linhas), total, prazo, hash(linhas.toString()));
   }
 
+  public Linha linhaPublica(Long skuId, int quantidade) {
+    Sku sku = skus.findById(skuId).filter(CarrinhoService::publicado)
+        .orElseThrow(EntityNotFoundException::new);
+    return linha(sku, quantidade);
+  }
+
+  private static Linha linha(Sku s, int quantidade) {
+    validar(s, quantidade);
+    String descricao = s.getProduto().getNome() + " · " + s.getMaterial() + " · "
+        + s.getCor() + " · " + s.getTamanho();
+    var volume = new FreteGateway.Volume(s.getPesoGramas(), s.getComprimentoCm(),
+        s.getLarguraCm(), s.getAlturaCm(), quantidade);
+    return new Linha(s.getId(), descricao, quantidade, s.getPreco(), s.getModalidade(),
+        s.getPrazoProducao(), volume);
+  }
+
+  private static boolean publicado(Sku s) {
+    return s.isAtivo() && s.getProduto().isAtivo()
+        && s.getProduto().getFamilia().getStatus() == Status.ATIVO;
+  }
+
   public static void validar(Sku s, int quantidade) {
-    if (!s.isAtivo()
-        || !s.getProduto().isAtivo()
-        || s.getProduto().getFamilia().getStatus() != Status.ATIVO
-        || quantidade > s.getLimitePorPedido())
+    if (!publicado(s) || quantidade > s.getLimitePorPedido())
       throw OperacaoException.conflito(
           "ITEM_INDISPONIVEL", "Uma opção do carrinho não está disponível.");
     int livre =

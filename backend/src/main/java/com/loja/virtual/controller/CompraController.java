@@ -3,6 +3,8 @@ package com.loja.virtual.controller;
 import com.loja.virtual.dto.CheckoutInput;
 import com.loja.virtual.dto.CotacaoInput;
 import com.loja.virtual.dto.CotacaoView;
+import com.loja.virtual.dto.EstimativaFreteInput;
+import com.loja.virtual.dto.EstimativaFreteView;
 import com.loja.virtual.dto.IntegracoesView;
 import com.loja.virtual.dto.Pagina;
 import com.loja.virtual.dto.PedidoView;
@@ -16,6 +18,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -56,6 +59,15 @@ public class CompraController {
   public ResponseEntity<IntegracoesView> status() {
     return ResponseEntity.ok(
         new IntegracoesView(pagamento.configurado(), frete.configurado(), ambienteTeste));
+  }
+
+  @PostMapping("/fretes/estimativas")
+  @Operation(summary = "Estimar o frete de uma variação para um CEP, sem reservar a peça")
+  @ApiResponse(responseCode = "200", description = "Estimativas para a quantidade solicitada",
+      useReturnTypeSchema = true)
+  public ResponseEntity<List<EstimativaFreteView>> estimar(
+      @Valid @RequestBody EstimativaFreteInput d, HttpServletRequest request) {
+    return ResponseEntity.ok(cotacoes.estimar(d, request.getRemoteAddr()));
   }
 
   @SecurityRequirement(name = "bearerAuth")

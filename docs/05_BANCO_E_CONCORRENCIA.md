@@ -13,12 +13,15 @@ As migrations em `backend/src/main/resources/db/migration` são a fonte do esque
 | V3 | Chave persistida de reembolso |
 | V4 | Versão otimista do produto para impedir edições obsoletas |
 | V5 | CPF canônico com validação prévia, proteção de formato e unicidade existente preservada |
+| V6 | Recuperação de senha, versão das sessões e fila de email |
+| V7 | Galeria ordenada do SKU e dimensões opcionais da peça em centímetros |
 
 O esquema antigo do CRUD não é convertido automaticamente. Preservar o banco anterior; uma instalação inicial da Loja 3D usa banco vazio dedicado. Em instalações Loja 3D existentes, aplicar as novas versões Flyway sem descartar dados.
 
 ## Invariantes
 
 - SKU: `estoque >= 0`, `0 <= reservado <= estoque`, `0 <= pendentes <= limite_pendentes` e preço positivo.
+- A galeria no SKU contém até oito caminhos de mídia e preserva a ordem. As três medidas da peça devem estar ausentes ou todas presentes e positivas. A V7 mantém as medidas de embalagem existentes.
 - Pedido: `total = subtotal + frete`, valores não negativos e snapshots estáveis.
 - Item: quantidade e preço unitário positivos.
 - Checkout: unicidade de cliente/chave, uma tentativa por pedido e referência externa única.

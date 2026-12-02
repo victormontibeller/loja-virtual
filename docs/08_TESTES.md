@@ -71,6 +71,13 @@ Não afirmar aprovação atual com base em contagens de execução anterior. Evi
 - Retomada: perda da resposta depois de criação real, recarga, retorno à rota, carrinho alterado e troca de conta preservam comando/chave e isolamento. Armazenamento indisponível deve impedir envio sem recuperação.
 - Interface: Cancelar/Escape/backdrop bloqueados durante gravação; erro libera o diálogo e sucesso atualiza a lista. Reserva exibe a data da API apenas quando pendente, ativa e vigente.
 
+## Ficha da peça, estimativa de entrega e carrinho
+
+- Cadastrar e reordenar fotos próprias em dois SKUs e verificar galeria geral, medidas parciais ou ausentes, edição por cliente legado e contagem de consultas do catálogo. As dimensões embaladas usadas no frete devem permanecer independentes.
+- Compartilhar a variação, inspecionar o HTML e reabrir o link no navegador. Conferir nome, imagem absoluta, SKU selecionado e estados de opção esgotada, removida e produto inativo. Para homologar a aparência da prévia no WhatsApp, testar o link público HTTPS acessível ao serviço.
+- Consultar frete por CEP antes do login, trocar a quantidade durante a consulta e conferir que a resposta anterior deixa de valer. Exercitar CEP inválido, SKU indisponível, limite por IP/instância e indisponibilidade do provedor. Asserir que a estimativa não gravou cotação nem alterou reservas.
+- Completar os dados e cadastrar ou editar endereço no carrinho. Conferir o endereço selecionado após salvar, o recálculo do frete e a preservação da tentativa quando há compra de resultado incerto. Usar usuários distintos para comprovar propriedade dos dados.
+
 ## Recuperação de senha
 
 Executar a suíte de backend com PostgreSQL exclusivo e remetente/provedor controlados de teste, sem credenciais reais. Validar:
@@ -93,7 +100,7 @@ Executar `npm run e2e` em `frontend/` para a suíte em `frontend/e2e/*.spec.ts`,
 
 Instalar Chromium quando a máquina ainda não o tiver (`npx playwright install chromium`). Como alternativa, `E2E_CHROME=1 npm run e2e` usa o Chrome já instalado. A suíte usa desktop 1440 × 1000 e celular 390 × 844. Também verifica reflow em 768 × 1024, 1280 × 600 e 640 × 450 (área útil equivalente a 200% em 1280 × 900). Essa emulação não deve ser descrita como aferição do controle de zoom nativo. Os testes da jornada criam compradores e produtos próprios identificados por `e2e-compra-`, preservam o histórico e desativam esses produtos ao concluir. Não truncam o banco nem consomem o estoque demonstrativo. Requisições eventualmente interceptadas são fixtures explícitas; não usar credenciais externas.
 
-Cobrir catálogo vazio e erro, família/busca/página na URL, retorno/avanço/recarregamento, respostas fora de ordem, imagem ausente, variantes sem disponibilidade, carrinho, cotação/checkout controlados, perfil/pedidos, acesso administrativo negado/permitido e página inexistente.
+Cobrir catálogo vazio e erro, família, busca, modalidade, disponibilidade, ordenação e página na URL, retorno/avanço/recarregamento, respostas fora de ordem, imagem ausente, variantes sem disponibilidade, carrinho, cotação/checkout controlados, perfil/pedidos, acesso administrativo negado/permitido e página inexistente.
 
 No painel móvel, verificar abertura por teclado, foco contido, Escape, botão de fechar, seleção e retorno de foco. Inspecionar 390 × 844, tablet, desktop, zoom de 200%, contraste e ausência de overflow. Confirmar que botões ou diálogos não ficam cobertos por resumos fixos.
 
@@ -104,6 +111,7 @@ No painel móvel, verificar abertura por teclado, foco contido, Escape, botão d
 3. Em `backend/`, iniciar:
 
 ```sh
+FRONTEND_URL=http://localhost:4201 API_PUBLICA_URL=http://localhost:8082/api \
 DEMO_SEED=true ./mvnw spring-boot:test-run \
   -Dspring-boot.run.main-class=com.loja.virtual.E2eApplication \
   '-Dspring-boot.run.arguments=--server.port=8082 --loja.cors-origins=http://localhost:4201,http://127.0.0.1:4201 --loja.conciliacao-ms=1000'
@@ -115,6 +123,12 @@ DEMO_SEED=true ./mvnw spring-boot:test-run \
 7. Conferir que a aplicação normal sem credenciais exibe indisponibilidade, sem ofertas ou aprovação fictícias.
 
 O cronograma normal de conciliação é 30 segundos; a fixture usa intervalo de 1 segundo no comando acima. Não confundir o redirecionamento da fixture com checkout real do Mercado Pago.
+
+## Regressões de vitrine e gestão
+
+- Em 390 × 844, verificar foto ou placeholder, nome, preço e modalidade do primeiro cartão. Comparar uma variação vendável e outra esgotada e testar a capa quando só a variação tem imagem.
+- Abrir e fechar a galeria pelo teclado, conferir a opção do link no carrinho e colar dados com máscara antes da cotação. Reabrir um carrinho antigo acima do limite e ajustar os itens antes da compra.
+- Comparar os totais de pendências com as filas paginadas. Abrir um pedido e retornar à origem. Provocar um conflito real de versão e conferir a mensagem na mesma área do botão de salvar.
 
 ## Registro de resultados
 

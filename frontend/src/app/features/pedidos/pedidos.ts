@@ -5,9 +5,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { combineLatest, Subscription, timer } from 'rxjs';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api, erro } from '../../store/api';
 import { Pedido, Pagina } from '../../store/models';
+import { proximaEtapaPedido, reservaVigente } from './etapa-pedido';
 @Component({
   selector: 'app-pedidos',
   styleUrls: ['../../shared/ui/forms.scss', './pedidos.scss'],
@@ -16,23 +17,32 @@ import { Pedido, Pagina } from '../../store/models';
       <div>
         <span class="eyebrow">{{ admin ? 'ADMINISTRAÇÃO' : 'SUA JORNADA' }}</span>
         <h1>
-          {{
-            id
-              ? 'Detalhes do pedido'
-              : admin
-                ? fila
-                  ? 'Fila de produção'
-                  : 'Pedidos'
-                : 'Meus pedidos'
-          }}
+          {{ id ? 'Detalhes do pedido' : admin ? tituloLista() : 'Meus pedidos' }}
         </h1>
       </div>
       <button class="secondary" (click)="carregar()" [disabled]="busy()">Atualizar</button>
     </div>
     @if (id) {
-      <a class="back-link" [routerLink]="admin ? '/admin/pedidos' : '/conta/pedidos'"
-        >← Voltar aos pedidos</a
+      <a class="back-link" [routerLink]="listaOrigem()" [queryParams]="paramsLista()"
+        >← {{ producaoOrigem ? 'Voltar à fila de produção' : 'Voltar aos pedidos' }}</a
       >
+    }
+    @if (admin && !id && !producaoOrigem) {
+      <nav class="queue-filters" aria-label="Filtrar pedidos">
+        <a routerLink="/admin/pedidos" [attr.aria-current]="!fila ? 'page' : null">Todos</a>
+        <a
+          routerLink="/admin/pedidos"
+          [queryParams]="{ fila: 'EXPEDICAO' }"
+          [attr.aria-current]="fila === 'EXPEDICAO' ? 'page' : null"
+          >Prontos para envio</a
+        >
+        <a
+          routerLink="/admin/pedidos"
+          [queryParams]="{ fila: 'ANALISE' }"
+          [attr.aria-current]="fila === 'ANALISE' ? 'page' : null"
+          >Precisam de análise</a
+        >
+      </nav>
     }
     <p role="alert" class="error">{{ error() }}</p>
     @if (busy()) {
@@ -42,12 +52,14 @@ import { Pedido, Pagina } from '../../store/models';
       <article class="panel order" [attr.aria-labelledby]="'pedido-' + p.id">
         <div class="section-title">
           <div>
-            <a [routerLink]="[admin ? '/admin/pedidos' : '/conta/pedidos', p.id]"
-              ><h2 [id]="'pedido-' + p.id">Pedido {{ p.codigo }}</h2></a
-            ><small>{{ p.criadoEm | date: 'dd/MM/yyyy HH:mm' }}</small>
+            <h2 [id]="'pedido-' + p.id">Pedido {{ p.codigo }}</h2>
+            <small>{{ p.criadoEm | date: 'dd/MM/yyyy HH:mm' }}</small>
           </div>
           <strong class="price">{{ p.total | currency: 'BRL' }}</strong>
         </div>
+        @if (!admin) {
+          <p class="next-step">{{ proximaEtapa(p, agora()) }}</p>
+        }
         <div class="status-grid" aria-label="Situação do pedido">
           <div>
             <small>Pagamento</small
@@ -62,10 +74,10 @@ import { Pedido, Pagina } from '../../store/models';
             ><strong [attr.data-state]="p.entrega">{{ rotulo(p.entrega) }}</strong>
           </div>
         </div>
-        @if (p.cancelado) {
+        @if (admin && p.cancelado) {
           <p class="notice">Pedido cancelado.</p>
         }
-        @if (p.cancelamentoSolicitado && p.pagamento !== 'ESTORNADO') {
+        @if (admin && p.cancelamentoSolicitado && p.pagamento !== 'ESTORNADO') {
           <p class="notice">Cancelamento solicitado. Aguardando análise/reembolso.</p>
         }
         @if (id) {
@@ -92,21 +104,30 @@ import { Pedido, Pagina } from '../../store/models';
             </p>
           }
           <p class="split">
+            <span>Subtotal dos itens</span><strong>{{ p.subtotal | currency: 'BRL' }}</strong>
+          </p>
+          <p class="split">
             <span>Correios {{ p.servicoFrete }}</span
             ><strong>{{ p.frete | currency: 'BRL' }}</strong>
           </p>
           <p>
-            Entrega estimada: {{ p.entregaEstimada | date: 'dd/MM/yyyy' }} · Preparação:
-            {{ p.prazoPreparacao }} dias úteis.
+            Entrega estimada em {{ p.entregaEstimada | date: 'dd/MM/yyyy' }}. Preparação de
+            {{ p.prazoPreparacao }} dias úteis e transporte de {{ p.prazoTransito }} dias corridos.
           </p>
           <div class="delivery-details">
             <h3>Endereço de entrega</h3>
             <p>{{ endereco(p.enderecoSnapshot) }}</p>
           </div>
           @if (p.rastreamento) {
-            <p>
-              Rastreamento: <strong>{{ p.rastreamento }}</strong> · Consulte no site dos Correios.
-            </p>
+            <div class="tracking">
+              <p>
+                Rastreamento nos Correios <strong>{{ p.rastreamento }}</strong>
+              </p>
+              <button class="secondary" type="button" (click)="copiarRastreio(p.rastreamento)">
+                Copiar rastreamento
+              </button>
+              <p role="status">{{ mensagemRastreio() }}</p>
+            </div>
           }
           <div class="actions">
             @if (
@@ -181,14 +202,11 @@ import { Pedido, Pagina } from '../../store/models';
               </li>
             }
           </ol>
-          <small
-            >A confirmação do pagamento passa por verificação. Atualize esta página para
-            acompanhar.</small
-          >
         } @else {
           <a
             class="order-details-link"
             [routerLink]="[admin ? '/admin/pedidos' : '/conta/pedidos', p.id]"
+            [queryParams]="paramsDetalhe()"
             >Ver detalhes do pedido →</a
           >
         }
@@ -196,7 +214,15 @@ import { Pedido, Pagina } from '../../store/models';
     } @empty {
       @if (!busy() && !error()) {
         <div class="empty panel">
-          <h2>{{ fila ? 'Nenhum pedido na fila de produção.' : 'Nenhum pedido por aqui.' }}</h2>
+          <h2>
+            {{
+              producaoOrigem
+                ? 'Nenhum pedido na fila de produção.'
+                : fila
+                  ? 'Nenhum pedido nesta fila.'
+                  : 'Nenhum pedido por aqui.'
+            }}
+          </h2>
           <p class="muted">
             {{
               admin
@@ -229,10 +255,12 @@ export class Pedidos {
   dialog = inject(MatDialog);
   api = inject(Api);
   route = inject(ActivatedRoute);
+  private router = inject(Router);
   private destroyRef = inject(DestroyRef);
   private consulta?: Subscription;
   admin = false;
-  fila = false;
+  fila: 'EXPEDICAO' | 'ANALISE' | null = null;
+  producaoOrigem = false;
   id: string | null = null;
   pedidos = signal<Pedido[]>([]);
   busy = signal(false);
@@ -241,24 +269,60 @@ export class Pedidos {
   page = 0;
   totalPages = signal(0);
   agora = signal(Date.now());
+  mensagemRastreio = signal('');
+  proximaEtapa = proximaEtapaPedido;
   constructor() {
     timer(0, 1000)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.agora.set(Date.now()));
-    combineLatest([this.route.data, this.route.paramMap])
+    combineLatest([this.route.data, this.route.paramMap, this.route.queryParamMap])
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(([data, params]) => {
+      .subscribe(([data, params, query]) => {
         this.admin = data['admin'] === true;
-        this.fila = data['fila'] === true;
         this.id = params.get('id');
-        this.page = 0;
+        this.producaoOrigem =
+          this.admin &&
+          (data['fila'] === true || (!!this.id && query.get('origem') === 'producao'));
+        const fila = query.get('fila');
+        this.fila =
+          this.admin && !this.producaoOrigem && (fila === 'EXPEDICAO' || fila === 'ANALISE')
+            ? fila
+            : null;
+        const page = Number(query.get('page'));
+        this.page = Number.isSafeInteger(page) && page >= 0 ? page : 0;
         this.rastreio = '';
+        this.mensagemRastreio.set('');
+        this.totalPages.set(0);
         this.pedidos.set([]);
         this.carregar();
       });
   }
   reservaVigente(p: Pedido) {
-    return p.reservaAtiva && Date.parse(p.expiraEm) > this.agora();
+    return reservaVigente(p, this.agora());
+  }
+  tituloLista() {
+    if (this.producaoOrigem) return 'Fila de produção';
+    if (this.fila === 'EXPEDICAO') return 'Prontos para envio';
+    if (this.fila === 'ANALISE') return 'Precisam de análise';
+    return 'Pedidos';
+  }
+  listaOrigem() {
+    if (!this.admin) return '/conta/pedidos';
+    return this.producaoOrigem ? '/admin/producao' : '/admin/pedidos';
+  }
+  paramsLista(page = this.page) {
+    return { page: page || null, fila: this.fila };
+  }
+  paramsDetalhe() {
+    return { ...this.paramsLista(), origem: this.producaoOrigem ? 'producao' : null };
+  }
+  async copiarRastreio(codigo: string) {
+    try {
+      await navigator.clipboard.writeText(codigo);
+      this.mensagemRastreio.set('Código copiado.');
+    } catch {
+      this.mensagemRastreio.set('Selecione o código acima para copiá-lo.');
+    }
   }
   base() {
     return this.admin ? '/admin/pedidos' : '/me/pedidos';
@@ -283,10 +347,22 @@ export class Pedidos {
         });
     else
       this.consulta = this.api
-        .get<Pagina<Pedido>>((this.fila ? '/admin/producao' : this.base()) + '?page=' + this.page)
+        .get<Pagina<Pedido>>(
+          (this.producaoOrigem ? '/admin/producao' : this.base()) +
+            '?page=' +
+            this.page +
+            (this.fila ? '&fila=' + this.fila : ''),
+        )
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (p) => {
+            if (this.page > 0 && this.page >= p.totalPages) {
+              this.router.navigate([this.listaOrigem()], {
+                queryParams: this.paramsLista(Math.max(0, p.totalPages - 1)),
+                replaceUrl: true,
+              });
+              return;
+            }
             this.pedidos.set(p.content);
             this.totalPages.set(p.totalPages);
             this.busy.set(false);
@@ -299,8 +375,7 @@ export class Pedidos {
   }
   pagina(d: number) {
     if (this.busy() || this.page + d < 0 || this.page + d >= this.totalPages()) return;
-    this.page += d;
-    this.carregar();
+    this.router.navigate([this.listaOrigem()], { queryParams: this.paramsLista(this.page + d) });
   }
   rotulo(s: string) {
     const nomes: Record<string, string> = {

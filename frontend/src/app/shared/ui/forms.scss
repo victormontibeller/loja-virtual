@@ -57,6 +57,14 @@ textarea {
   background: var(--surface);
   color: var(--ink);
 }
+[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.field-error {
+  color: var(--danger);
+  font-size: 0.875rem;
+  margin: -12px 0 18px;
+}
 input:disabled {
   background: var(--paper);
 }

@@ -2,22 +2,31 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../store/api';
-import { Produto } from '../../store/models';
+import { Produto, Sku } from '../../store/models';
 import { Icon } from '../ui/icon';
 
 @Component({
   selector: 'app-product-card',
   imports: [CurrencyPipe, RouterLink, Icon],
   template: `
-    <a class="product-card" [routerLink]="['/produto', produto().slug]">
+    <a
+      class="product-card"
+      [routerLink]="['/produto', produto().slug]"
+      [queryParams]="{ sku: capa().sku?.id }"
+    >
       <div class="product-image">
-        @if (produto().imagens[0] && imagemFalhou() !== produto().imagens[0]) {
+        @if (capa().foto; as foto) {
           <img
-            [src]="api.image(produto().imagens[0], 'miniatura')"
-            [alt]="produto().nome"
+            [src]="api.image(foto, 'miniatura')"
+            alt=""
             loading="lazy"
-            (error)="imagemFalhou.set(produto().imagens[0])"
+            (error)="registrarFalha(foto)"
           />
+          @if (capa().daOpcao && capa().sku; as opcaoFotografada) {
+            <span class="foto-opcao"
+              >Na foto · {{ opcaoFotografada.cor }} · {{ opcaoFotografada.tamanho }}</span
+            >
+          }
         } @else {
           <div class="image-placeholder">
             <span aria-hidden="true"><app-icon name="box" /></span
@@ -28,7 +37,6 @@ import { Icon } from '../ui/icon';
       <div class="product-info">
         <span class="family">{{ produto().familia }}</span>
         <h3>{{ produto().nome }}</h3>
-        <p class="fulfillment">{{ modalidades() }}</p>
         @if (preco() !== null) {
           <p class="price">
             <span>{{ variaPreco() ? 'A partir de' : 'Preço' }}</span
@@ -37,8 +45,11 @@ import { Icon } from '../ui/icon';
         } @else {
           <p class="price"><span>Sem opções disponíveis</span></p>
         }
+        @if (modalidades()) {
+          <p class="fulfillment">{{ modalidades() }}</p>
+        }
         <span class="card-action"
-          >{{ disponivel() ? 'Ver opções' : 'Indisponível no momento' }}<app-icon name="arrow"
+          >{{ vendaveis().length ? 'Ver opções' : 'Ver detalhes' }}<app-icon name="arrow"
         /></span>
       </div>
     </a>
@@ -48,19 +59,39 @@ import { Icon } from '../ui/icon';
 export class ProductCard {
   readonly api = inject(Api);
   readonly produto = input.required<Produto>();
-  readonly imagemFalhou = signal('');
-  readonly skus = computed(() => this.produto().skus.filter((sku) => sku.ativo));
-  readonly preco = computed(() =>
-    this.skus().length ? Math.min(...this.skus().map((sku) => sku.preco)) : null,
+  readonly modalidade = input<Sku['modalidade'] | null>(null);
+  private readonly falhas = signal<ReadonlySet<string>>(new Set());
+  private readonly skus = computed(() =>
+    this.produto().skus.filter(
+      (s) => s.ativo && (!this.modalidade() || s.modalidade === this.modalidade()),
+    ),
   );
-  readonly variaPreco = computed(() => new Set(this.skus().map((sku) => sku.preco)).size > 1);
-  readonly disponivel = computed(() =>
-    this.skus().some((sku) => sku.disponivel > 0 && sku.limitePorPedido > 0),
+  readonly vendaveis = computed(() =>
+    this.skus()
+      .filter((s) => s.disponivel > 0 && s.limitePorPedido > 0)
+      .sort((a, b) => a.preco - b.preco || a.id - b.id),
   );
+  readonly preco = computed(() => this.vendaveis().at(0)?.preco ?? null);
+  readonly variaPreco = computed(() => this.vendaveis().some((s) => s.preco !== this.preco()));
+  readonly capa = computed(() => {
+    const opcoes = this.vendaveis().length ? this.vendaveis() : this.skus();
+    const padrao = opcoes.at(0);
+    const carregavel = (foto: string) => !this.falhas().has(foto);
+    const geral = this.produto().imagens.find(carregavel);
+    if (geral) return { foto: geral, sku: padrao, daOpcao: false };
+    for (const sku of opcoes) {
+      const foto = sku.imagens?.find(carregavel);
+      if (foto) return { foto, sku, daOpcao: true };
+    }
+    return { foto: undefined, sku: padrao, daOpcao: false };
+  });
+  registrarFalha(foto: string) {
+    this.falhas.update((anteriores) => new Set([...anteriores, foto]));
+  }
   readonly modalidades = computed(() => {
-    const modalidades = new Set(this.skus().map((sku) => sku.modalidade));
+    const modalidades = new Set(this.vendaveis().map((sku) => sku.modalidade));
     if (modalidades.size > 1) return 'Pronta entrega e sob encomenda';
     if (modalidades.has('ENCOMENDA')) return 'Sob encomenda';
-    return modalidades.has('PRONTA_ENTREGA') ? 'Pronta entrega' : 'Confira outras peças da coleção';
+    return modalidades.has('PRONTA_ENTREGA') ? 'Pronta entrega' : '';
   });
 }

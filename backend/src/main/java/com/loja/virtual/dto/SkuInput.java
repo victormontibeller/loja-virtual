@@ -8,10 +8,12 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
+import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = false)
 public record SkuInput(
@@ -64,4 +66,18 @@ public record SkuInput(
         int larguraCm,
     @Min(value = 1, message = "A altura deve ser de pelo menos 1 cm.")
         @Max(value = 100, message = "A altura deve ser de no máximo 100 cm.")
-        int alturaCm) {}
+        int alturaCm,
+    @Schema(description = "Galeria própria do SKU em ordem de exibição. Uma lista vazia usa a galeria do produto.")
+    @Size(max = 8, message = "Informe no máximo 8 imagens por opção.")
+    List<@NotNull(message = "A imagem da opção não pode ser nula.")
+         @Size(max = 255, message = "O caminho da imagem da opção deve ter no máximo 255 caracteres.")
+         @Pattern(regexp = "/api/media/[a-f0-9-]+\\.png", message = "A imagem deve usar uma URL PNG do catálogo em /api/media/.") String> imagens,
+    @Positive(message = "O comprimento da peça deve ser maior que zero.")
+    @Digits(integer = 4, fraction = 2, message = "O comprimento da peça admite até 4 dígitos inteiros e 2 casas decimais.")
+    BigDecimal comprimentoPecaCm,
+    @Positive(message = "A largura da peça deve ser maior que zero.")
+    @Digits(integer = 4, fraction = 2, message = "A largura da peça admite até 4 dígitos inteiros e 2 casas decimais.")
+    BigDecimal larguraPecaCm,
+    @Positive(message = "A altura da peça deve ser maior que zero.")
+    @Digits(integer = 4, fraction = 2, message = "A altura da peça admite até 4 dígitos inteiros e 2 casas decimais.")
+    BigDecimal alturaPecaCm) {}

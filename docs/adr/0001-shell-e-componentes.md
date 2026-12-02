@@ -8,7 +8,7 @@ A loja precisa tornar busca, famílias e ações de compra previsíveis em todas
 
 ## Decisão
 
-Adotar identidade premium com azul `#2359c4`, tokens comuns e componentes visuais compartilhados. Preservar Angular Material/CDK nos controles já existentes. Cabeçalho horizontal reúne marca, busca e conta/suporte/carrinho. Famílias ocupam lateral de 240 px na vitrine e produto a partir de 1024 px; abaixo disso, painel sobreposto acessível. Conta/compra usam conteúdo amplo, administração tem navegação própria.
+Adotar identidade premium com azul `#2359c4`, tokens comuns e componentes visuais compartilhados. Preservar Angular Material/CDK nos controles já existentes. Cabeçalho horizontal reúne marca, busca e conta/suporte/carrinho. Famílias ocupam lateral de 240 px na vitrine e produto a partir de 1024 px; abaixo disso, painel sobreposto acessível. Conta/compra usam conteúdo amplo, administração tem navegação própria. A entrada da gestão oferece pendências de produção, expedição e análise, com acesso direto ao catálogo e estoque.
 
 Organizar páginas em `features/`; manter serviços e modelos compartilhados em `store/`. Extrair cada página junto à sua migração e remover somente consumidores efetivamente substituídos. Regras financeiras continuam na API.
 

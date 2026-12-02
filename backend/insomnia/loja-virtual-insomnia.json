@@ -34,7 +34,10 @@
         "sku_versao": "",
         "imagem_nome": "",
         "recuperacao_token": "",
-        "nova_password": ""
+        "nova_password": "",
+        "produto_slug": "organizador-modular",
+        "cep_destino": "01001000",
+        "quantidade": 1
       },
       "description": "As versões ficam vazias de propósito. Após GET administrativo do produto, copie versao para produto_versao e skus[id == sku_id].versao para sku_versao como números. Nunca adivinhe versões. imagem_nome é o último segmento da url retornada pelo upload. recuperacao_token e nova_password começam vazios; preencha somente no ambiente local com um link recebido e uma senha fictícia. Nunca exporte esses valores."
     },
@@ -135,16 +138,69 @@
       "body": {}
     },
     {
+      "_id": "req_loja3d_catalogo_filtrado",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Catálogo público — pronta entrega disponível",
+      "method": "GET",
+      "url": "{{ _.base_url }}/produtos?modalidade=PRONTA_ENTREGA&disponivel=true&sort=nome,asc&page=0&size=12",
+      "headers": [],
+      "authentication": {},
+      "parameters": [],
+      "body": {},
+      "description": "A mesma opção ativa deve ter a modalidade escolhida, saldo ou capacidade e limite por pedido positivo. Use ENCOMENDA para encomendas. Omitir disponivel ou usar false inclui também as opções esgotadas."
+    },
+    {
       "_id": "req_loja3d_5",
       "_type": "request",
       "parentId": "wrk_loja3d_v2",
       "name": "Detalhe público",
       "method": "GET",
-      "url": "{{ _.base_url }}/produtos/organizador-modular",
+      "url": "{{ _.base_url }}/produtos/{{ _.produto_slug }}",
       "headers": [],
       "authentication": {},
       "parameters": [],
-      "body": {}
+      "body": {},
+      "description": "Copie o slug do produto e o id da opção selecionada para produto_slug e sku_id. Cada opção informa sua galeria de fotos e suas medidas reais quando cadastradas."
+    },
+    {
+      "_id": "req_loja3d_compartilhar_sku",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Compartilhar variação — HTML com prévia",
+      "method": "GET",
+      "url": "{{ _.base_url }}/produtos/{{ _.produto_slug }}/compartilhar?sku={{ _.sku_id }}",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "text/html"
+        }
+      ],
+      "authentication": {},
+      "parameters": [],
+      "body": {},
+      "description": "Use o slug e o ID de uma opção do mesmo produto. Inspecione o HTML bruto para ver og:title, og:image quando houver foto e o destino público da variação."
+    },
+    {
+      "_id": "req_loja3d_estimativa_frete",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Estimar frete por CEP antes do cadastro",
+      "method": "POST",
+      "url": "{{ _.base_url }}/fretes/estimativas",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"cep\": \"{{ _.cep_destino }}\",\n  \"skuId\": {{ _.sku_id }},\n  \"quantidade\": {{ _.quantidade }}\n}"
+      },
+      "description": "Informe oito dígitos de CEP e uma quantidade disponível. A resposta traz serviços, valores, preparação, transporte e data estimada, sem reserva ou referência de checkout. A estimativa é pública. Excesso de consultas retorna 429 LIMITE_ESTIMATIVA_FRETE."
     },
     {
       "_id": "req_loja3d_6",
@@ -189,7 +245,7 @@
       "_id": "req_loja3d_9",
       "_type": "request",
       "parentId": "wrk_loja3d_v2",
-      "name": "Completar perfil para compra",
+      "name": "Editar meu perfil",
       "method": "PUT",
       "url": "{{ _.base_url }}/me",
       "headers": [
@@ -208,6 +264,30 @@
         "text": "{\n  \"nome\": \"Comprador de teste\",\n  \"cpf\": \"12345678909\",\n  \"telefone\": \"11999999999\"\n}"
       },
       "description": "CPF deve ser válido, com 11 dígitos ou máscara completa. A resposta e a persistência são canônicas (11 dígitos); CPF já associado a outra conta retorna 409 CONFLITO. Não reutilize o mesmo CPF fictício entre contas diferentes."
+    },
+    {
+      "_id": "req_loja3d_dados_compra",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "Completar dados no checkout",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/me/dados-compra",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"cpf\": \"12345678909\",\n  \"telefone\": \"11999999999\"\n}"
+      },
+      "description": "Informe um CPF de teste válido e o telefone com DDD em 10 a 15 dígitos. A resposta traz o perfil próprio com o nome vigente."
     },
     {
       "_id": "req_loja3d_10",
@@ -477,9 +557,9 @@
       "parameters": [],
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"codigo\": \"PECA-01\",\n  \"slug\": \"peca-01\",\n  \"nome\": \"Peça de teste\",\n  \"descricao\": \"Descrição da peça impressa em 3D\",\n  \"cuidados\": \"Evitar calor\",\n  \"acabamento\": \"Camadas aparentes\",\n  \"familiaId\": {{ _.familia_id }},\n  \"ativo\": true,\n  \"imagens\": [],\n  \"skus\": [\n    {\n      \"codigo\": \"PECA-01-AZUL\",\n      \"material\": \"PLA\",\n      \"cor\": \"Azul\",\n      \"tamanho\": \"10 cm\",\n      \"preco\": 49.9,\n      \"modalidade\": \"PRONTA_ENTREGA\",\n      \"ativo\": true,\n      \"estoque\": 10,\n      \"limitePendentes\": 0,\n      \"limitePorPedido\": 5,\n      \"prazoProducao\": 0,\n      \"pesoGramas\": 200,\n      \"comprimentoCm\": 20,\n      \"larguraCm\": 15,\n      \"alturaCm\": 10\n    }\n  ]\n}"
+        "text": "{\n  \"codigo\": \"PECA-01\",\n  \"slug\": \"peca-01\",\n  \"nome\": \"Peça de teste\",\n  \"descricao\": \"Descrição da peça impressa em 3D\",\n  \"cuidados\": \"Evitar calor\",\n  \"acabamento\": \"Camadas aparentes\",\n  \"familiaId\": {{ _.familia_id }},\n  \"ativo\": true,\n  \"imagens\": [],\n  \"skus\": [\n    {\n      \"codigo\": \"PECA-01-AZUL\",\n      \"material\": \"PLA\",\n      \"cor\": \"Azul\",\n      \"tamanho\": \"10 cm\",\n      \"preco\": 49.9,\n      \"modalidade\": \"PRONTA_ENTREGA\",\n      \"ativo\": true,\n      \"estoque\": 10,\n      \"limitePendentes\": 0,\n      \"limitePorPedido\": 5,\n      \"prazoProducao\": 0,\n      \"pesoGramas\": 200,\n      \"comprimentoCm\": 20,\n      \"larguraCm\": 15,\n      \"alturaCm\": 10,\n      \"imagens\": [],\n      \"comprimentoPecaCm\": 10,\n      \"larguraPecaCm\": 6.5,\n      \"alturaPecaCm\": 3\n    }\n  ]\n}"
       },
-      "description": "Criação omite versao do produto e dos SKUs novos; ids de SKU também são omitidos. Não use versões inventadas."
+      "description": "Criação omite versao do produto e dos SKUs novos; ids de SKU também são omitidos. Não use versões inventadas. Copie as URLs em /api/media/ retornadas pelo upload para a lista imagens do SKU, na ordem desejada, até oito fotos. Uma lista vazia usa a galeria geral. Envie as três medidas reais da peça em centímetros ou as três como null. Revise fotos e medidas do snapshot ao editar."
     },
     {
       "_id": "req_loja3d_36",
@@ -517,9 +597,9 @@
       "parameters": [],
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"versao\": {{ _.produto_versao }},\n  \"codigo\": \"PECA-01\",\n  \"slug\": \"peca-01\",\n  \"nome\": \"Peça de teste\",\n  \"descricao\": \"Descrição da peça impressa em 3D\",\n  \"cuidados\": \"Evitar calor\",\n  \"acabamento\": \"Camadas aparentes\",\n  \"familiaId\": {{ _.familia_id }},\n  \"ativo\": true,\n  \"imagens\": [],\n  \"skus\": [\n    {\n      \"codigo\": \"PECA-01-AZUL\",\n      \"material\": \"PLA\",\n      \"cor\": \"Azul\",\n      \"tamanho\": \"10 cm\",\n      \"preco\": 49.9,\n      \"modalidade\": \"PRONTA_ENTREGA\",\n      \"ativo\": true,\n      \"estoque\": 10,\n      \"limitePendentes\": 0,\n      \"limitePorPedido\": 5,\n      \"prazoProducao\": 0,\n      \"pesoGramas\": 200,\n      \"comprimentoCm\": 20,\n      \"larguraCm\": 15,\n      \"alturaCm\": 10,\n      \"id\": {{ _.sku_id }},\n      \"versao\": {{ _.sku_versao }}\n    }\n  ]\n}"
+        "text": "{\n  \"versao\": {{ _.produto_versao }},\n  \"codigo\": \"PECA-01\",\n  \"slug\": \"peca-01\",\n  \"nome\": \"Peça de teste\",\n  \"descricao\": \"Descrição da peça impressa em 3D\",\n  \"cuidados\": \"Evitar calor\",\n  \"acabamento\": \"Camadas aparentes\",\n  \"familiaId\": {{ _.familia_id }},\n  \"ativo\": true,\n  \"imagens\": [],\n  \"skus\": [\n    {\n      \"codigo\": \"PECA-01-AZUL\",\n      \"material\": \"PLA\",\n      \"cor\": \"Azul\",\n      \"tamanho\": \"10 cm\",\n      \"preco\": 49.9,\n      \"modalidade\": \"PRONTA_ENTREGA\",\n      \"ativo\": true,\n      \"estoque\": 10,\n      \"limitePendentes\": 0,\n      \"limitePorPedido\": 5,\n      \"prazoProducao\": 0,\n      \"pesoGramas\": 200,\n      \"comprimentoCm\": 20,\n      \"larguraCm\": 15,\n      \"alturaCm\": 10,\n      \"imagens\": [],\n      \"comprimentoPecaCm\": 10,\n      \"larguraPecaCm\": 6.5,\n      \"alturaPecaCm\": 3,\n      \"id\": {{ _.sku_id }},\n      \"versao\": {{ _.sku_versao }}\n    }\n  ]\n}"
       },
-      "description": "Execute primeiro GET administrativo do produto. Copie versao e a versão do SKU correspondente ao sku_id para o ambiente (números). Preserve todos os SKUs existentes necessários, seus ids e versões; SKUs omitidos são inativados. Em 409 EDICAO_DESATUALIZADA, recarregue e revise o formulário inteiro, inclusive saldo atual, antes de enviar novamente; não substitua apenas a versão para forçar a gravação."
+      "description": "Execute primeiro GET administrativo do produto. Copie versao e a versão do SKU correspondente ao sku_id para o ambiente (números). Preserve todos os SKUs existentes necessários, seus ids e versões; SKUs omitidos são inativados. Em 409 EDICAO_DESATUALIZADA, recarregue e revise o formulário inteiro, inclusive saldo atual, antes de enviar novamente; não substitua apenas a versão para forçar a gravação. Copie as URLs em /api/media/ retornadas pelo upload para a lista imagens do SKU, na ordem desejada, até oito fotos. Uma lista vazia usa a galeria geral. Envie as três medidas reais da peça em centímetros ou as três como null. Revise fotos e medidas do snapshot ao editar."
     },
     {
       "_id": "req_loja3d_25",
@@ -597,6 +677,38 @@
       },
       "parameters": [],
       "body": {}
+    },
+    {
+      "_id": "req_loja3d_resumo_pedidos",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — totais das filas",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/pedidos/resumo",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {},
+      "description": "Retorna os totais da loja em producao, expedicao e analise. Compare cada total com totalElements da fila correspondente."
+    },
+    {
+      "_id": "req_loja3d_pedidos_fila",
+      "_type": "request",
+      "parentId": "wrk_loja3d_v2",
+      "name": "ADMIN — pedidos por fila",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/pedidos?fila=ANALISE&page=0&size=12",
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "parameters": [],
+      "body": {},
+      "description": "Use PRODUCAO, EXPEDICAO ou ANALISE. A análise inclui pagamentos em revisão e pedidos aprovados com cancelamento solicitado. Ao iniciar o reembolso, o pedido sai da fila de análise."
     },
     {
       "_id": "req_loja3d_28",

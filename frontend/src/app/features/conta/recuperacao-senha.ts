@@ -14,7 +14,6 @@ export const MENSAGEM_RECUPERACAO =
   imports: [FormsModule, RouterLink],
   styleUrls: ['../../shared/ui/forms.scss', './conta.scss'],
   template: `<section class="auth panel">
-    <span class="eyebrow">ACESSO À SUA CONTA</span>
     <h1>Esqueci minha senha</h1>
     @if (enviado()) {
       <p role="status">{{ mensagem }}</p>

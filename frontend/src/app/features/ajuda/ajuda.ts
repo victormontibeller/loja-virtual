@@ -8,11 +8,9 @@ import { Icon } from '../../shared/ui/icon';
       <a routerLink="/">Início</a><span aria-hidden="true">/</span><span>Central de ajuda</span>
     </nav>
     <section class="intro">
-      <span class="eyebrow">COMPRE COM CLAREZA</span>
       <h1>Como podemos ajudar?</h1>
       <p>
-        Da escolha da peça ao acompanhamento do pedido.<br />Encontre aqui as informações para cada
-        etapa.
+        Escolha um assunto para consultar prazos, formas de entrega ou acompanhamento do pedido.
       </p>
     </section>
     <div class="help-grid">

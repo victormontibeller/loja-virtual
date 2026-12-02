@@ -35,7 +35,7 @@ public class SecurityConfig {
             a ->
                 a.requestMatchers(
                         HttpMethod.POST, "/auth/login", "/auth/register", "/auth/recuperacao-senha",
-                        "/auth/redefinicao-senha", "/webhooks/mercadopago")
+                        "/auth/redefinicao-senha", "/webhooks/mercadopago", "/fretes/estimativas")
                     .permitAll()
                     .requestMatchers(
                         HttpMethod.GET,

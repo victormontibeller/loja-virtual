@@ -1,8 +1,10 @@
 package com.loja.virtual.controller;
 
 import com.loja.virtual.dto.ExpedicaoInput;
+import com.loja.virtual.dto.FilaPedido;
 import com.loja.virtual.dto.Pagina;
 import com.loja.virtual.dto.PedidoView;
+import com.loja.virtual.dto.ResumoPedidosView;
 import com.loja.virtual.service.PagamentoService;
 import com.loja.virtual.service.PedidoService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @SecurityRequirement(name = "bearerAuth")
@@ -40,8 +43,15 @@ public class AdminPedidoController {
         description = "Operação concluída",
         useReturnTypeSchema = true)
   })
-  public ResponseEntity<Pagina<PedidoView>> listar(@ParameterObject @PageableDefault Pageable p) {
-    return ResponseEntity.ok(pedidos.listar(p, true));
+  public ResponseEntity<Pagina<PedidoView>> listar(
+      @RequestParam(required = false) FilaPedido fila, @ParameterObject @PageableDefault Pageable p) {
+    return ResponseEntity.ok(fila == null ? pedidos.listar(p, true) : pedidos.fila(fila, p));
+  }
+
+  @GetMapping("/resumo")
+  @Operation(summary = "Contar pedidos nas filas de produção, expedição e análise")
+  public ResumoPedidosView resumo() {
+    return pedidos.resumo();
   }
 
   @GetMapping("/{id}")
