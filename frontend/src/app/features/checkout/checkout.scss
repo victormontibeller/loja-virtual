@@ -23,7 +23,7 @@
   flex: 0 0 30px;
   height: 30px;
   border-radius: 50%;
-  background: var(--blue-soft, #edf3ff);
+  background: var(--blue-soft);
   color: var(--blue);
   font-size: 14px;
 }
@@ -47,7 +47,7 @@
   height: 68px;
   overflow: hidden;
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--media-bg);
   color: var(--muted);
   font-size: 0.75rem;
 }
@@ -113,7 +113,7 @@
 }
 .shipping-option-selected {
   border-color: var(--blue);
-  background: var(--blue-soft, #edf3ff);
+  background: var(--blue-soft);
 }
 .shipping-option input[type='radio'] {
   flex-shrink: 0;

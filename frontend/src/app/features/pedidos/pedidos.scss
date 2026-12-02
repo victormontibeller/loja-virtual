@@ -75,11 +75,11 @@
 .status-grid [data-state='APROVADO'],
 .status-grid [data-state='CONCLUIDA'],
 .status-grid [data-state='ENTREGUE'] {
-  color: #17603e;
+  color: var(--success-text);
 }
 .status-grid [data-state='REVISAO'],
 .status-grid [data-state='REEMBOLSANDO'] {
-  color: #7a4d07;
+  color: var(--warning-text);
 }
 .order-details-link {
   display: inline-block;

@@ -21,6 +21,15 @@
       </form>
     }
     <nav class="utilities" aria-label="Navegação principal">
+      <button
+        type="button"
+        class="theme-toggle"
+        [attr.aria-label]="acaoTema()"
+        [attr.title]="acaoTema()"
+        (click)="tema.alternar()"
+      >
+        <app-icon [name]="tema.atual() === 'escuro' ? 'sun' : 'moon'" />
+      </button>
       <details #account class="account">
         <summary aria-label="Minha conta"><app-icon name="user" /><span>Minha conta</span></summary>
         <div class="account-menu">

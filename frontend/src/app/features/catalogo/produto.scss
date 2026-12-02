@@ -22,7 +22,7 @@
   padding: 24px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #f5f6f8;
+  background: var(--media-bg);
   overflow: hidden;
 }
 .gallery img {
@@ -63,7 +63,6 @@
   font-size: 0.86rem;
 }
 .image-placeholder > span:first-child {
-  color: #a0aec0;
   font-size: 4rem;
 }
 .thumbnails {
@@ -77,7 +76,7 @@
   height: 64px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--media-bg);
   padding: 6px;
   cursor: pointer;
 }

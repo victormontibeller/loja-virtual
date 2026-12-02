@@ -54,7 +54,7 @@ h1 {
 .catalog-controls select {
   min-height: 44px;
   max-width: 100%;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   padding: 6px 10px;
   border-radius: var(--radius);
   color: var(--ink);
@@ -73,7 +73,7 @@ h1 {
   width: 18px;
   height: 18px;
   margin: 0;
-  accent-color: var(--blue);
+  accent-color: var(--primary);
 }
 .active-filters {
   display: flex;
@@ -128,7 +128,7 @@ h1 {
   line-height: 1.6;
 }
 .empty-mark {
-  color: #9baabd;
+  color: var(--muted);
   font-size: 3rem;
 }
 .loading-mark {

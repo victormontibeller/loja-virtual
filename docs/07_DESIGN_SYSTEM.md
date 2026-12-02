@@ -2,9 +2,11 @@
 
 ## Identidade e tokens
 
-A Loja 3D usa branco e cinza claro nas superfícies, grafite para texto e azul `#2359c4` na marca e nas ações principais. Usar tipografia de sistema, bordas discretas, espaçamento consistente e sombras sutis. A referência de varejo orienta clareza e hierarquia; não reutilizar marca, fotografias ou elementos proprietários de terceiros.
+A Loja 3D abre em tema claro na primeira visita. Nesse tema, usa branco e cinza claro nas superfícies, grafite para texto e azul `#2359c4` na marca e nas ações principais. No tema escuro, as superfícies são grafite e os tons de azul distinguem links, foco e ações. As fotografias das peças conservam suas cores em ambos os temas. Usar tipografia de sistema, bordas discretas, espaçamento consistente e sombras sutis. A referência de varejo orienta clareza e hierarquia; não reutilizar marca, fotografias ou elementos proprietários de terceiros.
 
-Definir cores, espaçamento, tipografia, raios, sombras e foco nos tokens do frontend. Componentes e tema Material consomem esses tokens. Estilos globais ficam restritos à base, tokens e utilitários explícitos; evitar seletores genéricos de `nav`, `section`, `button` ou `form` que alterem outras telas.
+O botão de lua ou sol ao lado de Minha conta alterna o tema em todas as telas, inclusive na gestão e antes do login. Seu nome acessível anuncia a próxima ação. A escolha fica no navegador em `localStorage`, na chave `loja-tema`, acompanha as abas abertas na mesma origem e é aplicada antes da primeira pintura. Com o armazenamento indisponível, o botão continua funcionando na aba atual.
+
+Definir cores, espaçamento, tipografia, raios, sombras e foco nos tokens do frontend. A loja e o Angular Material usam paletas explícitas em `:root` e `:root[data-tema='escuro']` para manter superfícies e foco visíveis nos navegadores que ainda não interpretam `light-dark()`. Estilos globais ficam restritos à base, tokens e utilitários explícitos; evitar seletores genéricos de `nav`, `section`, `button` ou `form` que alterem outras telas.
 
 Os tokens estruturais incluem `--radius: 8px`, `--radius-lg: 16px` e `--header-height: 76px`; componentes devem consumi-los em vez de repetir números. Ajustes responsivos não devem depender de uma altura fixa quando a busca ocupar a segunda linha.
 

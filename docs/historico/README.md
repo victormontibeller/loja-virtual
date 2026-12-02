@@ -4,6 +4,7 @@ Os documentos abaixo foram preservados em seus caminhos originais. Suas datas, v
 
 | Registro | Recorte |
 | --- | --- |
+| [Modo escuro de 02/12/2026](2026-12-02-modo-escuro.md) | Preferência de tema, primeira pintura, contraste e navegação |
 | [Redesign de 01/12/2026](2026-12-01-redesign-frontend.md) | Vitrine, carrinho, conta e gestão, com validação em navegador e zoom real |
 | [Compra e divulgação de 01/12/2026](2026-12-01-compra-e-divulgacao.md) | Galeria e medidas por variação, frete por CEP, compartilhamento e checkout no carrinho |
 | [Monorepo de 06/11/2026](2026-11-06-monorepo.md) | Reorganização preservando arquivos e histórico; 112 testes Java, 67 Angular e 26 Playwright |
