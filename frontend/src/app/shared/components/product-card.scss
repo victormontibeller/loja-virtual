@@ -9,7 +9,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   text-decoration: none;
   transition:
@@ -17,8 +17,8 @@
     border-color 0.18s ease;
 }
 .product-card:hover {
-  border-color: #b4c5e4;
-  box-shadow: 0 10px 28px #152b4d0c;
+  border-color: var(--control-line);
+  box-shadow: 0 10px 28px var(--shadow-color);
 }
 .product-image {
   position: relative;
@@ -26,7 +26,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: #f5f6f8;
+  background: var(--media-bg);
   padding: 16px;
 }
 .foto-opcao {
@@ -56,7 +56,6 @@
   font-size: 0.8rem;
 }
 .image-placeholder > span:first-child {
-  color: #a0aec0;
   font-size: 3rem;
   line-height: 1;
 }

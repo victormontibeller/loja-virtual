@@ -1,7 +1,26 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="claro">
   <head>
     <meta charset="utf-8" />
+    <!-- O CSS crítico da produção é gerado com o tema claro. Antecipar o fundo da escolha salva. -->
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      :root[data-tema='escuro'] {
+        color-scheme: dark;
+        --page: #14191f;
+      }
+    </style>
+    <script>
+      try {
+        if (localStorage.getItem('loja-tema') === 'escuro') {
+          document.documentElement.dataset.tema = 'escuro';
+        }
+      } catch {
+        // O tema claro já está definido no HTML.
+      }
+    </script>
     <title>Loja 3D · Design que ganha forma</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

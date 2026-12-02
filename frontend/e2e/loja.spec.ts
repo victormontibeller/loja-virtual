@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { conferirContrasteDaSuperficie } from './contraste';
 // Requires the isolated E2eApplication backend on :8082; never point at production.
 const api = 'http://localhost:8082/api';
 test.beforeEach(async ({ request }) => {
@@ -121,6 +122,7 @@ test('geometria em tablet, janela baixa e escala equivalente a 200%', async ({ p
 test('conta, endereço e checkout controlado de pedido misto', async ({
   page,
   request,
+  isMobile,
 }, testInfo) => {
   test.setTimeout(90_000);
   expect(process.env['E2E_ADMIN_EMAIL'], 'Configure o administrador fictício').toBeTruthy();
@@ -197,6 +199,8 @@ test('conta, endereço e checkout controlado de pedido misto', async ({
   expect(previa.ok()).toBe(true);
   expect(await previa.text()).toContain('property="og:image"');
   await page.goto('/?busca=' + encodeURIComponent(slug));
+  const tema = isMobile ? 'escuro' : 'claro';
+  if (isMobile) await page.getByRole('button', { name: 'Ativar modo escuro', exact: true }).click();
   await page.getByRole('combobox', { name: 'Modalidade' }).selectOption('ENCOMENDA');
   await page.getByRole('checkbox', { name: 'Somente disponíveis' }).check();
   await page.getByRole('combobox', { name: 'Ordenar por' }).selectOption('nome,desc');
@@ -230,6 +234,10 @@ test('conta, endereço e checkout controlado de pedido misto', async ({
   await ampliar.press('Enter');
   const ampliada = page.getByRole('dialog', { name: produtoInput.nome });
   await expect(ampliada.getByRole('button', { name: 'Fechar galeria' })).toBeFocused();
+  await conferirContrasteDaSuperficie(
+    ampliada.getByRole('heading', { name: produtoInput.nome }),
+    tema,
+  );
   await page.keyboard.press('ArrowRight');
   await expect(ampliada.getByRole('img')).toHaveAttribute('src', new URL(galeria[1], api).href);
   await expect(ampliada).toContainText('Foto 2 de 2');
@@ -246,6 +254,10 @@ test('conta, endereço e checkout controlado de pedido misto', async ({
   await page.getByRole('radio', { name: /Grafite/ }).check();
   await page.getByRole('button', { name: 'Adicionar ao carrinho' }).click();
   await page.getByRole('link', { name: 'Ver carrinho' }).click();
+  await conferirContrasteDaSuperficie(
+    page.getByRole('heading', { name: 'Resumo do pedido' }),
+    tema,
+  );
   const linhaAzul = page.locator('article.cart-line').filter({ hasText: 'Sob encomenda' });
   await expect(linhaAzul.getByRole('link')).toHaveAttribute(
     'href',
@@ -447,6 +459,14 @@ test('conta, endereço e checkout controlado de pedido misto', async ({
     .getByRole('button', { name: 'Editar produto', exact: true })
     .click();
   const editor = page.getByRole('dialog', { name: 'Editar produto' });
+  await conferirContrasteDaSuperficie(
+    editor.getByRole('heading', { name: 'Editar produto' }),
+    tema,
+  );
+  await conferirContrasteDaSuperficie(
+    editor.getByRole('textbox', { name: 'Acabamento', exact: true }),
+    tema,
+  );
   await editor
     .getByRole('textbox', { name: 'Acabamento', exact: true })
     .fill('Acabamento conferido no teste');
@@ -464,6 +484,7 @@ test('conta, endereço e checkout controlado de pedido misto', async ({
   expect(ajuste.ok()).toBe(true);
   await editor.getByRole('button', { name: 'Salvar produto', exact: true }).click();
   await expect(editor.getByRole('alert')).toContainText('atualize a lista');
+  await conferirContrasteDaSuperficie(editor.getByRole('alert'), tema);
   await conferirRefluxo(page);
   await expect(editor.getByRole('alert')).toBeInViewport({ ratio: 1 });
   await expect(editor.getByRole('button', { name: 'Cancelar', exact: true })).toBeInViewport({
@@ -542,6 +563,10 @@ test('conta, endereço e checkout controlado de pedido misto', async ({
   await page.getByRole('button', { name: 'Reembolsar integralmente', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Reembolso integral' });
   await expect(dialog).toBeVisible();
+  await conferirContrasteDaSuperficie(
+    dialog.getByRole('heading', { name: 'Reembolso integral' }),
+    tema,
+  );
   await dialog.getByRole('button', { name: 'Voltar' }).click();
   await expect(dialog).toHaveCount(0);
   await page.getByRole('button', { name: 'Reembolsar integralmente', exact: true }).click();

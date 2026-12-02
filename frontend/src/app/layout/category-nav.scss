@@ -23,7 +23,7 @@ nav > a:hover {
   background: var(--paper);
 }
 nav > a.selected {
-  background: #eaf0fc;
+  background: var(--blue-soft);
   color: var(--blue);
   font-weight: 650;
 }
@@ -44,9 +44,9 @@ nav > a.selected {
   padding: 12px;
 }
 .retry {
-  background: white;
+  background: var(--surface);
   color: var(--blue);
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   padding: 10px;
   border-radius: 8px;
   cursor: pointer;

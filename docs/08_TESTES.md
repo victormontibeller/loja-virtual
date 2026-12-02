@@ -104,6 +104,8 @@ Cobrir catálogo vazio e erro, família, busca, modalidade, disponibilidade, ord
 
 No painel móvel, verificar abertura por teclado, foco contido, Escape, botão de fechar, seleção e retorno de foco. Inspecionar 390 × 844, tablet, desktop, zoom de 200%, contraste e ausência de overflow. Confirmar que botões ou diálogos não ficam cobertos por resumos fixos.
 
+Para verificar o tema, começar com o navegador em modo escuro e armazenamento vazio. A loja deve abrir em tema claro. Alternar por teclado ao lado de Minha conta, abrir a galeria de uma peça e navegar até o carrinho. Conferir a escolha após recarregar e ao alternar em outra aba. Repetir na gestão com o editor de produto e o diálogo de confirmação abertos. Conferir o nome acessível do botão, o anel de foco e o contraste de campos, avisos e ações nos dois temas. Com `localStorage` bloqueado, a alternância deve funcionar durante a navegação na mesma aba.
+
 ## Integração de navegador com API real e provedores fictícios
 
 1. Criar banco exclusivo `loja_3d_e2e` e exportar `TEST_DB_URL/USERNAME/PASSWORD` correspondentes.

@@ -91,7 +91,7 @@ export interface FotosAmpliadas {
         place-items: center;
         height: min(62dvh, 800px);
         min-height: 0;
-        background: var(--paper);
+        background: var(--media-bg);
         border-radius: var(--radius);
         color: var(--muted);
       }

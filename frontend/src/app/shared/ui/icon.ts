@@ -1,6 +1,8 @@
 import { Component, input } from '@angular/core';
 const paths: Record<string, string> = {
   search: 'm21 21-4.5-4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0',
+  sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5 19 19 M5 19l1.5-1.5 M17.5 6.5 19 5',
+  moon: 'M20.6 14.4A9 9 0 0 1 9.6 3.4a9 9 0 1 0 11 11Z',
   user: 'M20 21v-2a7 7 0 0 0-14 0v2 M17 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
   support: 'M4 14v-3a8 8 0 0 1 16 0v3 M4 12H2v7h4v-7H4 M20 12h2v7h-4v-7h2 M18 19v2h-5',
   cart: 'M3 3h2l3 13h12l2-9H6 M10 21h.01 M19 21h.01',

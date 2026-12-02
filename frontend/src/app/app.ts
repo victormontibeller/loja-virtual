@@ -15,13 +15,14 @@ import { filter } from 'rxjs';
 import { Api, Carrinho, Sessao } from './store/api';
 import { CategoryNav } from './layout/category-nav';
 import { CatalogoState } from './store/catalogo-state';
+import { PreferenciaTema } from './store/tema';
 import { SiteFooter } from './layout/site-footer';
 import { Icon } from './shared/ui/icon';
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, FormsModule, A11yModule, CategoryNav, Icon, SiteFooter],
   templateUrl: './app.html',
-  styleUrl: './app.scss',
+  styleUrls: ['./app.scss', './layout/site-header.scss'],
   host: { '(document:keydown.escape)': 'escape()', '(window:resize)': 'redimensionar()' },
 })
 export class App {
@@ -29,6 +30,10 @@ export class App {
   cart = inject(Carrinho);
   session = inject(Sessao);
   router = inject(Router);
+  readonly tema = inject(PreferenciaTema);
+  readonly acaoTema = computed(() =>
+    this.tema.atual() === 'escuro' ? 'Ativar modo claro' : 'Ativar modo escuro',
+  );
   teste = signal(false);
   drawer = signal(false);
   url = signal(this.router.url);

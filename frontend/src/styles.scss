@@ -1,11 +1,13 @@
 @use '@angular/material' as mat;
-html {
+
+@function paleta-material($modo) {
+  @return (theme-type: $modo, primary: mat.$azure-palette, tertiary: mat.$blue-palette);
+}
+
+:root {
   @include mat.theme(
     (
-      color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
-      ),
+      color: paleta-material(light),
       typography: (
         plain-family: 'Arial, sans-serif',
         brand-family: 'Arial, sans-serif',
@@ -13,17 +15,29 @@ html {
       density: 0,
     )
   );
-  color-scheme: light;
-}
-:root {
+  --page: #fff;
+  --surface: #fff;
+  --paper: #f6f7f8;
+  --media-bg: #f5f6f8;
   --ink: #202733;
-  --muted: #5f6b7a;
+  --muted: #566272;
+  --line: #d6dce4;
+  --control-line: #778292;
   --blue: #2359c4;
   --blue-soft: #edf3ff;
+  --primary: #2359c4;
+  --primary-hover: #184ba9;
+  --on-primary: #fff;
+  --focus: #2359c4;
+  --info-bg: #eef3fb;
+  --info-text: #24446e;
+  --warning-bg: #fff5d8;
+  --warning-text: #704909;
+  --success-text: #17603e;
+  --danger-bg: #fff0f2;
   --danger: #922239;
-  --line: #d6dce4;
-  --paper: #f6f7f8;
-  --surface: #fff;
+  --shadow-color: #15294d1a;
+  --backdrop: #0c1d3c66;
   --radius: 8px;
   --radius-lg: 16px;
   --space-1: 4px;
@@ -34,6 +48,39 @@ html {
   --space-8: 32px;
   --space-12: 48px;
   --header-height: 76px;
+  background-color: var(--page);
+}
+:root[data-tema='escuro'] {
+  @include mat.system-level-colors(
+    mat.define-theme(
+      (
+        color: paleta-material(dark),
+      )
+    )
+  );
+  --page: #14191f;
+  --surface: #1c232c;
+  --paper: #252e39;
+  --media-bg: #303b49;
+  --ink: #eff3f8;
+  --muted: #b7c2d0;
+  --line: #414d5e;
+  --control-line: #8292a6;
+  --blue: #9bbfff;
+  --blue-soft: #233753;
+  --primary: #97baff;
+  --primary-hover: #b0caff;
+  --on-primary: #101f36;
+  --focus: #b1d0ff;
+  --info-bg: #253750;
+  --info-text: #c3d9ff;
+  --warning-bg: #3e321f;
+  --warning-text: #f8d38b;
+  --success-text: #8edbb4;
+  --danger-bg: #452831;
+  --danger: #ffb6c2;
+  --shadow-color: #0005;
+  --backdrop: #070a10bb;
 }
 * {
   box-sizing: border-box;
@@ -42,7 +89,7 @@ body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
   color: var(--ink);
-  background: var(--surface);
+  background: var(--page);
   line-height: 1.55;
 }
 button,
@@ -66,7 +113,7 @@ textarea {
   touch-action: manipulation;
 }
 :focus-visible {
-  outline: 3px solid var(--blue);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 h1,
@@ -110,22 +157,22 @@ hr {
   gap: 8px;
   min-height: 44px;
   padding: 11px 18px;
-  border: 1px solid var(--blue);
+  border: 1px solid var(--primary);
   border-radius: var(--radius);
-  background: var(--blue);
-  color: white;
+  background: var(--primary);
+  color: var(--on-primary);
   text-decoration: none;
   font-weight: 600;
   line-height: 1.35;
   cursor: pointer;
 }
 .button:hover {
-  background: #184ba9;
+  background: var(--primary-hover);
 }
 .secondary {
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
-  border-color: var(--line);
+  border-color: var(--control-line);
 }
 .button.secondary:hover {
   background: var(--paper);
@@ -155,8 +202,8 @@ hr {
   gap: 6px;
   font-size: 0.75rem;
   line-height: 1.4;
-  background: #edf3ff;
-  color: #254a8d;
+  background: var(--blue-soft);
+  color: var(--blue);
   border-radius: 5px;
   padding: 6px 9px;
   font-weight: 600;
@@ -169,12 +216,12 @@ hr {
   line-height: 1.5;
 }
 .notice {
-  background: #eef3fb;
-  color: #24446e;
+  background: var(--info-bg);
+  color: var(--info-text);
 }
 .error {
-  background: #fff0f2;
-  color: #922239;
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 .notice:empty,
 .error:empty {
@@ -298,7 +345,7 @@ hr {
   left: 16px;
   top: 12px;
   z-index: 1000;
-  background: #fff;
+  background: var(--surface);
   padding: 16px;
   clip-path: inset(50%);
 }
