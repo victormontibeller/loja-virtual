@@ -12,6 +12,8 @@ O histórico Git permanece no repositório original, sem reescrita. A reorganiza
 
 ## Iniciar localmente
 
+Neste Mac, abra `ACESSOS.html` na raiz para consultar os links da vitrine e do painel e copiar o e-mail e a senha das contas locais de comprador e administrador. `ACESSOS.txt` traz as mesmas informações em texto. Ambos são atalhos para arquivos privados fora do OneDrive e ficam fora do Git.
+
 Com Java 21 e Node 24 disponíveis, use o PostgreSQL 18 local já existente ou, alternativamente, o Compose (não execute ambos na porta 5432):
 
 Copie `backend/.env.example` para `backend/.env` e preencha as credenciais locais. O `.env` é ignorado pelo Git. A partir da raiz do repositório, entre no backend e carregue as variáveis antes de iniciar diretamente pelo Maven:

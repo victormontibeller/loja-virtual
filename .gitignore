@@ -40,3 +40,7 @@ var/
 
 # macOS metadata
 .DS_Store
+
+# Guias de acesso locais
+/ACESSOS.html
+/ACESSOS.txt
