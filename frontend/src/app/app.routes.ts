@@ -59,6 +59,12 @@ export const routes: Routes = [
   },
   {
     path: 'admin',
+    title: 'Pendências | Gestão Loja 3D',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./features/admin/pendencias').then((m) => m.Pendencias),
+  },
+  {
+    path: 'admin/catalogo',
     title: 'Catálogo e estoque | Loja 3D',
     canActivate: [adminGuard],
     loadComponent: () => import('./features/admin/admin').then((m) => m.Admin),

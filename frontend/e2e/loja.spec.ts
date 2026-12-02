@@ -13,6 +13,18 @@ async function noOverflow(page: Page) {
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
   ).toBe(true);
 }
+async function conferirRefluxo(page: Page) {
+  const anterior = page.viewportSize()!;
+  for (const size of [
+    { width: 768, height: 1024 },
+    { width: 640, height: 450 },
+  ]) {
+    await page.setViewportSize(size);
+    await noOverflow(page);
+  }
+  await page.setViewportSize(anterior);
+  await noOverflow(page);
+}
 test('famílias, busca, URL, histórico e vazio', async ({ page, isMobile }, testInfo) => {
   await page.goto('/');
   await expect(page.getByText('AMBIENTE DE TESTES CONTROLADOS', { exact: false })).toBeVisible();
@@ -92,6 +104,17 @@ test('geometria em tablet, janela baixa e escala equivalente a 200%', async ({ p
     await noOverflow(page);
     if (size.width < 1024)
       await expect(page.getByRole('button', { name: 'Categorias', exact: true })).toBeVisible();
+    if (size.width === 390) {
+      const primeiro = page.locator('app-product-card').first();
+      for (const item of [primeiro.getByRole('heading'), primeiro.locator('.price strong')]) {
+        await expect(item).toBeInViewport({ ratio: 1 });
+      }
+    }
+    await page.goto('/produto/organizador-modular');
+    await expect(
+      page.getByRole('heading', { name: 'Organizador modular', exact: true }),
+    ).toBeVisible();
+    await noOverflow(page);
   }
 });
 
@@ -99,6 +122,7 @@ test('conta, endereço e checkout controlado de pedido misto', async ({
   page,
   request,
 }, testInfo) => {
+  test.setTimeout(90_000);
   expect(process.env['E2E_ADMIN_EMAIL'], 'Configure o administrador fictício').toBeTruthy();
   expect(process.env['E2E_ADMIN_PASSWORD']).toBeTruthy();
   const adminLogin = await request.post(api + '/auth/login', {
@@ -108,6 +132,26 @@ test('conta, endereço e checkout controlado de pedido misto', async ({
   const adminHeaders = { Authorization: 'Bearer ' + (await adminLogin.json()).accessToken };
   const slug = 'e2e-compra-' + Date.now() + '-' + testInfo.project.name;
   const familia = (await (await request.get(api + '/familias')).json())[0];
+  const galeria: string[] = [];
+  // Duas amostras PNG técnicas no backend isolado exercitam a navegação entre arquivos.
+  for (const nome of ['amostra-a.png', 'amostra-b.png']) {
+    const upload = await request.post(api + '/admin/imagens', {
+      headers: adminHeaders,
+      multipart: {
+        arquivo: {
+          name: nome,
+          mimeType: 'image/png',
+          buffer: Buffer.from(
+            'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGMQc10FRAwQCgAaSgQV8rSigQAAAABJRU5ErkJggg==',
+            'base64',
+          ),
+        },
+      },
+    });
+    expect(upload.ok()).toBe(true);
+    galeria.push((await upload.json()).url);
+  }
+  const imagemAzul = galeria[0];
   const produtoInput = {
     codigo: slug,
     slug,
@@ -123,6 +167,10 @@ test('conta, endereço e checkout controlado de pedido misto', async ({
       material: 'PLA',
       cor: i ? 'Azul' : 'Grafite',
       tamanho: '12 × 12 × 10 cm',
+      imagens: i ? galeria : [],
+      comprimentoPecaCm: 12,
+      larguraPecaCm: 12,
+      alturaPecaCm: 10,
       preco: 49.9,
       modalidade,
       ativo: true,
@@ -144,23 +192,102 @@ test('conta, endereço e checkout controlado de pedido misto', async ({
   const produtoCriado = await criado.json();
   const email = `design-${Date.now()}-${testInfo.project.name}@example.test`,
     password = 'Fixture-only-password-2026';
-  await page.goto('/cadastro');
+  const compartilhado = api + '/produtos/' + slug + '/compartilhar?sku=' + produtoCriado.skus[1].id;
+  const previa = await request.get(compartilhado);
+  expect(previa.ok()).toBe(true);
+  expect(await previa.text()).toContain('property="og:image"');
+  await page.goto('/?busca=' + encodeURIComponent(slug));
+  await page.getByRole('combobox', { name: 'Modalidade' }).selectOption('ENCOMENDA');
+  await page.getByRole('checkbox', { name: 'Somente disponíveis' }).check();
+  await page.getByRole('combobox', { name: 'Ordenar por' }).selectOption('nome,desc');
+  await expect(page).toHaveURL(
+    (url) =>
+      url.searchParams.get('disponivel') === 'true' && url.searchParams.get('sort') === 'nome,desc',
+  );
+  await page.reload();
+  await expect(page.getByRole('combobox', { name: 'Modalidade' })).toHaveValue('ENCOMENDA');
+  await expect(page.getByRole('checkbox', { name: 'Somente disponíveis' })).toBeChecked();
+  await expect(page.getByRole('combobox', { name: 'Ordenar por' })).toHaveValue('nome,desc');
+  const cartao = page
+    .getByRole('link')
+    .filter({ has: page.getByRole('heading', { name: produtoInput.nome }) });
+  await expect(cartao).toHaveAttribute('href', new RegExp('sku=' + produtoCriado.skus[1].id + '$'));
+  await expect(cartao.locator('img')).toHaveAttribute(
+    'src',
+    new URL(imagemAzul + '?tamanho=miniatura', api).href,
+  );
+  await page.goto(compartilhado);
+  await expect(page.getByRole('heading', { name: produtoInput.nome, exact: true })).toBeVisible();
+  await expect(page.getByText('Fotos da opção selecionada')).toBeVisible();
+  await expect(page.locator('.gallery .product-image img')).toHaveAttribute(
+    'src',
+    new URL(imagemAzul, api).href,
+  );
+  await expect(page.locator('.medidas dd')).toHaveText('12 × 12 × 10 cm');
+  await expect(page.getByRole('radio', { name: /Azul/ })).toBeChecked();
+  const ampliar = page.getByRole('button', { name: 'Ampliar foto' });
+  await ampliar.focus();
+  await ampliar.press('Enter');
+  const ampliada = page.getByRole('dialog', { name: produtoInput.nome });
+  await expect(ampliada.getByRole('button', { name: 'Fechar galeria' })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(ampliada.getByRole('img')).toHaveAttribute('src', new URL(galeria[1], api).href);
+  await expect(ampliada).toContainText('Foto 2 de 2');
+  await page.screenshot({ path: testInfo.outputPath('galeria.png') });
+  await page.keyboard.press('Escape');
+  await expect(ampliada).toHaveCount(0);
+  await expect(ampliar).toBeFocused();
+  await page.getByRole('textbox', { name: 'CEP para estimar a entrega' }).fill('01001-000');
+  await page.getByRole('button', { name: 'Estimar frete' }).click();
+  await expect(page.getByRole('list', { name: 'Estimativas de entrega' })).toContainText(
+    '5 dias úteis',
+  );
+  await page.getByRole('button', { name: 'Adicionar ao carrinho' }).click();
+  await page.getByRole('radio', { name: /Grafite/ }).check();
+  await page.getByRole('button', { name: 'Adicionar ao carrinho' }).click();
+  await page.getByRole('link', { name: 'Ver carrinho' }).click();
+  const linhaAzul = page.locator('article.cart-line').filter({ hasText: 'Sob encomenda' });
+  await expect(linhaAzul.getByRole('link')).toHaveAttribute(
+    'href',
+    new RegExp('sku=' + produtoCriado.skus[1].id + '$'),
+  );
+  await expect(linhaAzul.locator('img')).toHaveAttribute(
+    'src',
+    new URL(imagemAzul + '?tamanho=miniatura', api).href,
+  );
+  await page.getByRole('link', { name: 'Criar conta', exact: true }).click();
   await page.getByRole('textbox', { name: 'Nome', exact: true }).fill('Comprador de teste');
   await page.getByRole('textbox', { name: 'Email', exact: true }).fill(email);
   await page.getByLabel('Senha', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Criar conta', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Minha conta', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Seu carrinho', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Conferir os dados do comprador' }).click();
+  await expect(page.getByRole('heading', { name: /Endereço de entrega/ })).toBeFocused();
   const digits = Array.from({ length: 9 }, () => Math.floor(Math.random() * 10));
   for (let len = 9; len < 11; len++) {
     const remainder = digits.reduce((sum, d, i) => sum + d * (len + 1 - i), 0) % 11;
     digits.push(remainder < 2 ? 0 : 11 - remainder);
   }
-  await page.getByRole('textbox', { name: 'CPF', exact: true }).fill(digits.join(''));
-  await page.getByRole('textbox', { name: 'Telefone', exact: true }).fill('11999999999');
+  const cpf = page.getByRole('textbox', { name: 'CPF', exact: true });
+  await cpf.fill('123');
+  await expect(cpf).toHaveAttribute('aria-invalid', 'true');
+  await expect(cpf).toHaveAccessibleDescription(/11 dígitos/);
+  await cpf.fill(digits.join('').replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4'));
+  const telefone = page.getByRole('textbox', { name: 'Telefone', exact: true });
+  await telefone.fill('(11) 99999-9999');
+  expect(await cpf.evaluate((el: HTMLInputElement) => el.checkValidity())).toBe(true);
+  expect(await telefone.evaluate((el: HTMLInputElement) => el.checkValidity())).toBe(true);
+  const gravacao = page.waitForRequest(
+    (r) => r.method() === 'PUT' && r.url() === api + '/me/dados-compra',
+  );
   await page.getByRole('button', { name: 'Salvar dados', exact: true }).click();
+  expect((await gravacao).postDataJSON()).toEqual({
+    cpf: digits.join(''),
+    telefone: '11999999999',
+  });
   await expect(page.getByText('Dados atualizados.', { exact: true })).toBeVisible();
   for (const [label, value] of Object.entries({
-    CEP: '01001000',
+    CEP: '01001-000',
     Logradouro: 'Rua de Teste',
     Número: '123',
     Bairro: 'Centro',
@@ -168,20 +295,17 @@ test('conta, endereço e checkout controlado de pedido misto', async ({
     'Estado (UF)': 'SP',
   }))
     await page.getByRole('textbox', { name: label, exact: true }).fill(value);
+  const cepEntrega = page.getByRole('textbox', { name: 'CEP', exact: true });
+  expect(await cepEntrega.evaluate((el: HTMLInputElement) => el.checkValidity())).toBe(true);
   await page.getByRole('button', { name: 'Salvar endereço', exact: true }).click();
-  await expect(page.getByText('Rua de Teste, 123', { exact: true })).toBeVisible();
-  await page.goto('/produto/' + slug);
-  await page.getByRole('button', { name: 'Adicionar ao carrinho' }).click();
-  await page
-    .getByRole('combobox', { name: 'Escolha sua opção' })
-    .selectOption({ label: 'PLA · Azul · 12 × 12 × 10 cm — Sob encomenda' });
-  await page.getByRole('button', { name: 'Adicionar ao carrinho' }).click();
-  await page.getByRole('link', { name: 'Ver carrinho' }).click();
-  await page.getByRole('combobox', { name: 'Enviar para' }).selectOption({ index: 1 });
+  const selecionado = page.getByRole('combobox', { name: 'Enviar para' }).locator('option:checked');
+  await expect(selecionado).toContainText('Rua de Teste, 123');
+  await expect(page).toHaveURL(/\/carrinho$/);
   await page.getByRole('button', { name: 'Calcular frete', exact: true }).click();
   await expect(
     page.getByText('5 dias úteis de preparação + 3 dias de transporte.', { exact: true }),
   ).toBeVisible();
+  await conferirRefluxo(page);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: testInfo.outputPath('checkout.png'), fullPage: true });
   // A API creates the order but the browser loses the response; reload must reuse it.
@@ -240,6 +364,21 @@ test('conta, endereço e checkout controlado de pedido misto', async ({
   await page.screenshot({ path: testInfo.outputPath('pedido.png'), fullPage: true });
   await expect(page.locator('[aria-label="Situação do pedido"]')).toContainText('Pagamento');
   await noOverflow(page);
+  await page.goto('/conta');
+  const ultimoPedido = page.getByRole('region', { name: 'Último pedido' });
+  await expect(ultimoPedido).toContainText(pedido.codigo);
+  await expect(ultimoPedido.getByRole('link', { name: 'Acompanhar pedido' })).toHaveAttribute(
+    'href',
+    '/conta/pedidos/' + pedido.id,
+  );
+  await expect(page.getByRole('textbox', { name: 'CPF', exact: true })).toHaveValue(
+    digits.join(''),
+  );
+  await expect(page.getByRole('textbox', { name: 'Telefone', exact: true })).toHaveValue(
+    '11999999999',
+  );
+  await conferirRefluxo(page);
+  await page.screenshot({ path: testInfo.outputPath('conta.png'), fullPage: true });
   await page.goto('/admin');
   await expect(
     page.getByRole('heading', { name: 'Este acesso não está disponível' }),
@@ -256,6 +395,44 @@ test('conta, endereço e checkout controlado de pedido misto', async ({
     .fill(process.env['E2E_ADMIN_EMAIL']!);
   await page.getByLabel('Senha', { exact: true }).fill(process.env['E2E_ADMIN_PASSWORD']!);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Pendências', exact: true })).toBeVisible();
+  const filas = page.getByRole('navigation', { name: 'Filas de atendimento' });
+  await expect(filas.getByRole('link')).toHaveCount(3);
+  const resumo = await (
+    await request.get(api + '/admin/pedidos/resumo', { headers: adminHeaders })
+  ).json();
+  for (const [nome, total] of [
+    ['Produção', resumo.producao],
+    ['Prontos para envio', resumo.expedicao],
+    ['Precisam de análise', resumo.analise],
+  ] as const) {
+    await expect(
+      filas
+        .getByRole('link')
+        .filter({ has: page.getByRole('heading', { name: nome, exact: true }) })
+        .locator('strong'),
+    ).toHaveText(String(total));
+  }
+  await conferirRefluxo(page);
+  await page.screenshot({ path: testInfo.outputPath('pendencias.png'), fullPage: true });
+  await filas.getByRole('link', { name: /Produção/ }).click();
+  await expect(page.getByRole('heading', { name: 'Fila de produção' })).toBeVisible();
+  const pedidoDaFila = page.getByRole('article', { name: 'Pedido ' + pedido.codigo });
+  await pedidoDaFila.getByRole('link', { name: /Ver detalhes/ }).click();
+  await expect(page).toHaveURL(
+    (url) =>
+      url.pathname === '/admin/pedidos/' + pedido.id &&
+      url.searchParams.get('origem') === 'producao',
+  );
+  await page.getByRole('link', { name: /Voltar à fila de produção/ }).click();
+  await expect(page).toHaveURL(/\/admin\/producao$/);
+  await expect(pedidoDaFila).toBeVisible();
+  await page.goto('/admin');
+  await page
+    .getByRole('navigation', { name: 'Gestão', exact: true })
+    .getByRole('link', { name: 'Catálogo e estoque' })
+    .click();
+  await expect(page).toHaveURL(/\/admin\/catalogo$/);
   await expect(
     page.getByRole('heading', { name: 'Catálogo & estoque', exact: true }),
   ).toBeVisible();
@@ -287,6 +464,11 @@ test('conta, endereço e checkout controlado de pedido misto', async ({
   expect(ajuste.ok()).toBe(true);
   await editor.getByRole('button', { name: 'Salvar produto', exact: true }).click();
   await expect(editor.getByRole('alert')).toContainText('atualize a lista');
+  await conferirRefluxo(page);
+  await expect(editor.getByRole('alert')).toBeInViewport({ ratio: 1 });
+  await expect(editor.getByRole('button', { name: 'Cancelar', exact: true })).toBeInViewport({
+    ratio: 1,
+  });
   await page.screenshot({ path: testInfo.outputPath('editor.png'), fullPage: true });
   await editor.getByRole('button', { name: 'Cancelar', exact: true }).click();
   await page.locator('main').getByRole('button', { name: 'Buscar', exact: true }).click();
@@ -314,6 +496,16 @@ test('conta, endereço e checkout controlado de pedido misto', async ({
   await expect(page.locator('[data-state="EM_PRODUCAO"]')).toBeVisible();
   await page.getByRole('button', { name: 'Concluir produção' }).click();
   await expect(page.locator('[data-state="CONCLUIDA"]')).toBeVisible();
+  await page.goto('/admin');
+  await filas.getByRole('link', { name: /Prontos para envio/ }).click();
+  await expect(page).toHaveURL(
+    (url) => url.pathname === '/admin/pedidos' && url.searchParams.get('fila') === 'EXPEDICAO',
+  );
+  await pedidoDaFila.getByRole('link', { name: /Ver detalhes/ }).click();
+  await page.getByRole('link', { name: /Voltar aos pedidos/ }).click();
+  await expect(page.getByRole('heading', { name: 'Prontos para envio' })).toBeVisible();
+  await expect(page).toHaveURL((url) => url.searchParams.get('fila') === 'EXPEDICAO');
+  await pedidoDaFila.getByRole('link', { name: /Ver detalhes/ }).click();
   await page.getByRole('textbox', { name: 'Código de rastreamento' }).fill('AA123456789BR');
   await page.getByRole('button', { name: 'Registrar envio' }).click();
   await expect(page.locator('[data-state="ENVIADO"]')).toBeVisible();

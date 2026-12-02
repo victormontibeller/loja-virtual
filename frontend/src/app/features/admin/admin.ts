@@ -2,6 +2,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
 import { Api, erro } from '../../store/api';
@@ -23,14 +24,24 @@ import { ProdutoFormDialogComponent } from '../catalogo/produtos/produto-form-di
     </div>
     <p class="error" role="alert">{{ error() }}</p>
     <p class="notice" role="status">{{ mensagem() }}</p>
-    <form class="filters" (ngSubmit)="carregar(0)">
+    <form class="filters" (ngSubmit)="filtrar()">
       <label
         >Buscar no catálogo<input
           type="search"
           name="busca"
           [(ngModel)]="busca"
-          placeholder="Nome do produto" /></label
-      ><button [disabled]="loading()">Buscar</button>
+          placeholder="Nome do produto"
+      /></label>
+      <label
+        >Família
+        <select name="familia" [(ngModel)]="familiaFiltro">
+          <option [ngValue]="null">Todas as famílias</option>
+          @for (f of familias(); track f.id) {
+            <option [ngValue]="f.id">{{ f.descricao }}</option>
+          }
+        </select>
+      </label>
+      <button [disabled]="loading()">Buscar</button>
     </form>
     @if (loading()) {
       <p role="status">Carregando…</p>
@@ -49,87 +60,108 @@ import { ProdutoFormDialogComponent } from '../catalogo/produtos/produto-form-di
             Editar produto
           </button>
         </div>
-        <div
-          class="table-scroll"
-          tabindex="0"
-          role="region"
-          [attr.aria-label]="'Estoque e opções de ' + p.nome"
-        >
-          <table>
-            <caption class="sr-only">
-              Opções de compra, disponibilidade e produção de
-              {{
-                p.nome
-              }}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Opção</th>
-                <th scope="col">Modalidade</th>
-                <th scope="col">Preço</th>
-                <th scope="col">Saldo físico</th>
-                <th scope="col">Reservado</th>
-                <th scope="col">Pendentes / limite</th>
-                <th scope="col">Prazo</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (s of p.skus; track s.id) {
+        <details class="variacoes">
+          <summary>Variações ({{ p.skus.length }})</summary>
+          <div
+            class="table-scroll"
+            tabindex="0"
+            role="region"
+            [attr.aria-label]="'Estoque e opções de ' + p.nome"
+          >
+            <table>
+              <caption class="sr-only">
+                Opções de compra, disponibilidade e produção de
+                {{
+                  p.nome
+                }}
+              </caption>
+              <thead>
                 <tr>
-                  <th scope="row">
-                    {{ s.codigo }}<br /><small
-                      >{{ s.cor }} · {{ s.material }} · {{ s.tamanho }}</small
-                    >
-                  </th>
-                  <td>{{ s.modalidade === 'ENCOMENDA' ? 'Sob encomenda' : 'Pronta entrega' }}</td>
-                  <td>{{ s.preco | currency: 'BRL' }}</td>
-                  <td>
-                    @if (s.modalidade === 'PRONTA_ENTREGA') {
-                      <input
-                        [attr.aria-label]="'Saldo físico de ' + s.codigo"
-                        type="number"
-                        min="0"
-                        step="1"
-                        [(ngModel)]="s.estoque"
-                        [disabled]="salvandoSku() !== null"
-                      />
-                      <button
-                        class="link"
-                        [disabled]="salvandoSku() !== null || !saldoValido(s.estoque)"
-                        [attr.aria-label]="'Salvar saldo de ' + s.codigo"
-                        (click)="estoque(s)"
-                      >
-                        Salvar saldo
-                      </button>
-                    } @else {
-                      <span aria-label="Não se aplica">—</span>
-                    }
-                  </td>
-                  <td>{{ s.reservado }}</td>
-                  <td>
-                    {{
-                      s.modalidade === 'ENCOMENDA' ? s.pendentes + ' / ' + s.limitePendentes : '—'
-                    }}
-                  </td>
-                  <td>
-                    {{
-                      s.modalidade === 'ENCOMENDA' ? s.prazoProducao + ' dias úteis' : 'Disponível'
-                    }}
-                  </td>
+                  <th scope="col">Opção</th>
+                  <th scope="col">Modalidade</th>
+                  <th scope="col">Preço</th>
+                  <th scope="col">Saldo físico</th>
+                  <th scope="col">Reservado</th>
+                  <th scope="col">Pendentes / limite</th>
+                  <th scope="col">Prazo</th>
                 </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                @for (s of p.skus; track s.id) {
+                  <tr>
+                    <th scope="row">
+                      {{ s.codigo }}<br /><small
+                        >{{ s.cor }} · {{ s.material }} · {{ s.tamanho }}</small
+                      >
+                    </th>
+                    <td>{{ s.modalidade === 'ENCOMENDA' ? 'Sob encomenda' : 'Pronta entrega' }}</td>
+                    <td>{{ s.preco | currency: 'BRL' }}</td>
+                    <td>
+                      @if (s.modalidade === 'PRONTA_ENTREGA') {
+                        <input
+                          [attr.aria-label]="'Saldo físico de ' + s.codigo"
+                          type="number"
+                          min="0"
+                          step="1"
+                          [ngModel]="saldos.has(s.id) ? saldos.get(s.id) : s.estoque"
+                          (ngModelChange)="saldos.set(s.id, $event)"
+                          [disabled]="salvandoSku() !== null || conflitos.has(s.id)"
+                        />
+                        <button
+                          class="link"
+                          [disabled]="
+                            salvandoSku() !== null ||
+                            conflitos.has(s.id) ||
+                            !saldoValido(saldos.get(s.id))
+                          "
+                          [attr.aria-label]="'Salvar saldo de ' + s.codigo"
+                          (click)="estoque(s)"
+                        >
+                          Salvar saldo
+                        </button>
+                        @if (conflitos.has(s.id)) {
+                          <button type="button" class="secondary" (click)="carregar()">
+                            Recarregar catálogo
+                          </button>
+                        }
+                      } @else {
+                        <span aria-label="Não se aplica">—</span>
+                      }
+                    </td>
+                    <td>{{ s.reservado }}</td>
+                    <td>
+                      {{
+                        s.modalidade === 'ENCOMENDA' ? s.pendentes + ' / ' + s.limitePendentes : '—'
+                      }}
+                    </td>
+                    <td>
+                      {{
+                        s.modalidade === 'ENCOMENDA'
+                          ? s.prazoProducao + ' dias úteis'
+                          : 'Disponível'
+                      }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </details>
       </article>
     } @empty {
       @if (!loading() && !error()) {
         <section class="panel empty">
-          <h2>{{ busca ? 'Nenhum produto encontrado.' : 'Seu catálogo começa aqui.' }}</h2>
+          <h2>
+            {{
+              buscaAplicada || familiaAplicada
+                ? 'Nenhum produto encontrado.'
+                : 'Seu catálogo começa aqui.'
+            }}
+          </h2>
           <p class="muted">
             {{
-              busca
-                ? 'Experimente outro nome ou código.'
+              buscaAplicada || familiaAplicada
+                ? 'Experimente outro nome ou família.'
                 : 'Cadastre uma família e adicione o primeiro produto.'
             }}
           </p>
@@ -138,13 +170,13 @@ import { ProdutoFormDialogComponent } from '../catalogo/produtos/produto-form-di
     }
     @if (pages() > 1) {
       <nav class="pagination" aria-label="Páginas do catálogo administrativo">
-        <button class="secondary" [disabled]="loading() || page === 0" (click)="carregar(page - 1)">
+        <button class="secondary" [disabled]="loading() || page === 0" (click)="irPagina(page - 1)">
           Anterior</button
         ><span aria-live="polite">Página {{ page + 1 }} de {{ pages() }}</span
         ><button
           class="secondary"
           [disabled]="loading() || page + 1 >= pages()"
-          (click)="carregar(page + 1)"
+          (click)="irPagina(page + 1)"
         >
           Próxima
         </button>
@@ -186,6 +218,8 @@ export class Admin {
   api = inject(Api);
   dialog = inject(MatDialog);
   catalogo = inject(CatalogoState);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private destroyRef = inject(DestroyRef);
   private consulta?: Subscription;
   salvandoSku = signal<number | null>(null);
@@ -198,26 +232,71 @@ export class Admin {
   pages = signal(0);
   page = 0;
   busca = '';
+  buscaAplicada = '';
+  familiaFiltro: number | null = null;
+  familiaAplicada: number | null = null;
+  saldos = new Map<number, number | null>();
+  conflitos = new Set<number>();
   familiaId: number | null = null;
   familia = { codigo: '', descricao: '', ativo: true };
   constructor() {
-    this.carregar(0);
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const familia = Number(params.get('familiaId'));
+      const page = Number(params.get('page'));
+      this.busca = this.buscaAplicada = (params.get('busca') ?? '').trim();
+      this.familiaFiltro = this.familiaAplicada =
+        Number.isSafeInteger(familia) && familia > 0 ? familia : null;
+      this.page = Number.isSafeInteger(page) && page >= 0 ? page : 0;
+      this.produtos.set([]);
+      this.pages.set(0);
+      this.carregar();
+    });
     this.carregarFamilias();
   }
-  carregar(page: number) {
+  filtrar() {
+    if (
+      this.busca.trim() === this.buscaAplicada &&
+      this.familiaFiltro === this.familiaAplicada &&
+      this.page === 0
+    ) {
+      this.carregar();
+      return;
+    }
+    return this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { busca: this.busca.trim() || null, familiaId: this.familiaFiltro },
+    });
+  }
+  irPagina(page: number, substituir = false) {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        busca: this.buscaAplicada || null,
+        familiaId: this.familiaAplicada,
+        page: page || null,
+      },
+      replaceUrl: substituir,
+    });
+  }
+  carregar() {
     this.consulta?.unsubscribe();
     this.error.set('');
     this.loading.set(true);
+    const params = new URLSearchParams({ page: String(this.page), busca: this.buscaAplicada });
+    if (this.familiaAplicada) params.set('familiaId', String(this.familiaAplicada));
     this.consulta = this.api
-      .get<Pagina<Produto>>(
-        '/admin/produtos?page=' + page + '&busca=' + encodeURIComponent(this.busca),
-      )
+      .get<Pagina<Produto>>('/admin/produtos?' + params)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (r) => {
+          if (this.page > 0 && this.page >= r.totalPages) {
+            this.irPagina(Math.max(0, r.totalPages - 1), true);
+            return;
+          }
+          this.saldos.clear();
+          this.conflitos.clear();
           this.produtos.set(r.content);
           this.pages.set(r.totalPages);
-          this.page = page;
           this.loading.set(false);
         },
         error: (e) => {
@@ -243,28 +322,31 @@ export class Admin {
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((ok) => {
-        if (ok) this.carregar(this.page);
+        if (ok) this.carregar();
       });
   }
-  saldoValido(saldo: number) {
-    return Number.isInteger(saldo) && saldo >= 0;
+  saldoValido(saldo: number | null | undefined): saldo is number {
+    return typeof saldo === 'number' && Number.isInteger(saldo) && saldo >= 0;
   }
   estoque(s: Sku) {
-    if (this.salvandoSku() !== null || !this.saldoValido(s.estoque)) return;
+    const saldo = this.saldos.has(s.id) ? this.saldos.get(s.id) : s.estoque;
+    if (this.salvandoSku() !== null || this.conflitos.has(s.id) || !this.saldoValido(saldo)) return;
     this.salvandoSku.set(s.id);
     this.error.set('');
     this.mensagem.set('');
     this.api
-      .put('/admin/skus/' + s.id + '/estoque', { estoque: s.estoque, versao: s.versao })
+      .put('/admin/skus/' + s.id + '/estoque', { estoque: saldo, versao: s.versao })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.error.set('');
           this.salvandoSku.set(null);
           this.mensagem.set('Saldo atualizado.');
-          this.carregar(this.page);
+          this.carregar();
         },
         error: (e) => {
+          if (e.status === 409 && e.error?.code === 'EDICAO_DESATUALIZADA')
+            this.conflitos.add(s.id);
           this.error.set(erro(e));
           this.salvandoSku.set(null);
         },

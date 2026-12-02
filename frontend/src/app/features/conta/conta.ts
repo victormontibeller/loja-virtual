@@ -1,15 +1,23 @@
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { timer } from 'rxjs';
 import { Api, Sessao, erro } from '../../store/api';
-import { Token, Perfil, Endereco } from '../../store/models';
+import { FormEndereco, FormPerfil } from './dados-compra';
+import { proximaEtapaPedido } from '../pedidos/etapa-pedido';
+import { Token, Perfil, Endereco, Pagina, Pedido } from '../../store/models';
 import { MENSAGEM_SENHA_BYTES, senhaExcedeBytes } from '../../shared/ui/senha';
 
 export function retornoSeguro(caminho: string | null): string | null {
-  return caminho && /^\/(?:carrinho|conta(?:\/pedidos(?:\/\d+)?)?)$/.test(caminho) ? caminho : null;
+  if (!caminho) return null;
+  if (caminho === '/carrinho' || caminho === '/conta') return caminho;
+  const pedidos = /^\/conta\/pedidos(?:\/\d+)?(?:\?page=(\d+))?$/.exec(caminho);
+  if (!pedidos || (pedidos[1] && !Number.isSafeInteger(Number(pedidos[1])))) return null;
+  return caminho;
 }
 
 @Component({
@@ -17,8 +25,7 @@ export function retornoSeguro(caminho: string | null): string | null {
   styleUrls: ['../../shared/ui/forms.scss', './conta.scss'],
   imports: [FormsModule, RouterLink],
   template: `<section class="auth panel">
-    <span class="eyebrow">BEM-VINDO À LOJA 3D</span>
-    <h1>{{ cadastro ? 'Crie sua conta' : 'Que bom ter você aqui' }}</h1>
+    <h1>{{ cadastro ? 'Crie sua conta' : 'Entrar na sua conta' }}</h1>
     <p>
       {{
         cadastro
@@ -135,241 +142,233 @@ export class Auth {
 @Component({
   selector: 'app-conta',
   styleUrls: ['../../shared/ui/forms.scss', './conta.scss'],
-  imports: [FormsModule, RouterLink],
-  template: `<div class="section-title">
-      <div>
-        <span class="eyebrow">SEU ESPAÇO</span>
-        <h1>Minha conta</h1>
-      </div>
-      <div class="actions">
-        @if (retorno === '/carrinho') {
-          <a class="button" routerLink="/carrinho">Voltar ao carrinho</a>
-        }
-        <a class="button secondary" routerLink="/conta/pedidos">Meus pedidos</a>
-      </div>
-    </div>
-    <p role="status" class="notice">{{ mensagem() }}</p>
-    <p role="alert" class="error">{{ error() }}</p>
-    <div class="two-columns">
-      <section class="panel">
-        <h2>Dados pessoais</h2>
-        <p class="muted section-description">
-          Mantenha seus dados completos para finalizar suas compras.
-        </p>
-        @if (perfil(); as perfil) {
-          <form #p="ngForm" (ngSubmit)="p.valid && salvarPerfil()">
-            <label
-              >Nome<input
-                name="nome"
-                [(ngModel)]="perfil.nome"
-                required
-                minlength="3"
-                maxlength="100"
-                autocomplete="name" /></label
-            ><label
-              >Email<input
-                type="email"
-                [value]="perfil.email"
-                readonly
-                autocomplete="email" /></label
-            ><label
-              >CPF<input
-                name="cpf"
-                [(ngModel)]="perfil.cpf"
-                pattern="[0-9]{11}"
-                inputmode="numeric"
-                maxlength="11"
-                placeholder="Apenas números" /></label
-            ><label
-              >Telefone<input
-                name="telefone"
-                [(ngModel)]="perfil.telefone"
-                pattern="[0-9]{10,15}"
-                type="tel"
-                autocomplete="tel"
-                maxlength="15"
-                placeholder="DDD e número" /></label
-            ><small class="form-hint"
-              >CPF e telefone são necessários antes de finalizar a compra.</small
-            ><button [disabled]="p.invalid || busy()">Salvar dados</button>
-          </form>
-        }
-      </section>
-      <section class="panel">
-        <h2>Endereços de entrega</h2>
-        <p class="muted section-description">Escolha um endereço salvo durante a compra.</p>
-        @for (e of enderecos(); track e.id) {
-          <article class="address">
-            <strong>{{ e.logradouro }}, {{ e.numero }}</strong>
-            <p>
-              {{ e.bairro }} · {{ e.cidade }} / {{ e.estado }}<br />CEP
-              {{ e.cep }}
-            </p>
-            <div class="actions">
-              <button
-                class="link"
-                [disabled]="busy()"
-                (click)="editar(e)"
-                [attr.aria-label]="'Editar endereço ' + e.logradouro"
-              >
-                Editar
-              </button>
-              <button
-                class="link"
-                [disabled]="busy()"
-                (click)="excluir(e.id)"
-                [attr.aria-label]="'Excluir endereço ' + e.logradouro"
-              >
-                Excluir
-              </button>
-            </div>
-          </article>
-        } @empty {
-          <p>Adicione seu primeiro endereço.</p>
-        }
-        <h3 id="endereco-formulario" tabindex="-1">
-          {{ enderecoId ? 'Editar endereço' : 'Novo endereço' }}
-        </h3>
-        <form #a="ngForm" (ngSubmit)="a.valid && salvarEndereco()">
-          <label
-            >CEP<input
-              name="cep"
-              [(ngModel)]="endereco.cep"
-              required
-              pattern="[0-9]{8}"
-              inputmode="numeric"
-              autocomplete="postal-code"
-              maxlength="8" /></label
-          ><label
-            >Logradouro<input name="logradouro" [(ngModel)]="endereco.logradouro" required
-          /></label>
-          <div class="two-columns">
-            <label>Número<input name="numero" [(ngModel)]="endereco.numero" required /></label
-            ><label
-              >Complemento<input name="complemento" [(ngModel)]="endereco.complemento"
-            /></label>
-          </div>
-          <label>Bairro<input name="bairro" [(ngModel)]="endereco.bairro" required /></label>
-          <div class="two-columns">
-            <label>Cidade<input name="cidade" [(ngModel)]="endereco.cidade" required /></label
-            ><label
-              >Estado (UF)<input
-                name="estado"
-                [(ngModel)]="endereco.estado"
-                required
-                pattern="[A-Z]{2}"
-                autocapitalize="characters"
-                maxlength="2"
-            /></label>
-          </div>
-          <button [disabled]="a.invalid || busy()">Salvar endereço</button>
-          @if (enderecoId) {
-            <button type="button" class="secondary" (click)="limpar()">Cancelar edição</button>
+  imports: [FormEndereco, FormPerfil, RouterLink, CurrencyPipe, DatePipe],
+  template: `@if (sessaoAtual()) {
+      <div class="section-title">
+        <div>
+          <h1>Minha conta</h1>
+        </div>
+        <div class="actions">
+          @if (retorno === '/carrinho') {
+            <a class="button" routerLink="/carrinho">Voltar ao carrinho</a>
           }
-        </form>
+          <a class="button secondary" routerLink="/conta/pedidos">Meus pedidos</a>
+        </div>
+      </div>
+      <p role="status" class="notice">{{ mensagem() }}</p>
+      <p role="alert" class="error">{{ error() }}</p>
+      <section class="panel latest-order" aria-labelledby="ultimo-pedido">
+        <h2 id="ultimo-pedido">Último pedido</h2>
+        @if (carregandoPedido()) {
+          <p role="status">Buscando seu último pedido…</p>
+        } @else if (falhaPedido()) {
+          <p role="alert" class="error">{{ falhaPedido() }}</p>
+          <button class="secondary" type="button" (click)="carregarPedido()">
+            Tentar carregar pedido novamente
+          </button>
+        } @else if (pedido(); as p) {
+          <p>
+            <strong>{{ p.codigo }}</strong> · {{ p.criadoEm | date: 'dd/MM/yyyy' }} ·
+            {{ p.total | currency: 'BRL' }}
+          </p>
+          <p>{{ proximaEtapa(p, agora()) }}</p>
+          <a class="button" [routerLink]="['/conta/pedidos', p.id]">Acompanhar pedido</a>
+        } @else {
+          <p>Você ainda não fez pedidos.</p>
+          <a class="link" routerLink="/">Explorar produtos</a>
+        }
       </section>
-    </div>`,
+      <div class="two-columns">
+        <section class="panel">
+          <h2>Dados pessoais</h2>
+          <p class="muted section-description">
+            Mantenha seus dados completos para finalizar suas compras.
+          </p>
+          @if (falhaPerfil()) {
+            <p role="alert" class="error">{{ falhaPerfil() }}</p>
+            <button type="button" class="secondary" (click)="carregarPerfil()">
+              Tentar carregar dados novamente
+            </button>
+          } @else if (perfil(); as perfil) {
+            <app-form-perfil
+              [perfil]="perfil"
+              [bloqueado]="busy()"
+              (ocupado)="gravarDados($event)"
+              (salvo)="perfilSalvo($event)"
+            />
+          } @else {
+            <p role="status">Buscando seus dados…</p>
+          }
+        </section>
+        <section class="panel">
+          <h2>Endereços de entrega</h2>
+          <p class="muted section-description">Escolha um endereço salvo durante a compra.</p>
+          @if (carregandoEnderecos()) {
+            <p role="status">Buscando seus endereços…</p>
+          } @else if (falhaEnderecos()) {
+            <p class="error" role="alert">{{ falhaEnderecos() }}</p>
+            <button type="button" class="secondary" (click)="carregar()">
+              Tentar carregar endereços novamente
+            </button>
+          } @else {
+            @for (e of enderecos(); track e.id) {
+              <article class="address">
+                <strong>{{ e.logradouro }}, {{ e.numero }}</strong>
+                <p>
+                  {{ e.bairro }} · {{ e.cidade }} / {{ e.estado }}<br />CEP
+                  {{ e.cep }}
+                </p>
+                <div class="actions">
+                  <button
+                    class="link"
+                    [disabled]="busy()"
+                    (click)="editar(e)"
+                    [attr.aria-label]="'Editar endereço ' + e.logradouro"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    class="link"
+                    [disabled]="busy()"
+                    (click)="excluir(e.id)"
+                    [attr.aria-label]="'Excluir endereço ' + e.logradouro"
+                  >
+                    Excluir
+                  </button>
+                </div>
+              </article>
+            } @empty {
+              <p>Adicione seu primeiro endereço.</p>
+            }
+            <h3 id="endereco-formulario" tabindex="-1">
+              {{ editando() ? 'Editar endereço' : 'Novo endereço' }}
+            </h3>
+            <app-form-endereco
+              [endereco]="editando()"
+              [podeCancelar]="!!editando()"
+              [bloqueado]="busy()"
+              (ocupado)="gravarDados($event)"
+              (salvo)="enderecoSalvo($event)"
+              (cancelado)="editando.set(null)"
+            />
+          }
+        </section>
+      </div>
+    } @else {
+      <section class="panel">
+        <h1>Minha conta</h1>
+        <p>Entre com sua conta de comprador para consultar seus dados e pedidos.</p>
+        <a class="button" routerLink="/entrar" [queryParams]="{ retorno: '/conta' }">Entrar</a>
+      </section>
+    }`,
 })
 export class Conta {
   dialog = inject(MatDialog);
   api = inject(Api);
   private destroyRef = inject(DestroyRef);
+  private sessao = inject(Sessao);
+  private comprador = this.sessao.token()?.clienteId;
+  readonly sessaoAtual = computed(
+    () => !!this.comprador && this.sessao.token()?.clienteId === this.comprador,
+  );
+  readonly agora = signal(Date.now());
   retorno = retornoSeguro(inject(ActivatedRoute).snapshot.queryParamMap.get('retorno'));
   perfil = signal<Perfil | null>(null);
   enderecos = signal<Endereco[]>([]);
-  enderecoId: number | null = null;
-  endereco = this.vazio();
+  carregandoEnderecos = signal(false);
+  falhaEnderecos = signal('');
+  editando = signal<Endereco | null>(null);
   busy = signal(false);
   error = signal('');
   mensagem = signal('');
+  readonly proximaEtapa = proximaEtapaPedido;
+  pedido = signal<Pedido | null>(null);
+  falhaPedido = signal('');
+  falhaPerfil = signal('');
+  carregandoPedido = signal(false);
   constructor() {
+    if (!this.sessaoAtual()) return;
+    timer(1000, 1000)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (this.sessao.token()) this.sessao.valido();
+        this.agora.set(Date.now());
+      });
+    this.carregarPerfil();
+    this.carregar();
+    this.carregarPedido();
+  }
+  carregarPedido() {
+    if (this.carregandoPedido()) return;
+    this.carregandoPedido.set(true);
+    this.falhaPedido.set('');
+    this.api
+      .get<Pagina<Pedido>>('/me/pedidos?size=1')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (pagina) => {
+          this.pedido.set(pagina.content[0] ?? null);
+          this.carregandoPedido.set(false);
+        },
+        error: (e) => {
+          this.falhaPedido.set(erro(e));
+          this.carregandoPedido.set(false);
+        },
+      });
+  }
+  carregarPerfil() {
+    this.falhaPerfil.set('');
     this.api
       .get<Perfil>('/me')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (p) => this.perfil.set(p),
-        error: (e) => this.error.set(erro(e)),
+        error: (e) => this.falhaPerfil.set(erro(e)),
       });
-    this.carregar();
-  }
-  vazio() {
-    return {
-      logradouro: '',
-      numero: '',
-      complemento: '',
-      bairro: '',
-      cidade: '',
-      estado: '',
-      cep: '',
-    };
   }
   carregar() {
+    if (this.carregandoEnderecos()) return;
+    this.carregandoEnderecos.set(true);
+    this.falhaEnderecos.set('');
     this.api
       .get<Endereco[]>('/me/enderecos')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (e) => this.enderecos.set(e),
-        error: (e) => this.error.set(erro(e)),
-      });
-  }
-  salvarPerfil() {
-    const atual = this.perfil();
-    if (!atual || this.busy()) return;
-    this.error.set('');
-    this.mensagem.set('');
-    this.busy.set(true);
-    const { nome, cpf, telefone } = atual;
-    this.api
-      .put<Perfil>('/me', {
-        nome,
-        cpf: cpf || null,
-        telefone: telefone || null,
-      })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (p) => {
-          this.perfil.set(p);
-          this.busy.set(false);
-          this.mensagem.set('Dados atualizados.');
-          this.error.set('');
+        next: (enderecos) => {
+          this.enderecos.set(enderecos);
+          this.carregandoEnderecos.set(false);
         },
         error: (e) => {
-          this.error.set(erro(e));
-          this.busy.set(false);
+          this.falhaEnderecos.set(erro(e));
+          this.carregandoEnderecos.set(false);
         },
       });
   }
+  gravarDados(ocupado: boolean) {
+    this.busy.set(ocupado);
+    if (ocupado) {
+      this.error.set('');
+      this.mensagem.set('');
+    }
+  }
+  perfilSalvo(perfil: Perfil) {
+    this.perfil.set(perfil);
+    this.mensagem.set('Dados atualizados.');
+    this.error.set('');
+  }
   editar(e: Endereco) {
-    const { id, ...campos } = e;
-    this.enderecoId = id;
-    this.endereco = { ...campos };
+    this.editando.set(e);
     document.getElementById('endereco-formulario')?.focus();
   }
-  limpar() {
-    this.enderecoId = null;
-    this.endereco = this.vazio();
-  }
-  salvarEndereco() {
-    if (this.busy()) return;
+  enderecoSalvo(endereco: Endereco) {
+    this.enderecos.update((lista) =>
+      this.editando()
+        ? lista.map((e) => (e.id === endereco.id ? endereco : e))
+        : [...lista, endereco],
+    );
+    this.editando.set(null);
+    this.mensagem.set('Endereço salvo.');
     this.error.set('');
-    this.mensagem.set('');
-    this.busy.set(true);
-    const req = this.enderecoId
-      ? this.api.put('/me/enderecos/' + this.enderecoId, this.endereco)
-      : this.api.post('/me/enderecos', this.endereco);
-    req.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
-        this.busy.set(false);
-        this.limpar();
-        this.carregar();
-        this.error.set('');
-        this.mensagem.set('Endereço salvo.');
-      },
-      error: (e) => {
-        this.error.set(erro(e));
-        this.busy.set(false);
-      },
-    });
   }
   excluir(id: number) {
     if (this.busy()) return;
@@ -394,8 +393,8 @@ export class Conta {
             .subscribe({
               next: () => {
                 this.busy.set(false);
-                if (this.enderecoId === id) this.limpar();
-                this.carregar();
+                if (this.editando()?.id === id) this.editando.set(null);
+                this.enderecos.update((lista) => lista.filter((e) => e.id !== id));
                 this.error.set('');
                 this.mensagem.set('Endereço excluído.');
               },

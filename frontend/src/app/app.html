@@ -3,19 +3,23 @@
   <div class="header-inner">
     <a class="brand" routerLink="/" aria-label="Loja 3D — início"
       ><span class="brand-symbol"><app-icon name="box" /></span
-      ><span>loja<span class="brand-accent">3D</span><small>DESIGN QUE GANHA FORMA</small></span></a
+      ><span>loja<span class="brand-accent">3D</span></span></a
     >
-    <form class="search" role="search" (ngSubmit)="pesquisar()">
-      <label class="sr-only" for="busca-global">Buscar peças</label
-      ><input
-        id="busca-global"
-        name="busca"
-        [(ngModel)]="busca"
-        placeholder="Encontre sua próxima peça"
-        type="search"
-        autocomplete="off"
-      /><button type="submit" aria-label="Buscar"><app-icon name="search" /></button>
-    </form>
+    @if (admin()) {
+      <a routerLink="/" class="store-return"><app-icon name="arrow" />Ver loja</a>
+    } @else {
+      <form class="search" role="search" (ngSubmit)="pesquisar()">
+        <label class="sr-only" for="busca-global">Buscar peças</label
+        ><input
+          id="busca-global"
+          name="busca"
+          [(ngModel)]="busca"
+          placeholder="Encontre sua próxima peça"
+          type="search"
+          autocomplete="off"
+        /><button type="submit" aria-label="Buscar"><app-icon name="search" /></button>
+      </form>
+    }
     <nav class="utilities" aria-label="Navegação principal">
       <details #account class="account">
         <summary aria-label="Minha conta"><app-icon name="user" /><span>Minha conta</span></summary>
@@ -34,16 +38,18 @@
           }
         </div>
       </details>
-      <a class="utility" routerLink="/ajuda" aria-label="Suporte"
-        ><app-icon name="support" /><span>Suporte</span></a
-      >
-      <a
-        class="utility cart"
-        routerLink="/carrinho"
-        [attr.aria-label]="'Carrinho, ' + cart.quantidade() + ' itens'"
-        ><app-icon name="cart" /><span>Carrinho</span
-        ><span class="count">{{ cart.quantidade() }}</span></a
-      >
+      @if (!admin()) {
+        <a class="utility" routerLink="/ajuda" aria-label="Suporte"
+          ><app-icon name="support" /><span>Suporte</span></a
+        >
+        <a
+          class="utility cart"
+          routerLink="/carrinho"
+          [attr.aria-label]="'Carrinho, ' + cart.quantidade() + ' itens'"
+          ><app-icon name="cart" /><span>Carrinho</span
+          ><span class="count">{{ cart.quantidade() }}</span></a
+        >
+      }
     </nav>
   </div>
 </header>
@@ -62,8 +68,8 @@
         [attr.aria-expanded]="drawer()"
         aria-controls="mobile-navigation"
       >
-        <app-icon name="menu" />{{ admin() ? 'Menu de gestão' : 'Categorias' }}</button
-      ><span>{{ admin() ? 'Administração' : 'Objetos para o seu dia' }}</span>
+        <app-icon name="menu" />{{ admin() ? 'Menu de gestão' : 'Categorias' }}
+      </button>
     </div>
     <aside class="desktop-sidebar"><app-category-nav [admin]="admin()" /></aside>
   }

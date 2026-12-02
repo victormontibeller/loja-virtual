@@ -93,12 +93,61 @@ describe('Catálogo por URL', () => {
   it('normaliza parâmetros numéricos inválidos e espaços na busca', () => {
     expect(
       filtrosCatalogo(convertToParamMap({ page: '-1', familiaId: 'NaN', busca: '  vaso  ' })),
-    ).toEqual({ page: 0, familiaId: null, busca: 'vaso' });
-    expect(filtrosCatalogo(convertToParamMap({ page: '1.5', familiaId: '0' }))).toEqual({
+    ).toMatchObject({ page: 0, familiaId: null, busca: 'vaso' });
+    expect(
+      filtrosCatalogo(
+        convertToParamMap({
+          page: '1.5',
+          familiaId: '0',
+          modalidade: 'OUTRA',
+          sort: 'estoque',
+          disponivel: 'não',
+        }),
+      ),
+    ).toEqual({
       page: 0,
       familiaId: null,
       busca: '',
+      modalidade: null,
+      disponivel: false,
+      sort: 'nome,asc',
     });
+  });
+
+  it('envia modalidade, disponibilidade e ordenação antes de paginar e preserva filtros na remoção individual', async () => {
+    const harness = await RouterTestingHarness.create(
+      '/?familiaId=3&modalidade=ENCOMENDA&disponivel=true&sort=nome,desc&page=2',
+    );
+    http.expectOne(API + '/familias').flush([{ id: 3, descricao: 'Decoração', ativo: true }]);
+    http
+      .expectOne(
+        API +
+          '/produtos?page=2&size=12&familiaId=3&modalidade=ENCOMENDA&disponivel=true&sort=nome%2Cdesc',
+      )
+      .flush({ ...vazia, number: 2 });
+    harness.detectChanges();
+    const tela = harness.routeNativeElement!;
+    expect(tela.querySelector('.collection-intro')).toBeNull();
+    expect(tela.querySelector<HTMLInputElement>('input[type=checkbox]')?.checked).toBe(true);
+    tela.querySelector<HTMLButtonElement>('[aria-label="Remover filtro de modalidade"]')!.click();
+    await harness.fixture.whenStable();
+    http
+      .expectOne(API + '/produtos?page=0&size=12&familiaId=3&disponivel=true&sort=nome%2Cdesc')
+      .flush(vazia);
+    const url = TestBed.inject(Router).parseUrl(TestBed.inject(Router).url);
+    expect(url.queryParams).toEqual({ familiaId: '3', disponivel: 'true', sort: 'nome,desc' });
+  });
+
+  it('diferencia catálogo sem peças de resultado vazio com filtros', async () => {
+    const harness = await RouterTestingHarness.create('/');
+    http.expectOne(API + '/familias').flush([]);
+    http.expectOne(API + '/produtos?page=0&size=12').flush(vazia);
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('O catálogo ainda está vazio');
+    await harness.navigateByUrl('/?disponivel=true');
+    http.expectOne(API + '/produtos?page=0&size=12&disponivel=true').flush(vazia);
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('Nenhuma peça encontrada');
   });
 });
 

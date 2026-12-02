@@ -3,6 +3,7 @@ import { provideHttpClient, withInterceptors, HttpClient } from '@angular/common
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { API, Sessao, authInterceptor, Carrinho } from './api';
+import { CheckoutTentativas } from './checkout-tentativa';
 import { Produto, Sku, Token } from './models';
 describe('Proteção do token e carrinho', () => {
   beforeEach(() => {
@@ -109,6 +110,35 @@ describe('Proteção do token e carrinho', () => {
     }
     mock.verify();
   });
+  it('preserva carrinhos antigos acima do limite e permite reduzir a lista', () => {
+    const linhas = Array.from({ length: 31 }, (_, i) => ({
+      skuId: i + 1,
+      slug: 'peca',
+      nome: 'Peça',
+      opcao: 'Azul',
+      preco: 10,
+      modalidade: 'PRONTA_ENTREGA',
+      quantidade: 1,
+      limite: 4,
+    }));
+    localStorage.setItem('loja-carrinho', JSON.stringify(linhas));
+    const carrinho = TestBed.inject(Carrinho);
+    const produto = { nome: 'Peça', slug: 'peca', imagens: ['/api/media/geral.png'] } as Produto;
+    const sku = {
+      id: 32,
+      disponivel: 4,
+      limitePorPedido: 4,
+      imagens: ['/api/media/opcao.png'],
+    } as Sku;
+    expect(carrinho.linhas()).toEqual(linhas);
+    expect(carrinho.adicionar(produto, sku, 1)).toBe(false);
+    carrinho.remover(1);
+    expect(carrinho.adicionar(produto, sku, 1)).toBe(false);
+    expect(carrinho.adicionar(produto, { ...sku, id: 2 }, 1)).toBe(true);
+    carrinho.remover(2);
+    expect(carrinho.adicionar(produto, sku, 1)).toBe(true);
+    expect(carrinho.linhas().at(-1)?.imagem).toBe('/api/media/opcao.png');
+  });
   it('limita quantidades e mantém pronta entrega e encomenda distintas', () => {
     const c = TestBed.inject(Carrinho);
     const p = { slug: 'peca', nome: 'Peça' } as Produto;
@@ -127,5 +157,62 @@ describe('Proteção do token e carrinho', () => {
     expect(c.adicionar(p, { ...s, id: 2, modalidade: 'ENCOMENDA' }, 1)).toBe(true);
     expect(c.linhas().length).toBe(2);
     expect(c.total()).toBe(20);
+  });
+
+  it('atualiza a linha ao adicionar novamente uma opção e preserva o comando de checkout já gravado', () => {
+    TestBed.inject(Sessao).salvar({
+      accessToken: 'sessao-de-teste',
+      tokenType: 'Bearer',
+      expiresIn: 3600,
+      role: 'USER',
+      clienteId: 11,
+    });
+    const carrinho = TestBed.inject(Carrinho);
+    const produto = { nome: 'Vaso', slug: 'vaso' } as Produto;
+    const sku = {
+      id: 7,
+      material: 'PLA',
+      cor: 'Azul',
+      tamanho: '10 cm',
+      preco: 10,
+      modalidade: 'PRONTA_ENTREGA',
+      disponivel: 2,
+      limitePorPedido: 10,
+    } as Sku;
+    expect(carrinho.adicionar(produto, sku, 2)).toBe(true);
+    const tentativas = TestBed.inject(CheckoutTentativas);
+    const tentativa = {
+      chave: 'comando-de-teste-123',
+      clienteId: 11,
+      corpo: { cotacaoId: 'cotacao-inicial', enderecoId: 3, itens: carrinho.itens() },
+    };
+    tentativas.salvar(tentativa);
+
+    const pecaAtual = { ...produto, nome: 'Vaso alto', slug: 'vaso-alto' };
+    const skuAtual = {
+      ...sku,
+      preco: 14,
+      cor: 'Grafite',
+      disponivel: 9,
+      imagens: ['/api/media/7.png'],
+    };
+    expect(carrinho.adicionar(pecaAtual, skuAtual, 3)).toBe(true);
+    expect(carrinho.linhas()).toEqual([
+      {
+        skuId: 7,
+        nome: 'Vaso alto',
+        slug: 'vaso-alto',
+        opcao: 'PLA · Grafite · 10 cm',
+        preco: 14,
+        modalidade: 'PRONTA_ENTREGA',
+        imagem: '/api/media/7.png',
+        quantidade: 5,
+        limite: 9,
+      },
+    ]);
+    carrinho.alterar(7, 4);
+    expect(JSON.parse(localStorage.getItem('loja-carrinho')!)[0].quantidade).toBe(4);
+    expect(tentativas.atual()).toEqual(tentativa);
+    expect(tentativas.atual()?.corpo.itens).toEqual([{ skuId: 7, quantidade: 2 }]);
   });
 });

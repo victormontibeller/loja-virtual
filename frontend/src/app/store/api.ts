@@ -105,6 +105,7 @@ export function erro(e: unknown): string {
 }
 @Injectable({ providedIn: 'root' })
 export class Carrinho {
+  readonly limiteLinhas = 30;
   linhas = signal<LinhaCarrinho[]>(this.load());
   total = computed(() => this.linhas().reduce((a, l) => a + l.preco * l.quantidade, 0));
   quantidade = computed(() => this.linhas().reduce((a, l) => a + l.quantidade, 0));
@@ -112,12 +113,10 @@ export class Carrinho {
     try {
       const v = JSON.parse(localStorage.getItem('loja-carrinho') || '[]');
       return Array.isArray(v)
-        ? v
-            .filter(
-              (l) =>
-                Number.isInteger(l.skuId) && Number.isInteger(l.quantidade) && l.quantidade > 0,
-            )
-            .slice(0, 30)
+        ? v.filter(
+            (l) =>
+              l && Number.isInteger(l.skuId) && Number.isInteger(l.quantidade) && l.quantidade > 0,
+          )
         : [];
     } catch {
       return [];
@@ -127,23 +126,32 @@ export class Carrinho {
     this.linhas.set(l);
     localStorage.setItem('loja-carrinho', JSON.stringify(l));
   }
+  atingiuLimiteDeLinhas(skuId: number) {
+    return (
+      this.linhas().length >= this.limiteLinhas && !this.linhas().some((l) => l.skuId === skuId)
+    );
+  }
   adicionar(p: Produto, s: Sku, q: number) {
-    const linhas = this.linhas().map((l) => ({ ...l })),
-      atual = linhas.find((l) => l.skuId === s.id),
-      limite = Math.min(s.disponivel, s.limitePorPedido);
-    if (!Number.isInteger(q) || q < 1 || q + (atual?.quantidade || 0) > limite) return false;
-    if (atual) atual.quantidade += q;
-    else
-      linhas.push({
-        skuId: s.id,
-        slug: p.slug,
-        nome: p.nome,
-        opcao: s.material + ' · ' + s.cor + ' · ' + s.tamanho,
-        preco: s.preco,
-        modalidade: s.modalidade,
-        quantidade: q,
-        limite,
-      });
+    if (this.atingiuLimiteDeLinhas(s.id)) return false;
+    const linhas = [...this.linhas()];
+    const indice = linhas.findIndex((linha) => linha.skuId === s.id);
+    const quantidade = (linhas[indice]?.quantidade ?? 0) + q;
+    const limite = Math.min(s.disponivel, s.limitePorPedido);
+    if (!Number.isInteger(q) || q < 1 || quantidade > limite) return false;
+
+    const linha: LinhaCarrinho = {
+      skuId: s.id,
+      slug: p.slug,
+      nome: p.nome,
+      imagem: s.imagens?.[0] || p.imagens?.[0],
+      opcao: s.material + ' · ' + s.cor + ' · ' + s.tamanho,
+      preco: s.preco,
+      modalidade: s.modalidade,
+      quantidade,
+      limite,
+    };
+    if (indice < 0) linhas.push(linha);
+    else linhas[indice] = linha;
     this.persistir(linhas);
     return true;
   }

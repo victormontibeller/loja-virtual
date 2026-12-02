@@ -3,73 +3,77 @@
   min-width: 0;
 }
 .collection-intro {
-  border: 1px solid #e1e8f2;
-  border-radius: var(--radius);
-  background: linear-gradient(115deg, #f4f7fc, #e9eff9);
-  padding: clamp(24px, 4vw, 44px);
-  margin-bottom: 36px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-}
-.eyebrow {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: var(--blue);
+  border-left: 4px solid var(--blue);
+  background: var(--paper);
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  padding: clamp(18px, 3vw, 32px);
+  margin-bottom: 28px;
 }
 h1 {
-  margin: 13px 0 12px;
+  margin: 0;
   line-height: 1.14;
   font-size: clamp(1.75rem, 2.6vw, 2.7rem);
   font-weight: 650;
   letter-spacing: -0.04em;
 }
-.collection-intro p {
+.intro-description {
   color: var(--muted);
-  margin: 0;
-  font-size: 0.86rem;
+  margin: 8px 0 0;
+  font-size: 0.95rem;
   line-height: 1.7;
 }
-.intro-note {
+.catalog-heading {
   display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  max-width: 250px;
-}
-.intro-note > span {
-  color: var(--blue);
-  line-height: 1;
-  font-size: 3rem;
-}
-.intro-note strong {
-  font-size: 0.9rem;
-  font-weight: 600;
-  display: block;
-  margin-bottom: 8px;
-}
-.intro-note p {
-  font-size: 0.78rem;
-}
-.section-title {
-  display: flex;
-  align-items: end;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 24px;
-}
-h2 {
-  margin: 8px 0 0;
-  font-size: 1.55rem;
-  letter-spacing: -0.035em;
-  overflow-wrap: anywhere;
 }
 .result-count {
   color: var(--muted);
   font-size: 0.8rem;
   margin: 0 0 3px;
   text-align: right;
+}
+.catalog-controls {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+.catalog-controls label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.catalog-controls select {
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--surface);
+  cursor: pointer;
+}
+.catalog-controls .stock-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  margin-inline-start: auto;
+}
+.stock-filter input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--blue);
 }
 .active-filters {
   display: flex;
@@ -78,7 +82,18 @@ h2 {
   align-items: center;
   margin: -4px 0 24px;
 }
-.active-filters .badge {
+.active-filters .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 4px 10px;
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  cursor: pointer;
   overflow-wrap: anywhere;
   max-width: 100%;
 }
@@ -142,9 +157,6 @@ h2 {
   }
 }
 @media (max-width: 1200px) {
-  .intro-note {
-    display: none;
-  }
   .product-grid {
     gap: 16px;
   }
@@ -154,17 +166,38 @@ h2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 460px) {
-  .product-grid {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 600px) {
+  .catalog-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-bottom: 16px;
   }
   .collection-intro {
-    margin-bottom: 28px;
+    padding: 10px 14px;
   }
-  .section-title {
-    align-items: start;
-    flex-direction: column;
-    gap: 10px;
+  .intro-description {
+    display: none;
+  }
+  .catalog-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 8px;
+  }
+  .sort {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+  .catalog-controls .stock-filter {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}
+@media (max-width: 370px) {
+  .product-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
   .pagination {
     gap: 12px;

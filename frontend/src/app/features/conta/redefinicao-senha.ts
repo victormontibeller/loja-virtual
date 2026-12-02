@@ -13,7 +13,6 @@ import { MENSAGEM_SENHA_BYTES, senhaExcedeBytes } from '../../shared/ui/senha';
   imports: [FormsModule, RouterLink],
   styleUrls: ['../../shared/ui/forms.scss', './conta.scss'],
   template: `<section class="auth panel">
-    <span class="eyebrow">ACESSO À SUA CONTA</span>
     <h1>Redefinir senha</h1>
     @if (concluido()) {
       <p role="status">Senha redefinida. Entre novamente com sua nova senha.</p>

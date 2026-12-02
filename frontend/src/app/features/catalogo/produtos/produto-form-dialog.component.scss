@@ -20,13 +20,30 @@
 .editor legend {
   font-size: 15px;
 }
+.sku-editor {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: var(--space-4);
+}
+.sku-editor summary {
+  padding-block: var(--space-2);
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.editor fieldset :last-child {
+  margin-bottom: 0;
+}
 .thumbnails {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
   margin: 20px 0;
+  list-style: none;
+  padding: 0;
 }
-.thumbnails > div {
+.thumbnails > li {
   width: 90px;
 }
 .thumbnails img {
@@ -46,6 +63,11 @@ mat-dialog-actions {
   gap: 12px;
   padding: 20px 24px;
   border-top: 1px solid var(--line);
+}
+mat-dialog-actions .error {
+  flex-basis: 100%;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
 }
 @media (max-width: 600px) {
   .editor .two-columns {

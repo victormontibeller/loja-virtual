@@ -15,11 +15,39 @@
   margin: 0 0 8px;
   overflow-wrap: anywhere;
 }
-.order .section-title a {
+.queue-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+.queue-filters a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   text-decoration: none;
 }
-.order .section-title a:hover {
-  text-decoration: underline;
+.queue-filters [aria-current] {
+  border-color: var(--blue);
+  color: var(--blue);
+  font-weight: 600;
+}
+.next-step {
+  font-weight: 600;
+}
+.tracking {
+  background: var(--paper);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+}
+.tracking strong {
+  user-select: all;
+}
+.tracking p[role='status'] {
+  margin: var(--space-2) 0 0;
 }
 .order .price {
   font-size: 24px;

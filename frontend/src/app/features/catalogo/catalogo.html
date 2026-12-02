@@ -1,56 +1,111 @@
-<section class="collection-intro" aria-labelledby="collection-title">
-  <div>
-    <span class="eyebrow">DESIGN QUE GANHA FORMA</span>
-    <h1 id="collection-title">
-      Peças para o seu jeito<br class="desktop-break" />
-      de viver.
-    </h1>
-    <p>Explore formas, materiais e possibilidades em impressão 3D.</p>
-  </div>
-  <div class="intro-note">
-    <span aria-hidden="true"><app-icon name="box" /></span>
-    <div>
-      <strong>Feitas para fazer parte.</strong>
-      <p>Pronta entrega ou sob encomenda.<br />Escolha a opção que combina com você.</p>
-    </div>
-  </div>
-</section>
 <section id="catalogo" aria-labelledby="catalog-title" [attr.aria-busy]="loading()">
-  <div class="section-title">
+  <header class="catalog-heading" [class.collection-intro]="!filtrado() && !filtros().page">
     <div>
-      <span class="eyebrow">EXPLORE A COLEÇÃO</span>
-      <h2 id="catalog-title">
+      <h1 id="catalog-title">
         {{
           filtros().busca
             ? 'Resultados da busca'
             : filtros().familiaId
               ? familiaNome()
-              : 'Todos os produtos'
+              : !filtrado() && !filtros().page
+                ? 'Peças em impressão 3D'
+                : 'Todos os produtos'
         }}
-      </h2>
+      </h1>
+      @if (!filtrado() && !filtros().page) {
+        <p class="intro-description">Peças à pronta entrega e sob encomenda.</p>
+      }
     </div>
     @if (!loading() && !error()) {
       <p class="result-count" role="status">
         {{ total() }} {{ total() === 1 ? 'peça encontrada' : 'peças encontradas' }}
       </p>
     }
+  </header>
+  <div class="catalog-controls" role="group" aria-label="Filtrar e ordenar produtos">
+    <label
+      >Modalidade
+      <select
+        [ngModel]="filtros().modalidade"
+        (ngModelChange)="atualizarFiltros({ modalidade: $event })"
+      >
+        <option [ngValue]="null">Todas as modalidades</option>
+        <option value="PRONTA_ENTREGA">Pronta entrega</option>
+        <option value="ENCOMENDA">Sob encomenda</option>
+      </select>
+    </label>
+    <label class="sort"
+      >Ordenar por
+      <select [ngModel]="filtros().sort" (ngModelChange)="atualizarFiltros({ sort: $event })">
+        <option value="nome,asc">Nome (A–Z)</option>
+        <option value="nome,desc">Nome (Z–A)</option>
+      </select>
+    </label>
+    <label class="stock-filter">
+      <input
+        #disponibilidade
+        type="checkbox"
+        [checked]="filtros().disponivel"
+        (change)="atualizarFiltros({ disponivel: disponibilidade.checked })"
+      />
+      Somente disponíveis
+    </label>
   </div>
-  @if (filtros().busca || filtros().familiaId) {
+  @if (filtrado()) {
     <div class="active-filters" aria-label="Filtros aplicados">
       @if (filtros().busca) {
-        <span class="badge">Busca: {{ filtros().busca }}</span>
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-label]="'Remover busca ' + filtros().busca"
+          (click)="atualizarFiltros({ busca: '' })"
+        >
+          Busca: {{ filtros().busca }} <app-icon name="close" />
+        </button>
       }
       @if (filtros().familiaId) {
-        <span class="badge">{{ familiaNome() }}</span>
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-label]="'Remover família ' + familiaNome()"
+          (click)="atualizarFiltros({ familiaId: null })"
+        >
+          {{ familiaNome() }} <app-icon name="close" />
+        </button>
       }
-      <a routerLink="/" class="link">Limpar filtros</a>
+      @if (filtros().modalidade) {
+        <button
+          type="button"
+          class="chip"
+          aria-label="Remover filtro de modalidade"
+          (click)="atualizarFiltros({ modalidade: null })"
+        >
+          {{ filtros().modalidade === 'ENCOMENDA' ? 'Sob encomenda' : 'Pronta entrega' }}
+          <app-icon name="close" />
+        </button>
+      }
+      @if (filtros().disponivel) {
+        <button
+          type="button"
+          class="chip"
+          aria-label="Remover filtro de disponibilidade"
+          (click)="atualizarFiltros({ disponivel: false })"
+        >
+          Disponíveis <app-icon name="close" />
+        </button>
+      }
+      <a
+        routerLink="/"
+        [queryParams]="{ sort: filtros().sort === 'nome,desc' ? filtros().sort : null }"
+        class="link"
+        >Limpar filtros</a
+      >
     </div>
   }
   @if (loading()) {
     <div class="catalog-state" role="status">
       <span class="loading-mark" aria-hidden="true"></span>
       <h3>Carregando coleção…</h3>
-      <p>Estamos buscando as peças para você.</p>
     </div>
   } @else if (error()) {
     <div class="catalog-state">
@@ -62,14 +117,19 @@
   } @else if (!produtos().length) {
     <div class="catalog-state">
       <span class="empty-mark" aria-hidden="true"><app-icon name="box" /></span>
-      <h3>Nenhuma peça encontrada</h3>
-      <p>Experimente outra busca ou explore todas as famílias.</p>
-      <a routerLink="/" class="button">Ver todos os produtos</a>
+      @if (filtrado() || filtros().page) {
+        <h3>Nenhuma peça encontrada</h3>
+        <p>Experimente outra busca ou explore todas as famílias.</p>
+        <a routerLink="/" class="button">Ver todos os produtos</a>
+      } @else {
+        <h3>O catálogo ainda está vazio</h3>
+        <p>As peças aparecerão aqui assim que forem cadastradas na loja.</p>
+      }
     </div>
   } @else {
     <div class="product-grid">
       @for (produto of produtos(); track produto.id) {
-        <app-product-card [produto]="produto" />
+        <app-product-card [produto]="produto" [modalidade]="filtros().modalidade" />
       }
     </div>
   }

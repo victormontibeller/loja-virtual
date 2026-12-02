@@ -37,12 +37,12 @@
 .two-columns > section {
   min-width: 0;
 }
-form .two-columns {
-  gap: 16px;
+.latest-order {
+  border-left: 4px solid var(--blue);
+  background: var(--blue-soft);
 }
-.form-hint {
-  display: block;
-  margin: 0 0 22px;
+.latest-order h2 {
+  margin-top: 0;
 }
 .address {
   padding: 18px 0;

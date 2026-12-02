@@ -52,7 +52,10 @@ export class App {
       .subscribe((e) => {
         const previous = this.path();
         this.url.set(e.urlAfterRedirects);
-        this.busca = this.router.parseUrl(e.urlAfterRedirects).queryParams['busca'] ?? '';
+        this.busca =
+          this.path() === '/'
+            ? (this.router.parseUrl(e.urlAfterRedirects).queryParams['busca'] ?? '')
+            : '';
         this.fecharMenus();
         if (previous !== this.path())
           requestAnimationFrame(() => this.main()?.nativeElement.focus({ preventScroll: true }));
@@ -62,7 +65,8 @@ export class App {
   pesquisar() {
     const familiaId = this.catalogo() ? this.estado.familiaSelecionada() : undefined;
     this.router.navigate(['/'], {
-      queryParams: { busca: this.busca.trim() || null, familiaId: familiaId || null },
+      queryParamsHandling: this.path() === '/' ? 'merge' : 'replace',
+      queryParams: { busca: this.busca.trim() || null, familiaId: familiaId || null, page: null },
     });
   }
   abrirMenu() {
